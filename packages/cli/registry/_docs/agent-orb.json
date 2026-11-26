@@ -1,0 +1,120 @@
+{
+  "name": "agent-orb",
+  "category": "Feedback",
+  "aliases": [
+    "ai-loader",
+    "agent-status",
+    "thinking-indicator",
+    "orb-loader",
+    "ai-orb"
+  ],
+  "exportName": "AgentOrb",
+  "files": [
+    "src/components/ui/agent-orb.tsx"
+  ],
+  "summary": "A dotted 3D orb for AI screens: nine agent states that morph into each other.",
+  "props": [
+    [
+      "state",
+      "\"thinking\" | \"searching\" | \"reasoning\" | \"listening\" | \"calling\" | \"planning\" | \"writing\" | \"idle\" | \"designing\"",
+      "\"thinking\"",
+      "What the agent is doing. Change it live and the orb morphs into the new motion."
+    ],
+    [
+      "size",
+      "number",
+      "64",
+      "Side length in points. 32 and under uses fewer, bolder dots."
+    ],
+    [
+      "color",
+      "string",
+      "theme foreground",
+      "Ink for the nearest dots."
+    ],
+    [
+      "background",
+      "string",
+      "theme background",
+      "What far dots fade into. Set it to the surface the orb sits on."
+    ],
+    [
+      "speed",
+      "number",
+      "1",
+      "Multiplier on the tuned speed."
+    ],
+    [
+      "paused",
+      "boolean",
+      "false",
+      "Freeze on the current frame."
+    ],
+    [
+      "label",
+      "string",
+      "—",
+      "Status line beside the orb, e.g. \"Searching the web…\"."
+    ],
+    [
+      "labelStyle",
+      "StyleProp<TextStyle>",
+      "—",
+      "Style for the label."
+    ],
+    [
+      "accessibilityLabel",
+      "string",
+      "label or state",
+      "Screen-reader label."
+    ],
+    [
+      "style",
+      "StyleProp<ViewStyle>",
+      "—",
+      "Root style."
+    ],
+    [
+      "className",
+      "string",
+      "—",
+      "Tailwind classes on the root when using NativeWind or Uniwind. Prefer style for StyleSheet overrides."
+    ]
+  ],
+  "behavior": [
+    [
+      "Motion",
+      "A UI-thread frame clock drives a Skia picture of depth-sorted dots. Every orb reads the same clock, so orbs on screen together stay in phase."
+    ],
+    [
+      "State changes",
+      "The old motion shrinks and fades out while the new one swells in, over about half a second. Under Reduce Motion it swaps instantly."
+    ],
+    [
+      "Any size",
+      "Orbs 32pt and under switch to a compact tuning with fewer, bolder dots so they stay legible inline with text."
+    ],
+    [
+      "Theme",
+      "Near dots take `color` (theme foreground by default) and far dots fade toward `background`, so it reads in light, dark or any accent."
+    ],
+    [
+      "Label",
+      "Pass `label` for a status-line row: the orb beside a line that breathes between 45% and full strength."
+    ],
+    [
+      "Reduced motion",
+      "Shows one still frame. The label holds at full strength."
+    ],
+    [
+      "Screen readers",
+      "One element announced as a busy progress bar, named by `accessibilityLabel`, `label`, or the state (\"Searching…\")."
+    ],
+    [
+      "Web",
+      "Needs CanvasKit loaded (LoadSkiaWeb). Until then the orb draws one still frame with Views."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

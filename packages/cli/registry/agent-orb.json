@@ -1,0 +1,26 @@
+{
+  "name": "agent-orb",
+  "type": "component",
+  "title": "Agent Orb",
+  "description": "A dotted 3D status orb for AI and agent screens. Nine states, each with its own motion: comets for thinking, a scanner line for searching, twisting slices for reasoning, ripples for listening, a node mesh for tool calls, a double helix for planning and more. Change the state and the orb morphs from one motion into the next. Drawn by Skia on the UI thread at any size, in your theme or accent colour.",
+  "tier": "pro",
+  "aliases": [
+    "ai-loader",
+    "agent-status",
+    "thinking-indicator",
+    "orb-loader",
+    "ai-orb"
+  ],
+  "dependencies": [
+    "@shopify/react-native-skia",
+    "react-native-reanimated",
+    "react-native-worklets"
+  ],
+  "registryDependencies": [
+    "kit"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx"
+  ],
+  "filesDir": null
+}
