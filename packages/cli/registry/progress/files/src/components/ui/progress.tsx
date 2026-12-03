@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import {
+  Platform,
   AccessibilityInfo,
   Animated,
   Easing,
@@ -313,12 +314,13 @@ function Bar({
   useEffect(() => {
     if (!unknown) return;
     sweep.setValue(0);
+    // Web has no native driver, and Animated.loop then plays a native-driver timing only once.
     const loop = Animated.loop(
       Animated.timing(sweep, {
         toValue: 1,
         duration: 1500,
         easing: Easing.inOut(Easing.cubic),
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== 'web',
       }),
     );
     loop.start();
@@ -348,12 +350,13 @@ function Bar({
   useEffect(() => {
     stripe.setValue(0);
     if (!stripesOn || reduce) return;
+    // Web has no native driver, and Animated.loop then plays a native-driver timing only once.
     const loop = Animated.loop(
       Animated.timing(stripe, {
         toValue: 1,
         duration: 700,
         easing: Easing.linear,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== 'web',
       }),
     );
     loop.start();
@@ -753,12 +756,13 @@ function Ring({
   useEffect(() => {
     spin.setValue(0);
     if (!unknown) return;
+    // Web has no native driver, and Animated.loop then plays a native-driver timing only once.
     const loop = Animated.loop(
       Animated.timing(spin, {
         toValue: 1,
         duration: 900,
         easing: Easing.linear,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== 'web',
       }),
     );
     loop.start();

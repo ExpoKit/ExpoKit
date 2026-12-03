@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
+  Platform,
   AccessibilityInfo,
   Animated,
   Easing,
@@ -70,7 +71,8 @@ function useClock(active: boolean) {
     users += 1;
     if (users === 1) {
       clock.setValue(0);
-      loop = Animated.loop(Animated.timing(clock, { toValue: 1, duration: CYCLE, easing: Easing.linear, useNativeDriver: true }));
+      // Web has no native driver, and Animated.loop then plays a native-driver timing only once.
+      loop = Animated.loop(Animated.timing(clock, { toValue: 1, duration: CYCLE, easing: Easing.linear, useNativeDriver: Platform.OS !== 'web' }));
       loop.start();
     }
     return () => {

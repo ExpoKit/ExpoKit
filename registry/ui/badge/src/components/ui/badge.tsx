@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Platform,
   AccessibilityInfo,
   Animated,
   Easing,
@@ -305,8 +306,9 @@ export function Badge({
 
   useEffect(() => {
     if (!pulse || variant !== 'dot') return;
+    // Web has no native driver, and Animated.loop then plays a native-driver timing only once.
     const loop = Animated.loop(
-      Animated.timing(pulseV, { toValue: 1, duration: 1400, easing: Easing.out(Easing.quad), useNativeDriver: true })
+      Animated.timing(pulseV, { toValue: 1, duration: 1400, easing: Easing.out(Easing.quad), useNativeDriver: Platform.OS !== 'web' })
     );
     loop.start();
     return () => loop.stop();

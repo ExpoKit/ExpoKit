@@ -199,7 +199,8 @@ export const SearchBar = forwardRef<ComponentRef<typeof TextInput>, SearchBarPro
     Animated.timing(busy, { toValue: loading ? 1 : 0, duration: motion.fast, useNativeDriver: true }).start();
     if (!loading) return;
     spin.setValue(0);
-    const loop = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 750, easing: Easing.linear, useNativeDriver: true }));
+    // Web has no native driver, and Animated.loop then plays a native-driver timing only once.
+    const loop = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 750, easing: Easing.linear, useNativeDriver: Platform.OS !== 'web' }));
     loop.start();
     return () => loop.stop();
   }, [loading, busy, spin]);

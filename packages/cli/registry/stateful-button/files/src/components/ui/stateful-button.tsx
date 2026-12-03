@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
+  Platform,
   AccessibilityInfo,
   Animated,
   Easing,
@@ -380,7 +381,8 @@ export function StatefulButton({
     spinLoop.current = null;
     if (current === 'loading') {
       spin.setValue(0);
-      spinLoop.current = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 800, easing: Easing.linear, useNativeDriver: true }));
+      // Web has no native driver, and Animated.loop then plays a native-driver timing only once.
+      spinLoop.current = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 800, easing: Easing.linear, useNativeDriver: Platform.OS !== 'web' }));
       spinLoop.current.start();
     }
 
