@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
+  Platform,
   AccessibilityInfo,
   Animated,
   Easing,
@@ -256,8 +257,9 @@ function Shimmer({ layout, ctx }: { layout: Layout; ctx: Ctx }) {
   useEffect(() => {
     if (reduce) return;
     clock.setValue(0);
+    // Web has no native driver, and Animated.loop then plays a native-driver timing only once.
     const loop = Animated.loop(
-      Animated.timing(clock, { toValue: period, duration: period / live.current.speed, easing: Easing.linear, useNativeDriver: true }),
+      Animated.timing(clock, { toValue: period, duration: period / live.current.speed, easing: Easing.linear, useNativeDriver: Platform.OS !== 'web' }),
     );
     const id = setTimeout(() => loop.start(), live.current.delay);
     return () => {

@@ -3,6 +3,7 @@ import {
   AccessibilityInfo,
   Animated,
   Easing,
+  Platform,
   StyleSheet,
   Text,
   View,
@@ -91,7 +92,8 @@ function useLoop(duration: number, easing: (t: number) => number, native: boolea
         toValue: 1,
         duration,
         easing,
-        useNativeDriver: native,
+        // Web has no native driver, and Animated.loop then plays a native-driver timing only once.
+        useNativeDriver: native && Platform.OS !== 'web',
       }),
     );
     loop.start();

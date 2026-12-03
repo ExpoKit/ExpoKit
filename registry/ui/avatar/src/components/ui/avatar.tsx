@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import React, { useEffect, useId, useState } from 'react';
 import {
+  Platform,
   AccessibilityInfo,
   Animated,
   Easing,
@@ -190,8 +191,9 @@ export function Avatar({
   useEffect(() => {
     if (!spinning) return;
     spin.setValue(0);
+    // Web has no native driver, and Animated.loop then plays a native-driver timing only once.
     const loop = Animated.loop(
-      Animated.timing(spin, { toValue: 1, duration: 2400, easing: Easing.linear, useNativeDriver: true }),
+      Animated.timing(spin, { toValue: 1, duration: 2400, easing: Easing.linear, useNativeDriver: Platform.OS !== 'web' }),
     );
     loop.start();
     return () => loop.stop();
