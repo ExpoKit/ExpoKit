@@ -21,6 +21,13 @@ const CURVES = DOT_LOADER_CURVES as DotLoaderVariant[];
 const PIXELS = DOT_LOADER_PIXELS.map((p) => `pixel-${p}` as const);
 const GRIDS = DOT_LOADER_GRIDS.map((g) => `grid-${g}` as const);
 
+/** Highlight dots follow the theme accent; the kit's default accent is monochrome and would vanish into the dots, so it gets violet. */
+function useHot() {
+  const { colors } = useKit();
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(colors.accent.slice(i, i + 2), 16));
+  return Math.max(r, g, b) - Math.min(r, g, b) < 24 ? '#8b5cf6' : colors.accent;
+}
+
 /** The item previews edge to edge (item.json `bleed`), so demos keep their own side margin. */
 const GUTTER = 16;
 
@@ -105,12 +112,12 @@ function Narrow({ children }: { children: React.ReactNode }) {
 }
 
 function LoaderGrid({ variants, names }: { variants: DotLoaderVariant[]; names?: string[] }) {
-  const { colors } = useKit();
+  const hot = useHot();
   return (
     <Grid
       cells={variants.map((v, k) => (
         <Cell key={v} name={title(names?.[k] ?? v)}>
-          <DotLoader variant={v} size={52} accent={colors.warning} />
+          <DotLoader variant={v} size={52} accent={hot} />
         </Cell>
       ))}
     />
@@ -189,6 +196,7 @@ export function Grids() {
 
 /** Agent status chips: a dot loader and its state, with the trailing dots ticking. */
 export function Pills() {
+  const hot = useHot();
   const { colors, radius } = useKit();
   const states: DotLoaderVariant[] = ['thinking', 'researching', 'reasoning', 'generating', 'debugging', 'translating', 'building', 'publishing'];
   return (
@@ -215,7 +223,7 @@ export function Pills() {
               borderColor: colors.border,
             }}
           >
-            <DotLoader variant={v} size={28} accent={colors.warning} labelPosition="right" />
+            <DotLoader variant={v} size={28} accent={hot} labelPosition="right" />
           </View>
         ))}
       </View>
@@ -257,6 +265,7 @@ export function Pixels() {
 }
 
 export function AssistantReply() {
+  const hot = useHot();
   const { colors, radius } = useKit();
   return (
     <Narrow>
@@ -282,7 +291,7 @@ export function AssistantReply() {
             backgroundColor: colors.muted,
           }}
         >
-          <DotLoader variant="searching" size="sm" accent={colors.warning} label="Searching 4 airlines" labelPosition="right" />
+          <DotLoader variant="searching" size="sm" accent={hot} label="Searching 4 airlines" labelPosition="right" />
         </View>
       </View>
     </Narrow>
@@ -290,6 +299,7 @@ export function AssistantReply() {
 }
 
 export function AgentSteps() {
+  const hot = useHot();
   const { colors, radius } = useKit();
   const steps = [
     { variant: 'parsing', label: 'Reading your document' },
@@ -314,7 +324,7 @@ export function AgentSteps() {
             key={s.variant}
             variant={s.variant}
             size="sm"
-            accent={colors.warning}
+            accent={hot}
             label={s.label}
             labelPosition="right"
             style={{ alignSelf: 'flex-start' }}
@@ -326,6 +336,7 @@ export function AgentSteps() {
 }
 
 export function Sizes() {
+  const hot = useHot();
   const { colors } = useKit();
   return (
     <Narrow>
@@ -338,9 +349,9 @@ export function Sizes() {
         }}
       >
         <DotLoader variant="pixel-heart" size="sm" accent={colors.danger} />
-        <DotLoader variant="lissajous" size="md" accent={colors.warning} />
-        <DotLoader variant="learning" size="lg" accent={colors.warning} />
-        <DotLoader variant="thinking" size="xl" accent={colors.warning} labelPosition="bottom" />
+        <DotLoader variant="lissajous" size="md" accent={hot} />
+        <DotLoader variant="learning" size="lg" accent={hot} />
+        <DotLoader variant="thinking" size="xl" accent={hot} labelPosition="bottom" />
       </View>
     </Narrow>
   );
