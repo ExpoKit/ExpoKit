@@ -26,6 +26,7 @@ Full installation and live previews are on the website — not duplicated here.
 | `coupon` | Coupon | Coupons | [docs](https://expokit.in/docs/components/coupon) |
 | `date-picker` | Date Picker | Inputs | [docs](https://expokit.in/docs/components/date-picker) |
 | `dialog` | Dialog | Overlays | [docs](https://expokit.in/docs/components/dialog) |
+| `dot-loader` | Dot Loader | Loaders | [docs](https://expokit.in/docs/components/dot-loader) |
 | `drawer` | Drawer | Overlays | [docs](https://expokit.in/docs/components/drawer) |
 | `flip-calendar` | Flip Calendar | Inputs | [docs](https://expokit.in/docs/components/flip-calendar) |
 | `flip-card` | Flip Card | 3D | [docs](https://expokit.in/docs/components/flip-card) |
@@ -43,7 +44,7 @@ Full installation and live previews are on the website — not duplicated here.
 | `select` | Select | Inputs | [docs](https://expokit.in/docs/components/select) |
 | `skeleton` | Skeleton | Feedback | [docs](https://expokit.in/docs/components/skeleton) |
 | `slider` | Slider | Inputs | [docs](https://expokit.in/docs/components/slider) |
-| `spinner` | Spinner | Feedback | [docs](https://expokit.in/docs/components/spinner) |
+| `spinner` | Spinner | Loaders | [docs](https://expokit.in/docs/components/spinner) |
 | `stateful-button` | Stateful Button | Buttons | [docs](https://expokit.in/docs/components/stateful-button) |
 | `stepper` | Stepper | Inputs | [docs](https://expokit.in/docs/components/stepper) |
 | `switch` | Switch | Selection | [docs](https://expokit.in/docs/components/switch) |
