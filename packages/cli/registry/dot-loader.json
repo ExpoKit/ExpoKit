@@ -1,0 +1,20 @@
+{
+  "name": "dot-loader",
+  "type": "component",
+  "title": "Dot Loader",
+  "description": "91 loaders built from tiny dots. 50 AI states — a globe turning in 3D for thinking, a lens over a globe for researching, signals crossing a neural net for reasoning, a bug wiggling its legs for debugging, a torus rolling for learning, a check drawing in for verifying — plus 20 glowing curve trails (rose curves, Lissajous, lemniscate, spirograph, cardioid), 12 pixel glyphs and 9 grid patterns. Every pattern is one function of time, sampled once and played on the native driver; labels get ticking trailing dots. Scene Loader (Pro) adds 24 3D showpieces on the same engine.",
+  "tier": "free",
+  "aliases": [
+    "dot-matrix-loader",
+    "ai-state-loader",
+    "agent-loader"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "kit"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx"
+  ],
+  "filesDir": "dot-loader/files"
+}

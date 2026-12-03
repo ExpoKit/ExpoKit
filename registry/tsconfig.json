@@ -64,6 +64,9 @@
       "@/components/ui/dialog": [
         "./ui/dialog/src/components/ui/dialog.tsx"
       ],
+      "@/components/ui/dot-loader": [
+        "./ui/dot-loader/src/components/ui/dot-loader.tsx"
+      ],
       "@/components/ui/drawer": [
         "./ui/drawer/src/components/ui/drawer.tsx"
       ],
