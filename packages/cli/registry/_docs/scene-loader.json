@@ -1,0 +1,93 @@
+{
+  "name": "scene-loader",
+  "category": "Loaders",
+  "aliases": [
+    "3d-loader",
+    "black-hole-loader"
+  ],
+  "exportName": "SceneLoader",
+  "files": [
+    "src/components/ui/scene-loader.tsx"
+  ],
+  "summary": "24 3D showpiece loaders — black hole, tesseract, pendulum wave, Newton's cradle — from one prop.",
+  "props": [
+    [
+      "variant",
+      "\"torus\" | \"torus-knot\" | \"dna\" | \"galaxy\" | \"black-hole\" | \"atom\" | \"tesseract\" | \"morph\" | \"wormhole\" | \"pendulum-wave\" | \"newtons-cradle\" | \"lorenz\" | \"tornado\" | \"fireworks\" | \"jellyfish\" | \"heartbeat\" | \"radar\" | \"sunflower\" | \"solar-system\" | \"mobius\" | \"gyroscope\" | \"hourglass\" | \"swarm\" | \"saturn\"",
+      "\"black-hole\"",
+      "Which scene plays. SCENE_LOADER_VARIANTS lists them all."
+    ],
+    [
+      "size",
+      "\"sm\" | \"md\" | \"lg\" | \"xl\" | number",
+      "\"md\"",
+      "24 / 40 / 64 / 96pt, or any number. Dots scale with it."
+    ],
+    [
+      "color",
+      "string",
+      "theme foreground",
+      "Dot colour."
+    ],
+    [
+      "accent",
+      "string",
+      "theme accent",
+      "Highlight dots: the cursor, check mark, lens, active strand."
+    ],
+    [
+      "speed",
+      "number",
+      "1",
+      "Speed multiplier."
+    ],
+    [
+      "label",
+      "string",
+      "variant name",
+      "Accessibility label; shown on screen when labelPosition is set."
+    ],
+    [
+      "labelPosition",
+      "\"none\" | \"right\" | \"bottom\"",
+      "\"none\"",
+      "Show the label beside or under the dots, with trailing dots that tick."
+    ],
+    [
+      "style",
+      "StyleProp<ViewStyle>",
+      "—",
+      "Style for the root view."
+    ],
+    [
+      "className",
+      "string",
+      "—",
+      "Tailwind classes on the root when using NativeWind or Uniwind. Prefer style for StyleSheet overrides."
+    ]
+  ],
+  "behavior": [
+    [
+      "Motion",
+      "Each scene is one function of time, pre-sampled and played on the native driver by the same engine as Dot Loader. Fast scenes (the pendulum wave, the heart monitor) sample more finely so sharp motion stays smooth."
+    ],
+    [
+      "Depth",
+      "Points are projected with perspective: near dots land wider apart, larger and brighter. Planets, suns and black holes hide what passes behind them."
+    ],
+    [
+      "Reduced motion",
+      "The loop stops and each scene holds one clear frame."
+    ],
+    [
+      "Screen readers",
+      "Announced as a progress bar with state busy and your label (default: the scene, e.g. \"Black hole\")."
+    ],
+    [
+      "Platforms",
+      "Plain React Native Animated views — iOS, Android, Expo Go and web, no Skia or SVG."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}
