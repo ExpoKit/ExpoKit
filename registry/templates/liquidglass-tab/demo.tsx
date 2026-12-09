@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { BlurView } from 'expo-blur';
 import Svg, { Circle, Path } from 'react-native-svg';
+import { editorialPhoto } from '../../_photos/editorial';
 
 import { useKit } from '@/lib/kit';
 
@@ -40,13 +41,13 @@ const TABS: [DemoTab, ...DemoTab[]] = [
   },
 ];
 
-const PHOTOS = [
-  'photo-1501785888041-af3ef285b470',
-  'photo-1469474968028-56623f02e42e',
-  'photo-1500530855697-b586d89ba3ee',
-  'photo-1470071459604-3b5ec3a7fe05',
-  'photo-1441974231531-c6227db76b6e',
-].map((id) => `https://images.unsplash.com/${id}?w=700&auto=format&fit=crop`);
+const COVERS = [
+  { name: 'Lago di Braies', photo: 'alpine-lake' },
+  { name: 'Aurlandsfjord', photo: 'fjord-film' },
+  { name: 'Udziro Lake', photo: 'mountain-trail' },
+  { name: 'Lake Lucerne', photo: 'alpine-dusk' },
+  { name: 'Manarola', photo: 'manarola' },
+] as const;
 
 const COPY: Record<TabKey, { title: string; sub: string }> = {
   index: { title: 'For you', sub: 'Places picked for this weekend' },
@@ -83,12 +84,12 @@ export function Preview() {
         <Text style={[styles.large, { color: fg }]}>{copy.title}</Text>
         <Text style={[styles.sub, { color: sub }]}>{copy.sub}</Text>
         {[0, 1, 2, 3, 4].map((i) => {
-          const p = PHOTOS[(i + offset) % PHOTOS.length];
+          const cover = COVERS[(i + offset) % COVERS.length];
           return (
             <View key={`${tab}-${i}`} style={styles.card}>
-              <Image source={{ uri: p }} alt="" style={StyleSheet.absoluteFill} resizeMode="cover" />
+              <Image alt="" source={editorialPhoto(cover.photo, 720, 380)} style={StyleSheet.absoluteFill} resizeMode="cover" />
               <View style={styles.cardShade} />
-              <Text maxFontSizeMultiplier={FONT_CAP} style={styles.cardTitle}>{['Lake Braies', 'Dolomites', 'Valley trail', 'Blue ridge', 'Old forest'][(i + offset) % 5]}</Text>
+              <Text maxFontSizeMultiplier={FONT_CAP} style={styles.cardTitle}>{cover.name}</Text>
             </View>
           );
         })}
