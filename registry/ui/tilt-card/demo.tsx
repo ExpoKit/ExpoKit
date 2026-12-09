@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Image, Pressable, Text, View, type ImageSourcePropType } from 'react-native';
 
 import { GrainGradient } from '@/components/ui/grain';
 import { TiltCard, TiltLayer } from '@/components/ui/tilt-card';
@@ -34,9 +34,12 @@ const glass = {
 } as const;
 
 /** A travel card: the title and rating float above the photo as it tilts. */
-export function TravelCard() {
+export function TravelCard({ artwork, destination = 'coast' }: { artwork?: ImageSourcePropType; destination?: 'coast' | 'lake' } = {}) {
   const { colors } = useKit();
-  const [tab, setTab] = useState('Coast');
+  const lake = destination === 'lake';
+  const heading = lake ? 'Lago di Braies' : 'Manarola';
+  const region = lake ? 'Dolomites' : 'Cinque Terre';
+  const [tab, setTab] = useState(lake ? 'Lakes' : 'Coast');
   return (
     <View style={{ gap: 18 }}>
       <Header title="Explore" sub="Stays our guests loved this month" />
@@ -56,7 +59,7 @@ export function TravelCard() {
           );
         })}
       </View>
-      <TiltCard idle image={photo(397, 540, 720)} radius={26} accessibilityLabel="Manarola, Cinque Terre" style={{ width: 270, alignSelf: 'center' }}>
+      <TiltCard idle image={artwork ?? photo(397, 540, 720)} radius={26} accessibilityLabel={heading + ", " + region} style={{ width: 270, alignSelf: 'center' }}>
       <View style={{ height: 360 }} />
       <TiltLayer depth={1.2}>
         <View style={[glass, { position: 'absolute', top: 16, right: 16 }]}>
@@ -65,8 +68,8 @@ export function TravelCard() {
       </TiltLayer>
       <TiltLayer depth={0.8}>
         <View style={{ position: 'absolute', left: 20, right: 20, bottom: 20, gap: 2 }}>
-          <Text maxFontSizeMultiplier={FONT_CAP} style={{ color: 'rgba(255,255,255,0.8)', fontSize: 12, fontWeight: '600', letterSpacing: 1 }}>CINQUE TERRE · ITALY</Text>
-          <Text maxFontSizeMultiplier={FONT_CAP} style={{ color: '#fff', fontSize: 30, fontWeight: '800', letterSpacing: -0.8 }}>Manarola</Text>
+          <Text maxFontSizeMultiplier={FONT_CAP} style={{ color: 'rgba(255,255,255,0.8)', fontSize: 12, fontWeight: '600', letterSpacing: 1 }}>{region.toUpperCase()} · ITALY</Text>
+          <Text maxFontSizeMultiplier={FONT_CAP} style={{ color: '#fff', fontSize: 30, fontWeight: '800', letterSpacing: -0.8 }}>{heading}</Text>
           <Text maxFontSizeMultiplier={FONT_CAP} style={{ color: 'rgba(255,255,255,0.8)', fontSize: 13 }}>3 nights · from €140</Text>
         </View>
       </TiltLayer>

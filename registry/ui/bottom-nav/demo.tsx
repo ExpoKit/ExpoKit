@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Image, Text, View, type ImageSourcePropType } from 'react-native';
 
 import { BottomNav, type BottomNavItem } from '@/components/ui/bottom-nav';
 import { alpha, useKit } from '@/lib/kit';
@@ -13,7 +13,7 @@ type Row = [title: string, subtitle: string, meta: string];
 type DemoProps = { screen?: boolean; bottomInset?: number };
 
 /** The bottom of a phone screen: a title, a few rows, the bar docked at the bottom. */
-function Screen({ title, rows, screen, children }: { title: string; rows: Row[]; screen?: boolean; children: React.ReactNode }) {
+function Screen({ title, rows, screen, children, artwork }: { title: string; rows: Row[]; screen?: boolean; children: React.ReactNode; artwork?: ImageSourcePropType }) {
   const { colors, radius, dark } = useKit();
   return (
     <View
@@ -47,6 +47,9 @@ function Screen({ title, rows, screen, children }: { title: string; rows: Row[];
             <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 12, fontWeight: '400', color: colors.mutedForeground }}>{m}</Text>
           </View>
         ))}
+        {artwork ? (
+          <Image alt="" source={artwork} resizeMode="cover" style={{ width: '100%', height: 48, borderRadius: radius.scale(10) }} />
+        ) : null}
       </View>
       {children}
     </View>
@@ -163,7 +166,7 @@ export function PillHighlight({ screen, bottomInset }: DemoProps) {
   );
 }
 
-export function TabWithIndicator({ screen, bottomInset }: DemoProps) {
+export function TabWithIndicator({ screen, bottomInset, artwork }: DemoProps & { artwork?: ImageSourcePropType }) {
   const items: BottomNavItem[] = [
     { key: 'home', label: 'Home', icon: 'home' },
     { key: 'analytics', label: 'Insights', icon: 'analytics' },
@@ -173,7 +176,7 @@ export function TabWithIndicator({ screen, bottomInset }: DemoProps) {
   ];
   const [tab, setTab] = useState('analytics');
   return (
-    <Screen screen={screen} title={titleOf(items, tab)} rows={ROWS[tab]}>
+    <Screen screen={screen} title={titleOf(items, tab)} rows={ROWS[tab]} artwork={tab === 'analytics' ? artwork : undefined}>
       <BottomNav bottomInset={bottomInset} variant="indicator" items={items} value={tab} onValueChange={setTab} />
     </Screen>
   );

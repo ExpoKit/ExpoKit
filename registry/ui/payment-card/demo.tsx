@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Image, Pressable, Text, View, type ImageSourcePropType } from 'react-native';
 
 import { PaymentCard } from '@/components/ui/payment-card';
 import { alpha, useKit } from '@/lib/kit';
@@ -103,7 +103,7 @@ export function WalletScreen() {
 }
 
 /** Card controls: reveal the number, show the CVV, freeze the card. */
-export function CardControls() {
+export function CardControls({ artwork }: { artwork?: ImageSourcePropType } = {}) {
   const { colors } = useKit();
   const [shown, setShown] = useState(false);
   const [frozen, setFrozen] = useState(false);
@@ -128,7 +128,7 @@ export function CardControls() {
     <View style={{ gap: 14 }}>
       <Header title="Manage card" sub="Changes apply instantly" />
       <PaymentCard
-        image={art(888)}
+        image={artwork ?? art(888)}
         bank="Northwind"
         label="Platinum"
         number="4821 7590 3321 7752"
