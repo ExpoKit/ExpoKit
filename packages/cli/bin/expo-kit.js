@@ -1278,6 +1278,7 @@ async function cmdInit(cwd, flags, dir, { theme = true } = {}) {
   ensureExpoRouterMain(projectRoot, false);
   if (theme) writeTheme(projectRoot, loadConfig(projectRoot), picked, flags);
   log(`Done. Add items with: ${RUN} add <name>`);
+  log(`Shipping it? Add a "Built with ExpoKit" badge to your README or site: ${SITE_URL}/docs/badge`);
 }
 
 /**

@@ -88,6 +88,7 @@ test('init on stock Expo tsconfig keeps it byte-identical and valid', () => {
   assert.equal(ts, STOCK_TSCONFIG);
   JSON.parse(ts);
   assert.ok(fs.existsSync(path.join(dir, 'components.json')));
+  assert.match(r.out, /\/docs\/badge/);
 });
 
 test('init adds the alias to a commented tsconfig without losing comments', () => {
