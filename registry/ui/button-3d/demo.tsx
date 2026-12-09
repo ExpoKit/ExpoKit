@@ -5,7 +5,7 @@ import { Button3D } from '@/components/ui/button-3d';
 import { GrainGradient } from '@/components/ui/grain';
 import { useKit } from '@/lib/kit';
 
-import { photo } from '../../_photos';
+import { editorialPhoto } from '../../_photos/editorial';
 
 /** Demo control text (buttons, chips, labels on fixed shapes) stops at iOS's largest standard text size. */
 const FONT_CAP = 1.35;
@@ -27,7 +27,7 @@ function Header({ title, sub, right }: { title: string; sub?: string; right?: Re
   );
 }
 
-/** A trip planner's start screen: frosted-glass keys on a soft gradient. */
+/** A trip planner's start screen: frosted-glass keys over a film photograph. */
 export function OnPhoto({ screen }: DemoProps) {
   const { colors } = useKit();
   return (
@@ -42,7 +42,7 @@ export function OnPhoto({ screen }: DemoProps) {
         }
       />
       <View style={[{ borderRadius: 28, overflow: 'hidden', backgroundColor: '#1a2a22' }, screen ? { flex: 1, minHeight: 440 } : { height: 440 }]}>
-        <GrainGradient palette="aurora" seed={2} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+        <Image alt="" source={editorialPhoto('alpine-dusk', 720, 850)} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
         <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.28)' }} />
         <View style={{ flex: 1, justifyContent: 'flex-end', padding: 22, gap: 16 }}>
           <View>
@@ -111,8 +111,8 @@ export function Checkout() {
   const { colors } = useKit();
   const [busy, setBusy] = useState(false);
   const items = [
-    { img: 766, name: 'House blend beans', detail: '250 g · ×2', price: '₹880' },
-    { img: 1060, name: 'Pour-over filters', detail: 'Pack of 100', price: '₹120' },
+    { img: 'coffee-daisies' as const, name: 'House blend beans', detail: '250 g · ×2', price: '₹880' },
+    { img: 'flowers-coffee' as const, name: 'Pour-over filters', detail: 'Pack of 100', price: '₹120' },
   ];
   const line = (label: string, value: string, strong = false) => (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -126,7 +126,7 @@ export function Checkout() {
       <View style={{ gap: 12 }}>
         {items.map((it) => (
           <View key={it.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <Image alt="" source={photo(it.img, 120, 120)} style={{ width: 52, height: 52, borderRadius: 12, backgroundColor: colors.muted }} />
+            <Image alt="" source={editorialPhoto(it.img, 120, 120)} style={{ width: 52, height: 52, borderRadius: 12, backgroundColor: colors.muted }} />
             <View style={{ flex: 1 }}>
               <Text style={{ color: colors.foreground, fontSize: 15, fontWeight: '600' }}>{it.name}</Text>
               <Text style={{ color: colors.mutedForeground, fontSize: 12 }}>{it.detail}</Text>

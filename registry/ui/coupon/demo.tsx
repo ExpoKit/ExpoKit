@@ -5,9 +5,9 @@ import { Confetti, type ConfettiHandle } from '@/components/ui/confetti';
 import { Coupon } from '@/components/ui/coupon';
 import { useKit } from '@/lib/kit';
 
-import { photo } from '../../_photos';
+import { editorialPhoto } from '../../_photos/editorial';
 
-const logo = (id: number) => <Image alt="" source={photo(id, 64, 64)} style={{ width: 18, height: 18, borderRadius: 5 }} />;
+const logo = (id: Parameters<typeof editorialPhoto>[0]) => <Image alt="" source={editorialPhoto(id, 64, 64)} style={{ width: 18, height: 18, borderRadius: 5 }} />;
 
 /** 3D and holographic: tilt it, copy the code, read the T&C on the back, apply it — confetti. */
 export function Hero() {
@@ -20,6 +20,12 @@ export function Hero() {
         <Text style={{ color: colors.foreground, fontSize: 22, fontWeight: '800', letterSpacing: -0.5 }}>Just for you</Text>
         <Text style={{ color: colors.mutedForeground, fontSize: 13 }}>Tilt the coupon · tap T&C to flip it</Text>
       </View>
+      <Image
+        alt=""
+        source={editorialPhoto('pink-haze', 720, 250)}
+        resizeMode="cover"
+        style={{ width: '100%', height: 104, borderRadius: 14 }}
+      />
       <Coupon
         tilt
         holo
@@ -28,7 +34,7 @@ export function Hero() {
         theme="candy"
         size="lg"
         brand="Glow Beauty"
-        logo={logo(64)}
+        logo={logo('pink-haze')}
         prefix="Flat"
         value="50%"
         unit="Off"
@@ -65,7 +71,7 @@ export function OffersList() {
       <Coupon
         theme="fire"
         brand="Swiggy"
-        logo={logo(292)}
+        logo={logo('pastel-pop')}
         value="60%"
         unit="Off"
         title="Up to ₹120 on your next meal"

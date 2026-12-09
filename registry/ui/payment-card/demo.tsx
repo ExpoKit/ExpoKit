@@ -1,16 +1,15 @@
-import React, { useState } from 'react';
-import { Image, Pressable, Text, View, type ImageSourcePropType } from 'react-native';
+import React, { useId, useState } from 'react';
+import { Image, Pressable, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
+
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { PaymentCard } from '@/components/ui/payment-card';
 import { alpha, useKit } from '@/lib/kit';
 
-import { photo } from '../../_photos';
+import { editorialPhoto } from '../../_photos/editorial';
 
 /** Demo control text (buttons, chips, labels on fixed shapes) stops at iOS's largest standard text size. */
 const FONT_CAP = 1.35;
-
-/** Soft, blurred photos make premium card art — any image works (`require()` or a URL). */
-const art = (id: number) => photo(id, 240, 151, true);
 
 /** A screen title, as it sits above the card in your app. */
 function Header({ title, sub, right }: { title: string; sub?: string; right?: React.ReactNode }) {
@@ -27,12 +26,52 @@ function Header({ title, sub, right }: { title: string; sub?: string; right?: Re
 }
 
 const DESIGNS = [
-  { key: 'meadow', image: art(189) },
-  { key: 'lagoon', image: art(846) },
-  { key: 'violet', image: art(888) },
-  { key: 'dusk', image: art(721) },
-  { key: 'night', image: art(765) },
+  { key: 'Graphite', light: '#535763', dark: '#17191f' },
+  { key: 'Midnight', light: '#354f72', dark: '#111c30' },
+  { key: 'Pine', light: '#3f665d', dark: '#142924' },
+  { key: 'Bronze', light: '#755442', dark: '#34241d' },
+  { key: 'Platinum', light: '#62616d', dark: '#2b2a34' },
 ];
+
+function CardFinish({ finish }: { finish: (typeof DESIGNS)[number] }) {
+  return (
+    <Svg width="100%" height="100%">
+      <Defs>
+        <LinearGradient id={finish.key} x1="0" y1="0" x2="1" y2="1">
+          <Stop offset="0" stopColor={finish.dark} />
+          <Stop offset="0.42" stopColor={finish.light} />
+          <Stop offset="1" stopColor={finish.dark} />
+        </LinearGradient>
+      </Defs>
+      <Rect width="100%" height="100%" fill={`url(#${finish.key})`} />
+    </Svg>
+  );
+}
+
+function PrintedFinish({ photo }: { photo: Parameters<typeof editorialPhoto>[0] }) {
+  const maskId = useId().replace(/[^a-zA-Z0-9]/g, '');
+  return (
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: '#191e2a' }]}>
+      <CardFinish finish={DESIGNS[1]} />
+      <Image
+        alt=""
+        source={editorialPhoto(photo, 640, 420)}
+        style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: '22%', opacity: 0.64 }}
+        resizeMode="cover"
+      />
+      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+        <Defs>
+          <LinearGradient id={maskId} x1="0" y1="0" x2="1" y2="0">
+            <Stop offset="0" stopColor="#151921" />
+            <Stop offset="0.4" stopColor="#151921" stopOpacity={0.9} />
+            <Stop offset="0.8" stopColor="#151921" stopOpacity={0.1} />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill={`url(#${maskId})`} />
+      </Svg>
+    </View>
+  );
+}
 
 /** Wallet home: balance, the card (tilt it, tap to flip), quick actions and recent activity. */
 export function WalletScreen() {
@@ -62,7 +101,7 @@ export function WalletScreen() {
       </View>
 
       <PaymentCard
-        image={art(189)}
+        image={<PrintedFinish photo="blue-bloom" />}
         bank="Northwind"
         label="World Elite"
         number="5412 7590 1234 0317"
@@ -128,7 +167,7 @@ export function CardControls({ artwork }: { artwork?: ImageSourcePropType } = {}
     <View style={{ gap: 14 }}>
       <Header title="Manage card" sub="Changes apply instantly" />
       <PaymentCard
-        image={artwork ?? art(888)}
+        image={artwork ?? <PrintedFinish photo="blossom-sky" />}
         bank="Northwind"
         label="Platinum"
         number="4821 7590 3321 7752"
