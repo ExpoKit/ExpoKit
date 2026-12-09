@@ -5,7 +5,7 @@ import { GrainGradient } from '@/components/ui/grain';
 import { TiltCard, TiltLayer } from '@/components/ui/tilt-card';
 import { alpha, useKit } from '@/lib/kit';
 
-import { photo } from '../../_photos';
+import { editorialPhoto } from '../../_photos/editorial';
 
 /** Demo control text (buttons, chips, labels on fixed shapes) stops at iOS's largest standard text size. */
 const FONT_CAP = 1.35;
@@ -37,8 +37,8 @@ const glass = {
 export function TravelCard({ artwork, destination = 'coast' }: { artwork?: ImageSourcePropType; destination?: 'coast' | 'lake' } = {}) {
   const { colors } = useKit();
   const lake = destination === 'lake';
-  const heading = lake ? 'Lago di Braies' : 'Manarola';
-  const region = lake ? 'Dolomites' : 'Cinque Terre';
+  const heading = lake ? 'Lago di Braies' : 'Hillside cabins';
+  const region = lake ? 'Dolomites' : 'Swiss countryside';
   const [tab, setTab] = useState(lake ? 'Lakes' : 'Coast');
   return (
     <View style={{ gap: 18 }}>
@@ -59,7 +59,7 @@ export function TravelCard({ artwork, destination = 'coast' }: { artwork?: Image
           );
         })}
       </View>
-      <TiltCard idle image={artwork ?? photo(397, 540, 720)} radius={26} accessibilityLabel={heading + ", " + region} style={{ width: 270, alignSelf: 'center' }}>
+      <TiltCard idle image={artwork ?? editorialPhoto(lake ? 'alpine-lake' : 'hill-houses', 540, 720)} radius={26} accessibilityLabel={heading + ", " + region} style={{ width: 270, alignSelf: 'center' }}>
       <View style={{ height: 360 }} />
       <TiltLayer depth={1.2}>
         <View style={[glass, { position: 'absolute', top: 16, right: 16 }]}>
@@ -68,7 +68,7 @@ export function TravelCard({ artwork, destination = 'coast' }: { artwork?: Image
       </TiltLayer>
       <TiltLayer depth={0.8}>
         <View style={{ position: 'absolute', left: 20, right: 20, bottom: 20, gap: 2 }}>
-          <Text maxFontSizeMultiplier={FONT_CAP} style={{ color: 'rgba(255,255,255,0.8)', fontSize: 12, fontWeight: '600', letterSpacing: 1 }}>{region.toUpperCase()} · ITALY</Text>
+          <Text maxFontSizeMultiplier={FONT_CAP} style={{ color: 'rgba(255,255,255,0.8)', fontSize: 12, fontWeight: '600', letterSpacing: 1 }}>{region.toUpperCase()}</Text>
           <Text maxFontSizeMultiplier={FONT_CAP} style={{ color: '#fff', fontSize: 30, fontWeight: '800', letterSpacing: -0.8 }}>{heading}</Text>
           <Text maxFontSizeMultiplier={FONT_CAP} style={{ color: 'rgba(255,255,255,0.8)', fontSize: 13 }}>3 nights · from €140</Text>
         </View>
@@ -96,7 +96,7 @@ export function Product() {
       <View style={{ height: 360, backgroundColor: '#efece6' }} />
       <TiltLayer depth={1.4}>
         <View style={{ position: 'absolute', top: 26, left: 22, right: 22, height: 190, borderRadius: 18, overflow: 'hidden' }}>
-          <Image alt="" source={photo(250, 560, 380)} style={{ flex: 1 }} />
+          <Image alt="" source={editorialPhoto('camera-flatlay', 560, 380)} style={{ flex: 1 }} />
         </View>
       </TiltLayer>
       <TiltLayer depth={0.4}>
@@ -125,18 +125,18 @@ export function FeedCard() {
   return (
     <View style={{ gap: 16 }}>
       <Header title="For you" sub="Picked from places you saved" />
-      <TiltCard maxTilt={5} pressScale={1.015} glare="soft" radius={20} onPress={() => {}} accessibilityLabel="Read: A fairytale weekend in Bavaria" style={{ alignSelf: 'stretch' }}>
+      <TiltCard maxTilt={5} pressScale={1.015} glare="soft" radius={20} onPress={() => {}} accessibilityLabel="Read: A quiet weekend in the Dolomites" style={{ alignSelf: 'stretch' }}>
       <View style={{ backgroundColor: colors.card }}>
-        <Image alt="" source={photo(1040, 720, 360)} style={{ height: 170 }} />
+        <Image alt="" source={editorialPhoto('alpine-lake', 720, 360)} style={{ height: 170 }} />
         <View style={{ padding: 16, gap: 4 }}>
           <Text style={{ color: colors.mutedForeground, fontSize: 11, fontWeight: '700', letterSpacing: 1 }}>TRAVEL · 6 MIN READ</Text>
-          <Text style={{ color: colors.foreground, fontSize: 18, fontWeight: '700', letterSpacing: -0.3 }}>A fairytale weekend in Bavaria</Text>
-          <Text style={{ color: colors.mutedForeground, fontSize: 13, lineHeight: 19 }}>Castles, lakes and the best pretzels we had all year.</Text>
+          <Text style={{ color: colors.foreground, fontSize: 18, fontWeight: '700', letterSpacing: -0.3 }}>A quiet weekend in the Dolomites</Text>
+          <Text style={{ color: colors.mutedForeground, fontSize: 13, lineHeight: 19 }}>Cold mornings, still water and a trail around Lago di Braies.</Text>
         </View>
       </View>
       </TiltCard>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 16, backgroundColor: colors.card }}>
-        <Image alt="" source={photo(419, 160, 160)} style={{ width: 56, height: 56, borderRadius: 12, backgroundColor: colors.muted }} />
+        <Image alt="" source={editorialPhoto('lisbon-tram', 160, 160)} style={{ width: 56, height: 56, borderRadius: 12, backgroundColor: colors.muted }} />
         <View style={{ flex: 1 }}>
           <Text style={{ color: colors.mutedForeground, fontSize: 11, fontWeight: '700', letterSpacing: 1 }}>UP NEXT · 4 MIN READ</Text>
           <Text style={{ color: colors.foreground, fontSize: 15, fontWeight: '600' }}>Lisbon by tram, end to end</Text>

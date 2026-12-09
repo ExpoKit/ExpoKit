@@ -4,14 +4,14 @@ import { Image, Platform, Pressable, Text, View } from 'react-native';
 import { FlipCard } from '@/components/ui/flip-card';
 import { useKit } from '@/lib/kit';
 
-import { photo } from '../../_photos';
+import { editorialPhoto } from '../../_photos/editorial';
 
 /** Demo control text (buttons, chips, labels on fixed shapes) stops at iOS's largest standard text size. */
 const FONT_CAP = 1.35;
 
 const hand = Platform.select({ ios: 'Noteworthy', android: 'casual', default: '"Bradley Hand", "Segoe Print", cursive' });
 
-/** Smooth darkening toward the bottom of a photo, made from thin bands. */
+/** Smooth darkening toward the bottom of a photograph, made from thin bands. */
 function Scrim({ height = '55%', max = 0.75 }: { height?: `${number}%` | number; max?: number }) {
   const steps = 40; // fine steps: coarse ones read as faint lines on iOS
   return (
@@ -50,7 +50,7 @@ export function Polaroid() {
       style={{ alignSelf: 'center', transform: [{ rotate: '-2deg' }] }}
       front={
         <View style={paper}>
-          <Image alt="" source={photo(419, 480, 480)} style={{ width: 216, height: 216, backgroundColor: '#ddd' }} />
+          <Image alt="" source={editorialPhoto('lisbon-tram', 480, 480)} style={{ width: 216, height: 216, backgroundColor: '#ddd' }} />
           <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontFamily: hand, fontSize: 19, color: '#2b2b2b', textAlign: 'center', paddingVertical: 14 }}>Lisbon, June ’25</Text>
         </View>
       }
@@ -85,7 +85,7 @@ export function Profile() {
       style={{ alignSelf: 'center', width: 250 }}
       front={
         <View style={{ height: 320, backgroundColor: '#222' }}>
-          <Image alt="" source={photo(1027, 500, 640)} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+          <Image alt="" source={editorialPhoto('camera-portrait', 500, 640)} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
           <Scrim />
           <View style={{ flex: 1, justifyContent: 'flex-end', padding: 18 }}>
             <Text maxFontSizeMultiplier={FONT_CAP} style={{ color: '#fff', fontSize: 24, fontWeight: '800', letterSpacing: -0.4 }}>Ana Lima</Text>
@@ -142,7 +142,7 @@ export function Flashcard() {
         accessibilityLabel="Flashcard"
         front={
           <View style={{ height: 240, backgroundColor: '#3a0d10' }}>
-            <Image alt="" source={photo(1052, 720, 400)} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+            <Image alt="" source={editorialPhoto('kyoto-film', 720, 400)} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
             <Scrim max={0.8} />
             <View style={{ flex: 1, justifyContent: 'flex-end', padding: 18 }}>
               <Text maxFontSizeMultiplier={FONT_CAP} style={{ color: 'rgba(255,255,255,0.75)', fontSize: 11, fontWeight: '700', letterSpacing: 1 }}>SPANISH</Text>

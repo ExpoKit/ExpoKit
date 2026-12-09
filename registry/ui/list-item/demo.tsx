@@ -27,9 +27,9 @@ export function Settings() {
 }
 
 const CONTACTS = [
-  { name: 'Aisha Rahman', role: 'Product designer · Lisbon', src: 'https://i.pravatar.cc/120?img=47', online: true },
+  { name: 'Aisha Rahman', role: 'Product designer · Lisbon', online: true },
   { name: 'Alex Moreno', role: 'iOS engineer · Madrid' },
-  { name: 'Ben Carter', role: 'Founder at Northwind', src: 'https://i.pravatar.cc/120?img=12' },
+  { name: 'Ben Carter', role: 'Founder at Northwind' },
   { name: 'Bianca Rossi', role: 'Marketing lead · Milan', online: true },
 ];
 
@@ -38,12 +38,12 @@ export function Contacts() {
     <View>
       <ListSection header="A">
         {CONTACTS.slice(0, 2).map((c) => (
-          <ListItem key={c.name} avatar={{ src: c.src, name: c.name, online: c.online }} title={c.name} subtitle={c.role} onPress={() => {}} />
+          <ListItem key={c.name} avatar={{ name: c.name, online: c.online }} title={c.name} subtitle={c.role} onPress={() => {}} />
         ))}
       </ListSection>
       <ListSection header="B">
         {CONTACTS.slice(2).map((c) => (
-          <ListItem key={c.name} avatar={{ src: c.src, name: c.name, online: c.online }} title={c.name} subtitle={c.role} onPress={() => {}} />
+          <ListItem key={c.name} avatar={{ name: c.name, online: c.online }} title={c.name} subtitle={c.role} onPress={() => {}} />
         ))}
       </ListSection>
     </View>

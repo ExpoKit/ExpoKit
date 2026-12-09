@@ -14,11 +14,11 @@ type DemoProps = { screen?: boolean; bottomInset?: number };
 const today = startOfDay(embedToday());
 const day = (d: Date | null) => (d ? d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) : '—');
 
-/** Demo card that follows the kit theme, so the docs radius / accent picker reshapes it too. In `screen` mode it is the page itself. */
+/** The demo's layout. In `screen` mode it is the page itself; elsewhere just the calendar and its caption, no box around them. */
 function Card({ screen, style, ...rest }: ViewProps & { screen?: boolean }) {
-  const { colors, radius } = useKit();
+  const { colors } = useKit();
   if (screen) return <View style={[s.screen, { backgroundColor: colors.background }, style]} {...rest} />;
-  return <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: radius.xl }, style]} {...rest} />;
+  return <View style={[s.card, style]} {...rest} />;
 }
 
 /** Text in the kit's ink: `tone="muted"` for secondary copy. */
@@ -119,7 +119,7 @@ export function WeekStartsMonday({ screen }: DemoProps) {
 }
 
 const s = StyleSheet.create({
-  card: { padding: 16, borderWidth: StyleSheet.hairlineWidth, gap: 12 },
+  card: { gap: 12 },
   screen: { flex: 1, justifyContent: 'center', padding: 16, gap: 12 },
   title: { fontSize: 15, fontWeight: '400' },
   summary: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', columnGap: 12, rowGap: 2 },
