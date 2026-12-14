@@ -6,17 +6,17 @@
   "previewHeight": 560,
   "screen": true,
   "isNew": true,
-  "description": "A date picker that's a top-bound desk calendar: lift a page and it turns up over the rings toward you in 3D, its plain back showing once it passes upright, with the next day underneath; pull down and yesterday's page swings back over the top onto the pad. The page stays under your finger the whole way, a flick finishes the turn and a hard flick turns several days. Each page has a month band, a huge day number (Sundays in the accent), the weekday and a day-of-year / week footer.",
+  "description": "A ring-bound paper date picker. Lift a corner to curl the sheet, pull down to bring back the previous day or tap either side to step one day at a time.",
   "summary": "A desk calendar: lift a page to flip it over the rings, pull down to bring it back.",
   "usage": "import { useState } from 'react';\nimport { FlipCalendar } from '@/components/ui/flip-calendar';\n\nconst [date, setDate] = useState(new Date());\n<FlipCalendar value={date} onChange={setDate} minDate={new Date()} />",
   "behavior": [
     [
       "Touch",
-      "Drag up to lift today's page; past upright (or with a flick) it turns over to the next day, otherwise it settles back. Drag down to bring yesterday's page back over the rings. The point you grab stays under your finger. A hard flick turns up to six more pages. At minDate / maxDate the page only lifts or nudges a little."
+      "Swipe up for the next day or down for the previous one. Release before halfway to settle back, or flick to complete the turn. A fast flick can advance multiple days. Tap the right or left half for a single day."
     ],
     [
       "Motion",
-      "Pages hinge on the rings in 3D on the native driver, darken as they turn away from the light and swap to their plain back exactly at upright. Every page keeps its own angle, so the page underneath is already in place when one turns. Reduce Motion swaps the turn for an instant change."
+      "The page bends around a moving fold. The side you grab controls the twist, and the paper straightens when released. Reduced motion changes the date immediately."
     ],
     [
       "Screen readers",
@@ -31,7 +31,8 @@
     "tear-off-calendar"
   ],
   "dependencies": [
-    "expo-haptics"
+    "expo-haptics",
+    "react-native-svg"
   ],
   "registryDependencies": [
     "kit"

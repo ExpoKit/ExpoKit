@@ -22,7 +22,7 @@
       "appearance",
       "\"soft\" | \"outline\" | \"solid\" | \"accent-bar\"",
       "\"soft\"",
-      "Card with a tone glow behind the icon, transparent with a hairline tone border, or filled with the solid tone. \"accent-bar\" is deprecated and renders as \"soft\"."
+      "Neutral card with a tinted icon, transparent with a hairline tone border, or filled with the solid tone. \"accent-bar\" is deprecated and renders as \"soft\"."
     ],
     [
       "title",

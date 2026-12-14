@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Image, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
+import Svg, { Path } from 'react-native-svg';
 import { Button3D } from '@/components/ui/button-3d';
-import { GrainGradient } from '@/components/ui/grain';
 import { useKit } from '@/lib/kit';
 
 import { editorialPhoto } from '../../_photos/editorial';
@@ -27,40 +27,44 @@ function Header({ title, sub, right }: { title: string; sub?: string; right?: Re
   );
 }
 
-/** A trip planner's start screen: frosted-glass keys over a film photograph. */
+const FRAMES = ['ferris-wheel', 'sea-pool', 'pink-villa', 'flowers-on-film', 'swing-carousel'] as const;
+
+/** Sample camera roll with mechanical controls for stepping through the frames. */
 export function OnPhoto({ screen }: DemoProps) {
-  const { colors } = useKit();
+  const [index, select] = useState(0);
+  const [marked, mark] = useState<number[]>([]);
+  const kept = marked.includes(index);
+  const step = (by: number) => select(i => (i + by + FRAMES.length) % FRAMES.length);
+  const arrow = (back: boolean) => (
+    <Button3D appearance="dark" shape="circle" depth={3} accessibilityLabel={back ? 'Previous frame' : 'Next frame'} onPress={() => step(back ? -1 : 1)}>
+      <View pointerEvents="none" style={{ width: 22, height: 22 }}>
+        <Svg width={22} height={22} viewBox="0 0 24 24">
+          <Path d={back ? 'M15 5 L8 12 L15 19' : 'M9 5 L16 12 L9 19'} stroke="white" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        </Svg>
+      </View>
+    </Button3D>
+  );
   return (
-    <View style={[{ gap: 18 }, screen && { flex: 1 }]}>
-      <Header
-        title="Good morning, Maya"
-        sub="Your trip starts in 3 days"
-        right={
-          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.muted, alignItems: 'center', justifyContent: 'center' }}>
-            <Text maxFontSizeMultiplier={FONT_CAP} style={{ color: colors.foreground, fontSize: 14, fontWeight: '700' }}>MP</Text>
-          </View>
-        }
-      />
-      <View style={[{ borderRadius: 28, overflow: 'hidden', backgroundColor: '#1a2a22' }, screen ? { flex: 1, minHeight: 440 } : { height: 440 }]}>
-        <Image alt="" source={editorialPhoto('alpine-dusk', 720, 850)} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
-        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.28)' }} />
-        <View style={{ flex: 1, justifyContent: 'flex-end', padding: 22, gap: 16 }}>
-          <View>
-            <Text maxFontSizeMultiplier={FONT_CAP} style={{ color: 'rgba(255,255,255,0.85)', fontSize: 12, fontWeight: '700', letterSpacing: 1.2 }}>NORTHERN LIGHTS · 4 NIGHTS</Text>
-            <Text maxFontSizeMultiplier={FONT_CAP} style={{ color: '#fff', fontSize: 30, fontWeight: '800', letterSpacing: -0.8 }}>Aurora Weekend</Text>
-            <Text maxFontSizeMultiplier={FONT_CAP} style={{ color: 'rgba(255,255,255,0.8)', fontSize: 13, marginTop: 2 }}>Glass cabins, hot springs and skies that glow green</Text>
-          </View>
-          <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-            <Button3D appearance="glass" size="lg" shape="pill" style={{ flex: 1 }} block>
-              Start the trip
-            </Button3D>
-            <Button3D appearance="glass" size="lg" shape="circle" accessibilityLabel="Save">
-              ♡
-            </Button3D>
-            <Button3D appearance="glass" size="lg" shape="circle" accessibilityLabel="Share">
-              ↗
-            </Button3D>
-          </View>
+    <View style={{ height: screen ? undefined : 342, flex: screen ? 1 : undefined, minHeight: 310, borderRadius: 20, overflow: 'hidden', backgroundColor: '#252527' }}>
+      <Image alt="" source={editorialPhoto(FRAMES[index], 600, 720)} style={StyleSheet.absoluteFill} />
+      <View style={{ flex: 1, padding: 18, justifyContent: 'space-between' }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          {['ISO 400', '0' + (index + 1) + ' / 05'].map(label => (
+            <Text key={label} maxFontSizeMultiplier={FONT_CAP} style={{ color: '#fff', fontSize: 12, fontWeight: '600', letterSpacing: 0.8,
+              textShadowColor: '#1119', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 }}>{label}</Text>
+          ))}
+        </View>
+        <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', justifyContent: 'center' }}>
+          {arrow(true)}
+          <Button3D color={kept ? '#ff572d' : '#fffaf0'} size="lg" shape="circle" depth={4}
+            accessibilityLabel={kept ? 'Unmark frame' : 'Mark frame'} onPress={() => mark(prev => kept ? prev.filter(i => i !== index) : [...prev, index])}>
+            <View pointerEvents="none" style={{ width: 23, height: 23 }}>
+              <Svg width={23} height={23} viewBox="0 0 24 24">
+                <Path d="M12 2L15 8.5L22 9.5L17 14.6L18 22L12 18.5L6 22L7 14.6L2 9.5L9 8.5Z" stroke={kept ? 'white' : '#252528'} strokeLinejoin="round" strokeWidth={1.7} fill={kept ? 'white' : 'none'} />
+              </Svg>
+            </View>
+          </Button3D>
+          {arrow(false)}
         </View>
       </View>
     </View>
@@ -73,10 +77,9 @@ export function Keypad() {
   const [pin, setPin] = useState('');
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'];
   return (
-    <View style={{ gap: 26, alignItems: 'center' }}>
+    <View style={{ gap: 18, alignItems: 'center' }}>
       <View style={{ alignItems: 'center', gap: 4 }}>
-        <Text style={{ color: colors.foreground, fontSize: 22, fontWeight: '700', letterSpacing: -0.4 }}>Enter passcode</Text>
-        <Text style={{ color: colors.mutedForeground, fontSize: 13 }}>to unlock Northwind</Text>
+        <Text style={{ color: colors.foreground, fontSize: 17, fontWeight: '500', letterSpacing: -0.4 }}>{pin.length === 4 ? 'Passcode entered' : 'Enter passcode'}</Text>
       </View>
       <View style={{ flexDirection: 'row', gap: 14 }}>
         {[0, 1, 2, 3].map((i) => (
@@ -88,8 +91,8 @@ export function Keypad() {
           k ? (
             <Button3D
               key={k}
-              appearance="light"
-              size="lg"
+              appearance={k === '⌫' ? 'dark' : 'light'}
+              size="md"
               style={{ width: 76 }}
               accessibilityLabel={k === '⌫' ? 'Delete' : k}
               onPress={() => setPin((p) => (k === '⌫' ? p.slice(0, -1) : (p + k).slice(0, 4)))}
@@ -101,7 +104,6 @@ export function Keypad() {
           )
         )}
       </View>
-      <Text style={{ color: colors.mutedForeground, fontSize: 13, fontWeight: '500' }}>Forgot passcode?</Text>
     </View>
   );
 }
@@ -171,7 +173,7 @@ export function Materials() {
         <Button3D color="#ff5a5f">Custom</Button3D>
       </View>
       <View style={{ borderRadius: 22, overflow: 'hidden', padding: 18, alignItems: 'center', backgroundColor: '#3a2b55' }}>
-        <GrainGradient palette="candy" seed={1} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+        <Image alt="" source={editorialPhoto('tide-print')} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Button3D appearance="glass">Glass</Button3D>
           <Button3D appearance="glass" shape="pill">

@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   Animated,
@@ -11,13 +11,13 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import Svg, { Circle, Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { cnProps, alpha, motion, readableOn, useKit } from '@/lib/kit';
 
 export type AlertVariant = 'info' | 'success' | 'warning' | 'danger';
 /**
- * `soft` — card with a glow of the tone behind the icon (default).
+ * `soft` — neutral card with a tinted icon (default).
  * `outline` — transparent with a hairline tone border.
  * `solid` — filled with the solid tone.
  * @deprecated `accent-bar` — renders as `soft`; the side-bar look was retired.
@@ -76,7 +76,7 @@ const HALO = 34;
 const HALO_COMPACT = 28;
 
 /**
- * Inline banner with a living icon in a halo, a soft glow of its tone, and optional actions.
+ * Inline banner with a living icon in a halo, a neutral surface, and optional actions.
  * The icon draws itself in, an optional timer drains along the bottom edge (pausing while
  * touched), and on dismiss the alert fades and collapses its height so the content below glides up.
  */
@@ -101,7 +101,6 @@ export function Alert({
 }: AlertProps) {
   const { colors, radius, dark, font, labels } = useKit();
   const ff = font.family ? { fontFamily: font.family } : null;
-  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const reduceMotion = useReduceMotion();
   const tones: Record<AlertVariant, string> = {
     info: dark ? '#60a5fa' : '#2563eb',
@@ -286,9 +285,6 @@ export function Alert({
       ? { backgroundColor: 'transparent', borderWidth: 1, borderColor: alpha(tone, dark ? 0.45 : 0.38) }
       : { backgroundColor: colors.card, borderWidth: 1, borderColor: alpha(colors.foreground, dark ? 0.1 : 0.08) };
 
-  // Only the soft look gets a light-leak, and it is the tone itself at low opacity.
-  const glow = look === 'soft' ? { c: tone, a: dark ? 0.18 : 0.12 } : null;
-  const glowCenter = pad + haloSize / 2;
 
   const pillColors = {
     primary: solid ? { bg: fg, fg: tone } : { bg: tone, fg: readableOn(tone) },
@@ -388,27 +384,6 @@ export function Alert({
           },
         ]}
       >
-        {box.w > 0 && glow && icon !== false ? (
-          <Svg width={box.w} height={box.h} style={StyleSheet.absoluteFill} pointerEvents="none">
-            <Defs>
-              <RadialGradient
-                id={`glow${uid}`}
-                cx={glowCenter}
-                cy={glowCenter}
-                fx={glowCenter}
-                fy={glowCenter}
-                r={Math.min(240, Math.max(120, box.w * 0.5))}
-                gradientUnits="userSpaceOnUse"
-              >
-                <Stop offset="0" stopColor={glow.c} stopOpacity={glow.a} />
-                <Stop offset="0.35" stopColor={glow.c} stopOpacity={glow.a * 0.4} />
-                <Stop offset="1" stopColor={glow.c} stopOpacity={0} />
-              </RadialGradient>
-            </Defs>
-            <Rect width={box.w} height={box.h} fill={`url(#glow${uid})`} />
-          </Svg>
-        ) : null}
-
         {duration ? (
           <Pressable
             accessible={false}

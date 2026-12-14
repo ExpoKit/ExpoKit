@@ -1,8 +1,11 @@
+import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   Animated,
+  PanResponder,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -15,8 +18,8 @@ import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } f
 
 import { cnProps, alpha, motion, readableOn, useKit } from '@/lib/kit';
 
-/** The five looks. */
-export type BottomNavLook = 'minimal' | 'floating' | 'pill' | 'center-fab' | 'indicator';
+/** The six looks. */
+export type BottomNavLook = 'folio' | 'minimal' | 'floating' | 'pill' | 'center-fab' | 'indicator';
 
 /**
  * @deprecated Retired looks. They still render, as the closest kept look:
@@ -120,7 +123,7 @@ const LEAD = { damping: 31, stiffness: 320, mass: 0.7 };
 const TRAIL = { damping: 24, stiffness: 150, mass: 0.9 };
 
 /**
- * Bottom navigation in five looks — minimal dot, floating capsule, expanding pill, notched centre
+ * Bottom navigation in six looks — Folio glass dock, minimal dot, floating capsule, expanding pill, notched centre
  * FAB and top indicator with a spotlight. A liquid indicator stretches between tabs (leading edge
  * first, trailing edge catching up), icons morph from outline to filled with a spring and a lift,
  * badges pop, the solid accent action button glows softly, and every change ticks a haptic.
@@ -233,6 +236,11 @@ export function BottomNav({
     if (value === undefined) setInner(item.key);
     onValueChange?.(item.key);
   };
+
+  if (look === 'folio') {
+    return <FolioDock items={items} index={index} press={press} accent={tint} reduce={reduce}
+      showLabels={showLabels} bottomInset={bottomInset} style={style} className={className} homeIndicator={!!homeIndicator} />;
+  }
 
   // ---- palette ---------------------------------------------------------------------------------
   const hairline = alpha(colors.foreground, dark ? 0.1 : 0.06);
@@ -436,6 +444,130 @@ export function BottomNav({
       {row}
       {centre}
       {home}
+    </View>
+  );
+}
+
+/** A floating dock. The selection glides over the icons, so dragging never relayouts the tabs. */
+function FolioDock({ items, index, press, reduce, showLabels, bottomInset, accent, style, className, homeIndicator }: {
+  items: BottomNavItem[];
+  index: number;
+  press: (item: BottomNavItem) => void;
+  reduce: boolean;
+  showLabels: boolean;
+  bottomInset: number;
+  accent: string;
+  style: BottomNavProps['style'];
+  className: BottomNavProps['className'];
+  homeIndicator: boolean;
+}) {
+  const { colors, font } = useKit();
+  const [width, setWidth] = useState(0);
+  const [x] = useState(() => new Animated.Value(0));
+  const slot = width / Math.max(1, items.length);
+  const settle = React.useCallback((target: number, instant = false) => {
+    if (instant || reduce) x.setValue(target);
+    else Animated.spring(x, { toValue: target, useNativeDriver: true, ...motion.snappy }).start();
+  }, [x, reduce]);
+  const lastSlot = useRef(0);
+  useEffect(() => {
+    settle(index * slot, lastSlot.current !== slot);
+    lastSlot.current = slot;
+  }, [index, slot, settle]);
+
+  // Claim horizontal drags only. A swipe across a create button must never trigger it.
+  const pointer = useRef<{ id: number; start: number; y: number; dragging: boolean } | null>(null);
+  const gestures = React.useMemo(() => {
+    const position = (dx: number) => Math.max(0, Math.min(items.length - 1, index + dx / slot));
+    const move = (dx: number) => {
+      if (!reduce) x.setValue(position(dx) * slot);
+    };
+    const cancel = () => settle(index * slot);
+    const release = (dx: number, velocity = 0) => {
+      const target = position(dx + Math.max(-0.35, Math.min(0.35, velocity * 0.25)) * slot);
+      const i = Math.round(target);
+      const item = items[i];
+      cancel();
+      if (item && !item.action && i !== index) press(item);
+    };
+    // On web the nested Pressables own the responder. Capture the pointer on the
+    // row only after horizontal intent, leaving clicks and vertical scroll intact.
+    if (Platform.OS === 'web') {
+      type Pointer = Parameters<NonNullable<React.ComponentProps<typeof View>['onPointerDown']>>[0];
+      return {
+        onPointerDown: ({ nativeEvent: e }: Pointer) => {
+          if (!e.isPrimary || e.button !== 0 || !slot || index < 0) return;
+          pointer.current = { id: e.pointerId, start: e.clientX, y: e.clientY, dragging: false };
+        },
+        onPointerMove: ({ nativeEvent: e, currentTarget }: Pointer) => {
+          const p = pointer.current;
+          if (!p || p.id !== e.pointerId) return;
+          const dx = e.clientX - p.start;
+          if (!p.dragging) {
+            if (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(e.clientY - p.y) * 1.4) return;
+            p.dragging = true;
+            if (typeof currentTarget !== 'number') currentTarget.setPointerCapture(e.pointerId);
+          }
+          move(dx);
+        },
+        onPointerUp: ({ nativeEvent: e }: Pointer) => {
+          const p = pointer.current;
+          if (!p || p.id !== e.pointerId) return;
+          pointer.current = null;
+          if (p.dragging) release(e.clientX - p.start);
+        },
+        onPointerCancel: () => { pointer.current = null; cancel(); },
+      };
+    }
+    return PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_, g) =>
+        slot > 0 && index >= 0 && Math.abs(g.dx) > 7 && Math.abs(g.dx) > Math.abs(g.dy) * 1.4,
+      onPanResponderMove: (_, g) => move(g.dx),
+      onPanResponderTerminate: cancel,
+      onPanResponderRelease: (_, g) => release(g.dx, g.vx),
+    }).panHandlers;
+  }, [index, items, press, reduce, settle, slot, x]);
+
+  return (
+    <View {...cnProps(className)} style={[{ paddingHorizontal: 12, paddingBottom: bottomInset + 12 }, style]}>
+      <View accessibilityRole="tablist" style={{ padding: 3, borderRadius: 16, overflow: 'hidden', backgroundColor: Platform.OS === 'web' ? 'rgba(6,27,55,0.24)' : '#00153824' }}>
+        {Platform.OS === 'web' ? (
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, {
+            borderRadius: 16, ...{ backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' },
+          }]} />
+        ) : (
+          <BlurView pointerEvents="none" tint="dark" intensity={22} style={StyleSheet.absoluteFill} />
+        )}
+        <View {...gestures} onLayout={e => setWidth(e.nativeEvent.layout.width)}
+          style={{ height: 50, flexDirection: 'row', ...(Platform.OS === 'web' ? { touchAction: 'pan-y' as const } : {}) }}>
+          {index >= 0 && slot > 0 && (
+            <Animated.View pointerEvents="none" style={{
+              position: 'absolute', width: slot, height: 50, borderRadius: 13,
+              backgroundColor: '#ffffff3b', transform: [{ translateX: x }],
+            }} />
+          )}
+          {items.map((item, i) => (
+            <Pressable key={item.key} onPress={() => press(item)} accessibilityRole={item.action ? 'button' : 'tab'}
+              aria-selected={item.action ? undefined : index === i}
+              accessibilityState={item.action ? {} : { selected: index === i }}
+              accessibilityLabel={item.accessibilityLabel ?? item.label + (item.badge ? (item.badge === true ? ', new' : ', ' + item.badge) : '')}
+              style={({ pressed }) => ({
+                flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, borderRadius: 13,
+                opacity: pressed ? 0.68 : index === i || item.action ? 1 : 0.84,
+              })}>
+              <View style={item.action ? { padding: 3, backgroundColor: accent, borderRadius: 16 } : null}>
+                {renderIcon(item.icon, { color: item.action ? readableOn(accent) : '#fff', size: showLabels ? 18 : 22, active: index === i })}
+                {!!item.badge && <Badge value={item.badge} ring="#313745" reduce={reduce} />}
+              </View>
+              {showLabels && <Text numberOfLines={1} maxFontSizeMultiplier={1.2}
+                style={{ fontFamily: font.family, fontSize: 12, lineHeight: 15, fontWeight: '500', color: '#fff', maxWidth: '100%' }}>
+                {item.label}
+              </Text>}
+            </Pressable>
+          ))}
+        </View>
+      </View>
+      {homeIndicator && <View style={[styles.home, { backgroundColor: colors.foreground, borderRadius: 3 }]} />}
     </View>
   );
 }
@@ -829,7 +961,7 @@ function BarShape({ d, fill, stroke }: { d: string; fill: string; stroke: string
   );
 }
 
-function useReduceMotion() {
+export function useReduceMotion() {
   const [reduce, setReduce] = useState(false);
   useEffect(() => {
     let alive = true;

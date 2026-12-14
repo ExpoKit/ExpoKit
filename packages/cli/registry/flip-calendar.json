@@ -2,7 +2,7 @@
   "name": "flip-calendar",
   "type": "component",
   "title": "Flip Calendar",
-  "description": "A date picker that's a top-bound desk calendar: lift a page and it turns up over the rings toward you in 3D, its plain back showing once it passes upright, with the next day underneath; pull down and yesterday's page swings back over the top onto the pad. The page stays under your finger the whole way, a flick finishes the turn and a hard flick turns several days. Each page has a month band, a huge day number (Sundays in the accent), the weekday and a day-of-year / week footer.",
+  "description": "A ring-bound paper date picker. Lift a corner to curl the sheet, pull down to bring back the previous day or tap either side to step one day at a time.",
   "tier": "free",
   "aliases": [
     "flip-date-picker",
@@ -12,7 +12,8 @@
     "tear-off-calendar"
   ],
   "dependencies": [
-    "expo-haptics"
+    "expo-haptics",
+    "react-native-svg"
   ],
   "registryDependencies": [
     "kit"

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
-import { Avatar, AvatarGroup } from '@/components/ui/avatar';
+import { photoUri } from "../../_photos";
+import { Avatar, AvatarGroup, PortraitFrame, type PortraitShape } from '@/components/ui/avatar';
 import { alpha, useKit } from '@/lib/kit';
 
 /** Demo control text (buttons, chips, labels on fixed shapes) stops at iOS's largest standard text size. */
@@ -9,6 +10,30 @@ const FONT_CAP = 1.35;
 
 /** From the Expo Go viewer: `screen` = this IS the phone screen, so no mock frame; `bottomInset` = home indicator. */
 type DemoProps = { screen?: boolean; bottomInset?: number };
+
+export function PortraitBorders() {
+  const { colors } = useKit();
+  const [shape, setShape] = useState<PortraitShape>('pebble');
+  const [alternate, setAlternate] = useState(false);
+  const src = photoUri(alternate ? 1027 : 64, 480, 480);
+  return (
+    <View style={{ alignItems: 'center', paddingVertical: 16, gap: 16 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Switch portrait" onPress={() => setAlternate(v => !v)}
+        style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.96 : 1 }], borderRadius: 110 })}>
+        <PortraitFrame src={src} name="Profile photo" size={156} shape={shape} />
+      </Pressable>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4 }}>
+        {(['pebble', 'bloom', 'stamp', 'squircle', 'halo'] as const).map(option => (
+          <Pressable key={option} accessibilityRole="button" accessibilityLabel={option} accessibilityState={{ selected: option === shape }}
+            onPress={() => setShape(option)} style={{ padding: 4, borderRadius: 14, backgroundColor: option === shape ? colors.muted : 'transparent', borderWidth: 1, borderColor: option === shape ? colors.border : 'transparent' }}>
+            <PortraitFrame src={src} name={option} shape={option} size={44} />
+          </Pressable>
+        ))}
+      </View>
+      <Text style={{ fontSize: 13, color: '#714946' }}>Tap the photo to switch portraits</Text>
+    </View>
+  );
+}
 
 export function ProfileHeader({ screen }: DemoProps) {
   const { colors, radius, dark } = useKit();
@@ -178,7 +203,7 @@ export function Fallbacks() {
       </View>
       <View style={{ flexDirection: 'row', gap: 12 }}>
         {names.slice(0, 3).map((n) => (
-          <Avatar key={n} name={n} size="lg" shape="rounded" fallback="gradient" />
+          <Avatar key={n} name={n} size="lg" shape="rounded" fallback="soft" />
         ))}
         <Avatar size="lg" shape="rounded" src="https://example.invalid/broken.jpg" name="Kenji Watanabe" />
         <Avatar size="lg" />

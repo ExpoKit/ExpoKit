@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import {
   DOT_LOADER_AI_VARIANTS,
@@ -34,20 +34,23 @@ const GUTTER = 16;
 /** One named cell: the loader centred on a muted tile, its name underneath. */
 function Cell({ name, children }: { name: string; children: React.ReactNode }) {
   const { colors, radius } = useKit();
+  const [expanded, setExpanded] = useState(false);
   return (
     <View style={{ padding: 3 }}>
-      <View
+      <Pressable accessibilityRole="button" accessibilityLabel={name + ' loader zoom'} accessibilityState={{ expanded }}
+        onPress={() => setExpanded(v => !v)}
         style={{
           alignItems: 'center',
           gap: 8,
           paddingVertical: 14,
           borderRadius: radius.md,
-          backgroundColor: colors.muted,
+          backgroundColor: expanded ? colors.card : colors.muted,
         }}
       >
         <View
           style={{
             height: 52,
+            transform: [{ scale: expanded ? 1.38 : 1 }],
             alignSelf: 'stretch',
             alignItems: 'center',
             justifyContent: 'center',
@@ -66,7 +69,7 @@ function Cell({ name, children }: { name: string; children: React.ReactNode }) {
         >
           {name}
         </Text>
-      </View>
+      </Pressable>
     </View>
   );
 }
@@ -124,10 +127,10 @@ function LoaderGrid({ variants, names }: { variants: DotLoaderVariant[]; names?:
   );
 }
 
-function SpinnerGrid() {
+function SpinnerGrid({ compact = false }: { compact?: boolean }) {
   return (
     <Grid
-      cells={SPINNERS.map((v) => (
+      cells={(compact ? SPINNERS.slice(6) : SPINNERS).map((v) => (
         <Cell key={v} name={title(v)}>
           <Spinner variant={v} size={v === 'line' ? 'sm' : 'lg'} style={v === 'line' ? { width: '70%' } : undefined} />
         </Cell>
@@ -156,7 +159,10 @@ function Section({ heading, count, children }: { heading: string; count: number;
 }
 
 /** Every free loader — 91 dot loaders and the 12 spinners — in one named grid, by family. */
-export function All() {
+export function All({ compact = false }: { compact?: boolean } = {}) {
+  if (compact) {
+    return <LoaderGrid variants={['thinking', 'lissajous', 'pixel-heart', GRIDS[0], 'learning', CURVES[0]]} />;
+  }
   return (
     <View style={{ gap: 18 }}>
       <Section heading="AI states" count={DOT_LOADER_AI_VARIANTS.length}>
@@ -178,20 +184,20 @@ export function All() {
   );
 }
 
-export function Spinners() {
-  return <SpinnerGrid />;
+export function Spinners({ compact = false }: { compact?: boolean } = {}) {
+  return <SpinnerGrid compact={compact} />;
 }
 
-export function AiStates() {
-  return <LoaderGrid variants={DOT_LOADER_AI_VARIANTS} />;
+export function AiStates({ compact = false }: { compact?: boolean } = {}) {
+  return <LoaderGrid variants={compact ? DOT_LOADER_AI_VARIANTS.slice(0, 6) : DOT_LOADER_AI_VARIANTS} />;
 }
 
-export function Curves() {
-  return <LoaderGrid variants={CURVES} />;
+export function Curves({ compact = false }: { compact?: boolean } = {}) {
+  return <LoaderGrid variants={compact ? CURVES.slice(0, 6) : CURVES} />;
 }
 
-export function Grids() {
-  return <LoaderGrid variants={GRIDS} names={DOT_LOADER_GRIDS} />;
+export function Grids({ compact = false }: { compact?: boolean } = {}) {
+  return <LoaderGrid variants={compact ? GRIDS.slice(0, 6) : GRIDS} names={DOT_LOADER_GRIDS} />;
 }
 
 /** Agent status chips: a dot loader and its state, with the trailing dots ticking. */
@@ -260,8 +266,8 @@ export function PixelStatus() {
   );
 }
 
-export function Pixels() {
-  return <LoaderGrid variants={PIXELS} names={DOT_LOADER_PIXELS} />;
+export function Pixels({ compact = false }: { compact?: boolean } = {}) {
+  return <LoaderGrid variants={compact ? PIXELS.slice(0, 6) : PIXELS} names={DOT_LOADER_PIXELS} />;
 }
 
 export function AssistantReply() {

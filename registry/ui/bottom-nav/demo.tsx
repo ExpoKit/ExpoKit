@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
-import { Image, Text, View, type ImageSourcePropType } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 
+import { editorialPhoto } from '../../_photos/editorial';
+import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import { WeatherDaySwitcher } from '@/components/ui/weather-day-switcher';
 import { BottomNav, type BottomNavItem } from '@/components/ui/bottom-nav';
 import { alpha, useKit } from '@/lib/kit';
 
@@ -113,6 +116,91 @@ const ROWS: Record<string, Row[]> = {
 
 const titleOf = (items: BottomNavItem[], key: string) => items.find((i) => i.key === key)?.label ?? '';
 
+const folio = [
+  { key: 'roll', label: 'Roll', photo: 'luna-dust', title: 'Luna', note: 'Motion study',
+    path: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z' },
+  { key: 'places', label: 'Places', photo: 'rose-dune', title: 'Rose dunes', note: 'Halftone landscape',
+    path: 'M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0ZM14.5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z' },
+  { key: 'saved', label: 'Saved', photo: 'ink-iris', title: 'Iris', note: 'Ink study',
+    path: 'M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4.5L5 21Z' },
+  { key: 'albums', label: 'Albums', photo: 'tide-print', title: 'High tide', note: 'Color study',
+    path: 'M8 3h8M5 6h14M3 11a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z' },
+] as const;
+
+const folioItems: BottomNavItem[] = folio.map(({ key, label, path }) => ({
+  key, label,
+  icon: ({ color, size, active }) => (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d={path} fillRule="evenodd" fill={active ? color : 'none'} stroke={color} strokeWidth={1.65}
+        strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  ),
+}));
+
+export function Folio({ screen, bottomInset }: DemoProps) {
+  const [tab, setTab] = useState('roll');
+  const [liked, setLiked] = useState<string[]>([]);
+  const index = folio.findIndex(item => item.key === tab);
+  const photo = folio[index];
+  const favorite = liked.includes(tab);
+  const id = React.useId().replace(/[^a-zA-Z0-9]/g, '');
+  return (
+    <View style={[{ backgroundColor: '#151515', overflow: 'hidden', justifyContent: 'flex-end', alignSelf: 'stretch' },
+      screen ? { flex: 1 } : { height: 380, borderRadius: 24 }]}>
+      <Image alt="" source={editorialPhoto(photo.photo)} resizeMode="cover" style={StyleSheet.absoluteFill} />
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <Svg width="100%" height="100%">
+          <Defs>
+            <LinearGradient id={id} x1="0%" y1="0%" x2="0%" y2="100%">
+              <Stop offset="0" stopColor="#06070a" stopOpacity={0.42} />
+              <Stop offset="0.24" stopColor="#06070a" stopOpacity={0} />
+              <Stop offset="0.45" stopColor="#06070a" stopOpacity={0} />
+              <Stop offset="0.74" stopColor="#06070a" stopOpacity={0.65} />
+              <Stop offset="1" stopColor="#06070a" stopOpacity={0.46} />
+            </LinearGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill={`url(#${id})`} />
+        </Svg>
+      </View>
+      <View style={{ position: 'absolute', left: 18, top: 10, right: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 12, fontWeight: '500', fontVariant: ['tabular-nums'], color: '#fff', letterSpacing: 0.5 }}>
+          0{index + 1}  /  04
+        </Text>
+        <Pressable accessibilityRole="button" accessibilityLabel={favorite ? 'Remove from favorites' : 'Add to favorites'}
+          accessibilityState={{ selected: favorite }} onPress={() => setLiked(prev => prev.includes(tab) ? prev.filter(k => k !== tab) : [...prev, tab])}
+          style={({ pressed }) => ({ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
+          <View style={{ padding: 9, backgroundColor: '#17171755', borderRadius: 20, borderWidth: 1, borderColor: '#ffffff40' }}>
+            <Svg width={18} height={18} viewBox="0 0 24 24">
+              <Path d="M12 21 3.8 13a5.7 5.7 0 0 1 8.2-8 5.7 5.7 0 0 1 8.2 8Z" fill={favorite ? '#fff' : 'none'} stroke="#fff" strokeLinejoin="round" strokeWidth={1.7} />
+            </Svg>
+          </View>
+        </Pressable>
+      </View>
+      <View accessibilityLiveRegion="polite" style={{ paddingHorizontal: 20, paddingBottom: 16, gap: 4 }}>
+        <Text maxFontSizeMultiplier={FONT_CAP} style={{ color: '#fff', fontSize: 30, lineHeight: 36, letterSpacing: -1.2, fontWeight: '500' }}>{photo.title}</Text>
+        <Text style={{ color: '#eee', fontSize: 13, lineHeight: 17 }}>{photo.note}</Text>
+      </View>
+      <BottomNav variant="folio" items={folioItems} value={tab} onValueChange={setTab} bottomInset={bottomInset} />
+    </View>
+  );
+}
+
+const forecast = [
+  { day: 'Monday', sky: 'Sunny', temp: 24, high: 26, low: 17 },
+  { day: 'Tuesday', sky: 'Cloudy', temp: 19, high: 21, low: 14 },
+  { day: 'Wednesday', sky: 'Light rain', temp: 16, high: 18, low: 12 },
+  { day: 'Thursday', sky: 'Thunderstorms', temp: 15, high: 17, low: 11 },
+  { day: 'Friday', sky: 'Sunny', temp: 22, high: 25, low: 16 },
+] as const;
+
+export function Weather() {
+  return (
+    <View style={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 4 }}>
+      <WeatherDaySwitcher city="San Francisco" days={forecast} />
+    </View>
+  );
+}
+
 export function MinimalClean({ screen, bottomInset }: DemoProps) {
   const items: BottomNavItem[] = [
     { key: 'home', label: 'Home', icon: 'home' },
@@ -122,10 +210,11 @@ export function MinimalClean({ screen, bottomInset }: DemoProps) {
     { key: 'profile', label: 'Profile', icon: 'profile' },
   ];
   const [tab, setTab] = useState('home');
+  const { colors, radius } = useKit();
   return (
-    <Screen screen={screen} title={titleOf(items, tab)} rows={ROWS[tab]}>
+    <View style={{ alignSelf: 'stretch', backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: radius.xl, overflow: 'hidden', marginTop: screen ? 'auto' : 0 }}>
       <BottomNav bottomInset={bottomInset} variant="minimal" items={items} value={tab} onValueChange={setTab} />
-    </Screen>
+    </View>
   );
 }
 

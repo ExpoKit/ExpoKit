@@ -11,27 +11,30 @@ const FONT_CAP = 1.35;
 type DemoProps = { screen?: boolean; bottomInset?: number };
 
 export function Variants() {
+  const [track, setTrack] = useState(true);
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 40 }}>
-      <Spinner variant="ring" size="lg" track />
-      <Spinner variant="ring" size="lg" />
+    <Pressable accessibilityRole="switch" accessibilityLabel="Show spinner tracks" accessibilityState={{ checked: track }} onPress={() => setTrack(v => !v)} style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 40 }}>
+      <Spinner variant="ring" size="lg" track={track} />
+      <Spinner variant="arc" size="lg" track={track} />
       <Spinner variant="dots" size="lg" />
-    </View>
+    </Pressable>
   );
 }
 
 const LOADERS: SpinnerVariant[] = ['ring', 'dots', 'bars', 'pulse', 'orbit', 'bounce', 'wave', 'grid', 'typing', 'arc', 'square', 'line'];
 
-export function LoaderGallery() {
+export function LoaderGallery({ compact = false }: { compact?: boolean } = {}) {
+  const [focus, setFocus] = useState<SpinnerVariant | null>(null);
   const { colors, radius } = useKit();
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 }}>
-      {LOADERS.map((variant) => (
-        <View key={variant} style={{ width: '33.33%', alignItems: 'center', gap: 8, paddingHorizontal: 4 }}>
+      {(compact ? LOADERS.slice(0, 6) : LOADERS).map((variant) => (
+        <Pressable key={variant} accessibilityRole="button" accessibilityLabel={variant + " loader zoom"} accessibilityState={{ expanded: focus === variant }} onPress={() => setFocus(focus === variant ? null : variant)} style={{ width: '33.33%', alignItems: 'center', gap: 8, paddingHorizontal: 4 }}>
           <View
             style={{
               alignSelf: 'stretch',
               height: 64,
+              transform: [{ scale: focus === variant ? 1.35 : 1 }],
               alignItems: 'center',
               justifyContent: 'center',
               borderRadius: radius.md,
@@ -47,7 +50,7 @@ export function LoaderGallery() {
             />
           </View>
           <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 12, color: colors.mutedForeground }}>{variant}</Text>
-        </View>
+        </Pressable>
       ))}
     </View>
   );

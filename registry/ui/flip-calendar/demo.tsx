@@ -8,7 +8,7 @@ import { useKit } from '@/lib/kit';
 const FONT_CAP = 1.35;
 
 /** From the Expo Go viewer: `screen` = this IS the phone screen, so no mock frame; `bottomInset` = home indicator. */
-type DemoProps = { screen?: boolean; bottomInset?: number };
+type DemoProps = { screen?: boolean; compact?: boolean; bottomInset?: number };
 
 const atMidnight = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 
@@ -22,7 +22,7 @@ function relative(date: Date, today: Date) {
 }
 
 /** Lift a page to turn it over the rings, pull down to bring yesterday back. Flick to turn a few. */
-export function Desk({ screen, bottomInset = 0 }: DemoProps) {
+export function Desk({ screen, compact, bottomInset = 0 }: DemoProps) {
   const { colors, radius } = useKit();
   const [today] = useState(() => new Date());
   const [date, setDate] = useState(today);
@@ -31,15 +31,15 @@ export function Desk({ screen, bottomInset = 0 }: DemoProps) {
       style={[
         s.frame,
         { backgroundColor: colors.muted, paddingBottom: 24 + bottomInset },
-        screen ? s.frameScreen : { borderRadius: radius.xl, borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth },
+        compact ? s.frameCompact : screen ? s.frameScreen : { borderRadius: radius.xl, borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth },
       ]}
     >
       <View style={s.head}>
         <Text style={[s.title, { color: colors.foreground }]}>Pick-up date</Text>
         <Text style={[s.sub, { color: colors.mutedForeground }]}>{relative(date, today)}</Text>
       </View>
-      <FlipCalendar value={date} onChange={setDate} accent={colors.danger} accessibilityLabel="Pick-up date" />
-      <Text style={[s.hint, { color: colors.mutedForeground }]}>Lift a page to turn it · pull down to go back</Text>
+      <FlipCalendar value={date} onChange={setDate} accent="#ce3923" accessibilityLabel="Pick-up date" />
+      {!compact && <Text style={[s.hint, { color: colors.mutedForeground }]}>Swipe up or down, or tap either side</Text>}
       <Pressable
         accessibilityRole="button"
         onPress={() => setDate(today)}
@@ -53,11 +53,12 @@ export function Desk({ screen, bottomInset = 0 }: DemoProps) {
 
 const s = StyleSheet.create({
   frame: { alignSelf: 'stretch', minHeight: 520, alignItems: 'center', justifyContent: 'center', gap: 18, paddingTop: 24, paddingHorizontal: 24 },
+  frameCompact: { minHeight: 0, backgroundColor: 'transparent', gap: 10, paddingTop: 8, paddingBottom: 8 },
   frameScreen: { flex: 1 },
   head: { alignItems: 'center', gap: 2 },
-  title: { fontSize: 22, fontWeight: '700' },
+  title: { fontSize: 20, fontWeight: '600', letterSpacing: -0.5 },
   sub: { fontSize: 15 },
   hint: { fontSize: 13, textAlign: 'center' },
-  button: { minHeight: 40, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth },
+  button: { minHeight: 44, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth },
   buttonText: { fontSize: 14, fontWeight: '600' },
 });

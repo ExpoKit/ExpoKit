@@ -3,14 +3,14 @@
   "title": "Avatar",
   "tier": "free",
   "category": "Display",
-  "description": "Photo that fades in over soft tinted initials (hue hashed from the name, ink picked for contrast), presence dots, notification badges and a verified seal cut into the edge, a gapped story ring that cross-fades to “seen”, and an AvatarGroup with cut-out borders, a +N chip and a staggered spring-in.",
+  "description": "Photo that fades in over soft tinted initials (hue hashed from the name, ink picked for contrast), presence dots, notification badges and a verified seal cut into the edge, a gapped story ring that cross-fades to “seen”, and an AvatarGroup with cut-out borders, a +N chip and a staggered spring-in. PortraitFrame crops a photo to five outlined silhouettes.",
   "summary": "A photo over hashed-colour initials, with presence dots and badges cut into the edge.",
   "aliases": [
     "profile-picture",
     "user-avatar",
     "avatar-group"
   ],
-  "usage": "import { Avatar, AvatarGroup } from '@/components/ui/avatar';\n\n<Avatar name=\"Ava Rossi\" src=\"https://i.pravatar.cc/240?img=47\" size=\"lg\" status=\"online\" />\n<AvatarGroup max={3} total={12}>\n  <Avatar name=\"Noah Kim\" />\n  <Avatar name=\"Priya Patel\" />\n  <Avatar name=\"Diego Alvarez\" />\n</AvatarGroup>",
+  "usage": "import { Avatar, AvatarGroup, PortraitFrame } from '@/components/ui/avatar';\n\n<Avatar name=\"Ava Rossi\" src=\"https://i.pravatar.cc/240?img=47\" size=\"lg\" status=\"online\" />\n<AvatarGroup max={3} total={12}>\n  <Avatar name=\"Noah Kim\" />\n  <Avatar name=\"Priya Patel\" />\n  <Avatar name=\"Diego Alvarez\" />\n</AvatarGroup>\n<PortraitFrame src=\"https://picsum.photos/id/64/480/480\" name=\"Ava\" shape=\"pebble\" />",
   "behavior": [
     [
       "Motion",
@@ -196,6 +196,18 @@
       "string",
       "—",
       "Tailwind classes on the root when using NativeWind or Uniwind. Prefer style for StyleSheet overrides."
+    ],
+    [
+      "PortraitFrame.shape",
+      "pebble | bloom | stamp | squircle | halo",
+      "pebble",
+      "Portrait mask and matching border."
+    ],
+    [
+      "PortraitFrame.rim",
+      "string",
+      "#fff",
+      "Color of the double border."
     ]
   ]
 }

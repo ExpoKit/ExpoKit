@@ -2,7 +2,7 @@
   "name": "bottom-nav",
   "type": "component",
   "title": "Bottom Nav",
-  "description": "Bottom navigation in five looks — minimal dot, floating capsule, expanding pill, notched centre FAB and top indicator with a spotlight. A liquid indicator stretches between tabs (leading edge first, trailing edge catching up), icons morph from outline to filled with a spring and a lift, active labels rise in, badges pop, the solid accent action button glows softly, and every change ticks a haptic.",
+  "description": "Six bottom navigation styles including Folio, a glass dock with stacked icons and labels and a sliding highlight. Supports custom icons, badges, haptics and reduced motion.",
   "tier": "free",
   "aliases": [
     "bottom-tabs",
@@ -11,7 +11,8 @@
   ],
   "dependencies": [
     "react-native-svg",
-    "expo-haptics"
+    "expo-haptics",
+    "expo-blur"
   ],
   "registryDependencies": [
     "kit"

@@ -538,6 +538,9 @@ function StepButton({
         accessibilityState={{ disabled: disabled || limit }}
         disabled={disabled}
         hitSlop={hit}
+        // RN Web only delivers press-in/out for a quick tap when onPress is present.
+        // The increment belongs to press-in so holding still repeats without an extra step.
+        onPress={() => {}}
         onPressIn={() => {
           spring(limit ? 0.94 : 0.86);
           onPressIn();

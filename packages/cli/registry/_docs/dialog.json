@@ -34,7 +34,7 @@
       "tone",
       "\"info\" | \"success\" | \"warning\" | \"danger\"",
       "—",
-      "Living icon in a halo above the title with a soft glow of its colour; success / warning open with a matching haptic."
+      "Living icon in a halo above the title; success / warning open with a matching haptic."
     ],
     [
       "appearance",

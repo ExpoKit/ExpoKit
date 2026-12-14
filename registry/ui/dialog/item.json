@@ -4,7 +4,7 @@
   "tier": "free",
   "category": "Overlays",
   "previewHeight": 560,
-  "description": "A centred alert dialog: the scrim fades in while the card springs from 0.92 to full size, with an optional living tone icon that draws itself in a glowing halo. Modern pill buttons or iOS hairline buttons, side by side or stacked; danger-coloured destructive confirms with a warning haptic, async spinners, a prompt field, and a shake when the confirm is invalid. Use Action Sheet for bottom actions.",
+  "description": "A centred alert dialog: the scrim fades in while the card springs from 0.92 to full size, with an optional living tone icon that draws itself in a tinted circle. Modern pill buttons or iOS hairline buttons, side by side or stacked; danger-coloured destructive confirms with a warning haptic, async spinners, a prompt field, and a shake when the confirm is invalid. Use Action Sheet for bottom actions.",
   "summary": "A centred alert whose card springs up from 0.92 while its tone icon draws itself.",
   "aliases": [
     "modal",
@@ -64,7 +64,7 @@
       "tone",
       "\"info\" | \"success\" | \"warning\" | \"danger\"",
       "—",
-      "Living icon in a halo above the title with a soft glow of its colour; success / warning open with a matching haptic."
+      "Living icon in a halo above the title; success / warning open with a matching haptic."
     ],
     [
       "appearance",

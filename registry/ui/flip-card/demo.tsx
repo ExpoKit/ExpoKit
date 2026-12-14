@@ -39,36 +39,35 @@ function Header({ title, sub, right }: { title: string; sub?: string; right?: Re
 
 /** A Polaroid: tap to turn it over and read the note on the back. */
 export function Polaroid() {
-  const { colors } = useKit();
   const paper = { width: 240, padding: 12, paddingBottom: 0, backgroundColor: '#f7f5f0' } as const;
   return (
-    <View style={{ gap: 26 }}>
-      <Header title="Memories" sub="Lisbon · June 2025 · 24 photos" />
+    <View style={{ paddingVertical: 6 }}>
+
       <FlipCard
       radius={6}
-      accessibilityLabel="Polaroid of a Lisbon tram"
+      accessibilityLabel="Polaroid of Kyoto"
       style={{ alignSelf: 'center', transform: [{ rotate: '-2deg' }] }}
       front={
         <View style={paper}>
-          <Image alt="" source={editorialPhoto('lisbon-tram', 480, 480)} style={{ width: 216, height: 216, backgroundColor: '#ddd' }} />
-          <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontFamily: hand, fontSize: 19, color: '#2b2b2b', textAlign: 'center', paddingVertical: 14 }}>Lisbon, June ’25</Text>
+          <Image alt="" source={editorialPhoto('kyoto-film', 480, 480)} style={{ width: 216, height: 216, backgroundColor: '#ddd' }} />
+          <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontFamily: hand, fontSize: 19, color: '#2b2b2b', textAlign: 'center', paddingVertical: 14 }}>Kyoto, April ’26</Text>
         </View>
       }
       back={
         <View style={[paper, { flex: 1, padding: 22, backgroundColor: '#efe9dc', justifyContent: 'space-between' }]}>
           <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontFamily: hand, fontSize: 18, lineHeight: 27, color: '#2f2a22' }}>
-            Tram 28 all the way up to Graça. Pastéis de nata still warm. Best trip yet — come back next year?
+            Six in the morning. We had the whole street to ourselves until the shutters went up.
           </Text>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
             <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontFamily: hand, fontSize: 16, color: '#5b5245' }}>— M.</Text>
             <View style={{ paddingHorizontal: 8, paddingVertical: 4, borderWidth: 1.5, borderColor: '#b04a3a', borderRadius: 4, transform: [{ rotate: '6deg' }] }}>
-              <Text maxFontSizeMultiplier={FONT_CAP} style={{ color: '#b04a3a', fontSize: 10, fontWeight: '800', letterSpacing: 1 }}>LISBOA · 14 JUN</Text>
+              <Text maxFontSizeMultiplier={FONT_CAP} style={{ color: '#b04a3a', fontSize: 10, fontWeight: '800', letterSpacing: 1 }}>KYOTO · 09 APR</Text>
             </View>
           </View>
         </View>
       }
       />
-      <Text style={{ color: colors.mutedForeground, fontSize: 13, textAlign: 'center' }}>Tap the photo to read the note on the back</Text>
+
     </View>
   );
 }

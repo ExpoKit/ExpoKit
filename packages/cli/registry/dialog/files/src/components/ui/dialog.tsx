@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -18,7 +18,7 @@ import {
   type TextInputProps,
   type ViewStyle,
 } from 'react-native';
-import Svg, { Circle, Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { cnProps, alpha, motion, readableOn, useKit } from '@/lib/kit';
 
@@ -68,7 +68,7 @@ export interface DialogProps {
   onOpenChange?: ((open: boolean) => void) | undefined;
   /** `sheet` is deprecated and renders as `default`. */
   variant?: DialogVariant | undefined;
-  /** Living icon in a halo above the title, plus a soft glow of its colour. Destructive defaults to a warning icon. */
+  /** Living icon in a halo above the title. Destructive defaults to a warning icon. */
   tone?: DialogTone | undefined;
   /** `modern` pill buttons (default) or `ios` hairline-separated text buttons. */
   appearance?: DialogAppearance | undefined;
@@ -147,7 +147,6 @@ export function Dialog({
   const { colors, radius, dark, font, labels } = useKit();
   const cancelLabel = cancelLabelProp === undefined ? labels.cancel : cancelLabelProp; // null hides it
   const ff = font.family ? { fontFamily: font.family } : null;
-  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const reduceMotion = useReduceMotion();
   const destructive = variant === 'destructive';
   const ios = appearance === 'ios';
@@ -161,7 +160,6 @@ export function Dialog({
   // null = untouched since opening, so the field shows `prompt.defaultValue`.
   const [text, setText] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
-  const [box, setBox] = useState({ w: 0, h: 0 });
   const value = prompt?.value ?? text ?? prompt?.defaultValue ?? '';
 
   // Native: card life (opacity + scale), scrim, shake, icon glyph pop, halo ripple. JS: icon outline draw.
@@ -433,30 +431,6 @@ export function Dialog({
     </View>
   );
 
-  const glowR = Math.max(140, box.w * 0.62);
-  const glowY = (ios ? 20 : 24) + haloSize / 2;
-  const svg =
-    box.w > 0 && (toneColor || dark) ? (
-      <Svg width={box.w} height={box.h} style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Defs>
-          <RadialGradient
-            id={`glow${uid}`}
-            cx={box.w / 2}
-            cy={showHalo ? glowY : 0}
-            fx={box.w / 2}
-            fy={showHalo ? glowY : 0}
-            r={glowR}
-            gradientUnits="userSpaceOnUse"
-          >
-            <Stop offset="0" stopColor={toneColor ?? colors.foreground} stopOpacity={toneColor ? (dark ? 0.2 : 0.13) : 0.05} />
-            <Stop offset="0.4" stopColor={toneColor ?? colors.foreground} stopOpacity={toneColor ? (dark ? 0.07 : 0.045) : 0.015} />
-            <Stop offset="1" stopColor={toneColor ?? colors.foreground} stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Rect width={box.w} height={box.h} fill={`url(#glow${uid})`} />
-      </Svg>
-    ) : null;
-
   const lifted = {
     opacity: t.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 1, 1], extrapolate: 'clamp' }),
     transform: [
@@ -492,13 +466,8 @@ export function Dialog({
         >
           <View style={{ borderRadius: corner, backgroundColor: colors.popover, boxShadow: `0px 1px 6px rgba(0,0,0,${dark ? 0.3 : 0.06})` }}>
             <View
-              onLayout={(e) => {
-                const { width: w, height: h } = e.nativeEvent.layout;
-                if (Math.round(w) !== box.w || Math.round(h) !== box.h) setBox({ w: Math.round(w), h: Math.round(h) });
-              }}
               style={[styles.clip, { borderRadius: corner, borderColor: edge }]}
             >
-              {svg}
               {content}
               {buttons}
             </View>
