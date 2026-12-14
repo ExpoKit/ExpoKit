@@ -151,6 +151,9 @@
       "@/components/ui/toast": [
         "./ui/toast/src/components/ui/toast.tsx"
       ],
+      "@/components/ui/weather-day-switcher": [
+        "./ui/bottom-nav/src/components/ui/weather-day-switcher.tsx"
+      ],
       "@/lib/kit": [
         "./lib/kit/src/lib/kit.tsx"
       ],
