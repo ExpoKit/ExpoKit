@@ -4,6 +4,11 @@ import { Platform, type ImageSourcePropType } from 'react-native';
 
 // Original photography, bundled for offline previews. See editorial/credits.json.
 const EDITORIAL = {
+  'ink-iris': require('./editorial/ink-iris.webp'),
+  'rose-dune': require('./editorial/rose-dune.webp'),
+  'luna-dust': require('./editorial/luna-dust.webp'),
+  'tide-print': require('./editorial/tide-print.webp'),
+
   'alpine-dusk': require('./editorial/alpine-dusk.webp'),
   'alpine-lake': require('./editorial/alpine-lake.webp'),
   'mountain-trail': require('./editorial/mountain-trail.webp'),

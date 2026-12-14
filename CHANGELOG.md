@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The CLI includes the weather day switcher with bottom navigation and updated component documentation.
+- Charts use a refreshed light and dark palette, lighter card titles and a default corner radius of 20. Use `ChartProvider` to customize these defaults.
+
 - Docs for contributors: `CONTRIBUTING.md`, `docs/adding-a-free-component.md`, `docs/AI.md`, `AGENTS.md`.
 - Public mirror commit subjects name items (`ui: Button, Toast (+6)`) or use your `Public:` line from private commits.
 
