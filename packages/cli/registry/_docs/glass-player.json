@@ -1,0 +1,32 @@
+{
+  "name": "glass-player",
+  "category": "Glass",
+  "aliases": [],
+  "exportName": "GlassPlayer",
+  "files": [
+    "src/components/ui/glass-player.tsx"
+  ],
+  "summary": "A compact media player with album artwork, play, skip and seek controls.",
+  "props": [
+    [
+      "progress",
+      "number",
+      "required",
+      "Elapsed percentage from 0 to 100."
+    ],
+    [
+      "onSeek",
+      "(percent: number) => void",
+      "required",
+      "Called when the playback position changes."
+    ]
+  ],
+  "behavior": [
+    [
+      "Touch",
+      "Drag the slider or tap the track to set a level."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

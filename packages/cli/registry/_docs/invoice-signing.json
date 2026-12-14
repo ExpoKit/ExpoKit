@@ -1,0 +1,42 @@
+{
+  "name": "invoice-signing",
+  "category": "Blocks",
+  "aliases": [
+    "sign-invoice",
+    "invoice"
+  ],
+  "exportName": "InvoiceSigning",
+  "files": [
+    "src/components/blocks/invoice-signing.tsx"
+  ],
+  "summary": "An invoice with a signature sheet, document preview and confirmation step.",
+  "props": [
+    [
+      "invoice",
+      "InvoiceData",
+      "Sample invoice",
+      "Invoice details and hourly line items. Rates are in whole dollars."
+    ],
+    [
+      "onConfirm",
+      "(signature: InvoiceSignature) => void | Promise<void>",
+      "—",
+      "Receives the signature on Sign & send. Return a promise to wait for delivery or reject to allow retry. Without this callback, signing is local."
+    ],
+    [
+      "bottomInset",
+      "number",
+      "24",
+      "Space below the primary action for the home indicator."
+    ],
+    [
+      "onDone",
+      "() => void",
+      "—",
+      "Optional action after signing. Without a handler, the demo can be replayed."
+    ]
+  ],
+  "behavior": [],
+  "usage": null,
+  "examples": []
+}

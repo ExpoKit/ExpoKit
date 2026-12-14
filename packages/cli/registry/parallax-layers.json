@@ -9,7 +9,9 @@
     "depth-scene",
     "parallax"
   ],
-  "dependencies": [],
+  "dependencies": [
+    "react-native-svg"
+  ],
   "registryDependencies": [
     "kit"
   ],

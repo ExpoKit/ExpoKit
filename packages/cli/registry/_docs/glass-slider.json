@@ -1,0 +1,32 @@
+{
+  "name": "glass-slider",
+  "category": "Glass",
+  "aliases": [],
+  "exportName": "GlassSlider",
+  "files": [
+    "src/components/ui/glass-slider.tsx"
+  ],
+  "summary": "A glass slider for volume and brightness with a draggable thumb and tap targets at both ends.",
+  "props": [
+    [
+      "value",
+      "number",
+      "required",
+      "Level from 0 to 100."
+    ],
+    [
+      "kind",
+      "volume | brightness",
+      "volume",
+      "Icons for each end of the slider."
+    ]
+  ],
+  "behavior": [
+    [
+      "Touch",
+      "Drag the slider or tap the track to set a level."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

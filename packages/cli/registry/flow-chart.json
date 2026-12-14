@@ -1,0 +1,17 @@
+{
+  "name": "flow-chart",
+  "type": "chart",
+  "title": "Flow Chart",
+  "description": "Compare changing mixes over time. Each band shows one series and the full stream tracks the total.",
+  "tier": "pro",
+  "aliases": [
+    "streamgraph"
+  ],
+  "dependencies": [
+    "expo-charts",
+    "react-native-svg"
+  ],
+  "registryDependencies": [],
+  "sharedFiles": [],
+  "filesDir": null
+}

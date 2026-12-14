@@ -1,0 +1,48 @@
+{
+  "name": "rocker-switch",
+  "category": "3D",
+  "aliases": [],
+  "exportName": "RockerSwitch",
+  "files": [
+    "src/components/ui/rocker-switch.tsx"
+  ],
+  "summary": "A two-position switch with a pivoting face and an illuminated status light.",
+  "props": [
+    [
+      "value",
+      "boolean",
+      "required",
+      "Tap to switch between the on and off positions."
+    ],
+    [
+      "onChange",
+      "(value: boolean) => void",
+      "required",
+      "Receives the next state."
+    ],
+    [
+      "label",
+      "string",
+      "required",
+      "Screen reader label."
+    ],
+    [
+      "accent",
+      "string",
+      "#ff6734",
+      "Indicator color."
+    ]
+  ],
+  "behavior": [
+    [
+      "Interaction",
+      "Tap to switch between the on and off positions."
+    ],
+    [
+      "Reduced motion",
+      "Updates instantly when reduced motion is enabled."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

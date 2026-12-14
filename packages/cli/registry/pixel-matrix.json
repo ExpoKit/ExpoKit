@@ -1,0 +1,17 @@
+{
+  "name": "pixel-matrix",
+  "type": "chart",
+  "title": "Pixel Matrix",
+  "description": "Each tile represents one unit of work. Tap a column to inspect its category breakdown.",
+  "tier": "pro",
+  "aliases": [
+    "focus-matrix"
+  ],
+  "dependencies": [
+    "expo-charts",
+    "react-native-svg"
+  ],
+  "registryDependencies": [],
+  "sharedFiles": [],
+  "filesDir": null
+}

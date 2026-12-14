@@ -1,0 +1,14 @@
+{
+  "name": "shutter-card",
+  "type": "component",
+  "title": "Shutter Card",
+  "description": "A two-sided photo card that flips in eight staggered 3D strips. Tap to turn the shutters over. Tap again during the turn to reverse it.",
+  "tier": "pro",
+  "aliases": [],
+  "dependencies": [
+    "react-native-reanimated"
+  ],
+  "registryDependencies": [],
+  "sharedFiles": [],
+  "filesDir": null
+}

@@ -1,0 +1,42 @@
+{
+  "name": "vinyl-deck",
+  "category": "3D",
+  "aliases": [],
+  "exportName": "VinylDeck",
+  "files": [
+    "src/components/ui/vinyl-deck.tsx"
+  ],
+  "summary": "A tilting turntable with a rotating label and a moving tonearm.",
+  "props": [
+    [
+      "artwork",
+      "ImageSourcePropType",
+      "required",
+      "Record label."
+    ],
+    [
+      "onToggle",
+      "() => void",
+      "required",
+      "Called on tap."
+    ],
+    [
+      "playing",
+      "boolean",
+      "required",
+      "Controlled state."
+    ]
+  ],
+  "behavior": [
+    [
+      "Touch",
+      "Drag to tilt the deck. Tap to toggle the visual playback state. Audio is controlled by your app."
+    ],
+    [
+      "Reduced motion",
+      "Skips continuous rotation and arm animation."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

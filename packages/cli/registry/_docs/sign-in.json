@@ -20,6 +20,12 @@
       "Options in display order. OAuth ones render as 'Continue with X'; phone / email open their step. Exactly one of phone / email and no OAuth skips the welcome step."
     ],
     [
+      "singleForm",
+      "boolean",
+      "false",
+      "Show both fields together when using email and password. Set methods to ['email'] to open directly on the form."
+    ],
+    [
       "emailMode",
       "'password' | 'code' | 'magic-link'",
       "'password'",

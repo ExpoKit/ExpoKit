@@ -1,0 +1,14 @@
+{
+  "name": "split-flap",
+  "type": "component",
+  "title": "Split Flap",
+  "description": "A mechanical number display for scoreboards, counters and timers. Only the digits that change turn over.",
+  "tier": "pro",
+  "aliases": [],
+  "dependencies": [
+    "react-native-reanimated"
+  ],
+  "registryDependencies": [],
+  "sharedFiles": [],
+  "filesDir": null
+}

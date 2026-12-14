@@ -9,7 +9,9 @@
     "stacked-cards",
     "apple-wallet"
   ],
-  "dependencies": [],
+  "dependencies": [
+    "react-native-svg"
+  ],
   "registryDependencies": [
     "kit"
   ],

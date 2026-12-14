@@ -1,0 +1,22 @@
+{
+  "name": "glass-disclosure",
+  "type": "component",
+  "title": "Glass Disclosure",
+  "description": "A frosted disclosure panel that expands to reveal details.",
+  "tier": "pro",
+  "aliases": [],
+  "dependencies": [
+    "expo-glass-effect",
+    "expo-blur",
+    "react-native-svg",
+    "react-native-reanimated"
+  ],
+  "registryDependencies": [
+    "glass"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx",
+    "components/ui/glass.tsx"
+  ],
+  "filesDir": null
+}

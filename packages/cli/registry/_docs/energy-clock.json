@@ -1,0 +1,35 @@
+{
+  "name": "energy-clock",
+  "category": "Charts",
+  "aliases": [
+    "activity-clock"
+  ],
+  "exportName": "EnergyClock",
+  "files": [
+    "src/components/charts/energy-clock.tsx"
+  ],
+  "summary": null,
+  "props": [
+    [
+      "values",
+      "number[]",
+      "—",
+      "Readings in time order, starting at midnight."
+    ],
+    [
+      "unit",
+      "string",
+      "\"kcal\"",
+      "Unit for the center total."
+    ],
+    [
+      "animate",
+      "boolean",
+      "true",
+      "Animate changes unless Reduce Motion is enabled."
+    ]
+  ],
+  "behavior": [],
+  "usage": null,
+  "examples": []
+}

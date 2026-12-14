@@ -1,0 +1,47 @@
+{
+  "name": "flow-chart",
+  "category": "Charts",
+  "aliases": [
+    "streamgraph"
+  ],
+  "exportName": "FlowChart",
+  "files": [
+    "src/components/charts/flow-chart.tsx"
+  ],
+  "summary": null,
+  "props": [
+    [
+      "data",
+      "number[][]",
+      "—",
+      "One array per series, with matching sample counts."
+    ],
+    [
+      "labels",
+      "string[]",
+      "—",
+      "Series names in display order."
+    ],
+    [
+      "dates",
+      "string[]",
+      "—",
+      "One label per sample."
+    ],
+    [
+      "unit",
+      "string",
+      "\"\"",
+      "Suffix for displayed amounts."
+    ],
+    [
+      "animate",
+      "boolean",
+      "true",
+      "Animate changes unless Reduce Motion is enabled."
+    ]
+  ],
+  "behavior": [],
+  "usage": null,
+  "examples": []
+}

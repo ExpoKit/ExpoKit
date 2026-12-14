@@ -1,0 +1,60 @@
+{
+  "name": "shutter-card",
+  "category": "3D",
+  "aliases": [],
+  "exportName": "ShutterCard",
+  "files": [
+    "src/components/ui/shutter-card.tsx"
+  ],
+  "summary": "A two-sided photo card that flips in eight staggered 3D strips.",
+  "props": [
+    [
+      "front",
+      "ImageSourcePropType",
+      "required",
+      "Front photo."
+    ],
+    [
+      "back",
+      "ImageSourcePropType",
+      "required",
+      "Reverse photo."
+    ],
+    [
+      "onFlip",
+      "() => void",
+      "required",
+      "Called on tap."
+    ],
+    [
+      "width",
+      "number",
+      "264",
+      "Panel width."
+    ],
+    [
+      "height",
+      "number",
+      "282",
+      "Panel height."
+    ],
+    [
+      "flipped",
+      "boolean",
+      "required",
+      "Controlled state."
+    ]
+  ],
+  "behavior": [
+    [
+      "Touch",
+      "Tap to turn the shutters over. Tap again during the turn to reverse it."
+    ],
+    [
+      "Reduced motion",
+      "Switches photos instantly."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

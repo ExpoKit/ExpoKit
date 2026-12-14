@@ -1,0 +1,32 @@
+{
+  "name": "glass-stepper",
+  "category": "Glass",
+  "aliases": [],
+  "exportName": "GlassStepper",
+  "files": [
+    "src/components/ui/glass-stepper.tsx"
+  ],
+  "summary": "A glass quantity control with accessible plus and minus buttons.",
+  "props": [
+    [
+      "value",
+      "number",
+      "required",
+      "Current quantity."
+    ],
+    [
+      "onChange",
+      "(value: number) => void",
+      "required",
+      "Receives the next quantity."
+    ]
+  ],
+  "behavior": [
+    [
+      "Touch and accessibility",
+      "Controls expose labels and respond to both taps and accessibility activation."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

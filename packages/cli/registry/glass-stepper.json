@@ -1,0 +1,24 @@
+{
+  "name": "glass-stepper",
+  "type": "component",
+  "title": "Glass Stepper",
+  "description": "A glass quantity control with accessible plus and minus buttons.",
+  "tier": "pro",
+  "aliases": [],
+  "dependencies": [
+    "expo-glass-effect",
+    "expo-blur",
+    "react-native-svg",
+    "expo-haptics"
+  ],
+  "registryDependencies": [
+    "glass-button",
+    "glass"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx",
+    "components/ui/glass.tsx",
+    "components/ui/glass-button.tsx"
+  ],
+  "filesDir": null
+}

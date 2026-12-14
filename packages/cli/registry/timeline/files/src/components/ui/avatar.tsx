@@ -12,7 +12,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, ClipPath, Image as SvgImage, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { cnProps, alpha, motion, useKit } from '@/lib/kit';
 
@@ -812,3 +812,42 @@ const styles = StyleSheet.create({
   more: { alignItems: 'center', justifyContent: 'center' },
   moreText: { fontWeight: '400', letterSpacing: -0.2, includeFontPadding: false, textAlignVertical: 'center' },
 });
+
+export type PortraitShape = 'pebble' | 'bloom' | 'stamp' | 'squircle' | 'halo';
+
+/** A continuous outline shared by the photo mask and its two fine rims. */
+function outline(shape: PortraitShape) {
+  const points = Array.from({ length: 240 }, (_, i) => {
+    const a = i * Math.PI / 120;
+    const x = Math.cos(a);
+    const y = Math.sin(a);
+    const r = shape === 'squircle' ? 46 / Math.pow(x ** 4 + y ** 4, 0.25)
+      : shape === 'halo' ? 46
+      : shape === 'stamp' ? 45 + 1.6 * Math.cos(22 * a)
+      : shape === 'bloom' ? 43 + 3.8 * Math.cos(8 * a)
+      : 45 + 1.65 * Math.cos(7 * a + 1.2) + 0.9 * Math.sin(3 * a);
+    return (50 + x * r).toFixed(2) + ',' + (50 + y * r).toFixed(2);
+  });
+  return 'M' + points.join(' L') + ' Z';
+}
+
+export function PortraitFrame({ src, name, shape = 'pebble', size = 180, rim = '#fff' }: {
+  src: string;
+  name: string;
+  shape?: PortraitShape;
+  size?: number;
+  rim?: string;
+}) {
+  const id = 'portrait' + useId().replace(/[^a-zA-Z0-9]/g, '');
+  const d = React.useMemo(() => outline(shape), [shape]);
+  return (
+    <View accessible accessibilityRole="image" accessibilityLabel={name}>
+      <Svg width={size} height={size} viewBox="0 0 100 100">
+        <Defs><ClipPath id={id}><Path d={d} /></ClipPath></Defs>
+        <Path d={d} fill={rim} stroke={rim} strokeWidth={4} strokeOpacity={0.42} />
+        <SvgImage x={0} y={0} width={100} height={100} href={{ uri: src }} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`} />
+        <Path d={d} fill="none" stroke={rim} strokeWidth={0.75} />
+      </Svg>
+    </View>
+  );
+}

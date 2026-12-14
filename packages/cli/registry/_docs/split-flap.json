@@ -1,0 +1,42 @@
+{
+  "name": "split-flap",
+  "category": "3D",
+  "aliases": [],
+  "exportName": "SplitFlap",
+  "files": [
+    "src/components/ui/split-flap.tsx"
+  ],
+  "summary": "A mechanical number display for scoreboards, counters and timers. Only the digits that change turn over.",
+  "props": [
+    [
+      "value",
+      "number",
+      "required",
+      "Change the number to turn the affected digits."
+    ],
+    [
+      "digits",
+      "number",
+      "2",
+      "Minimum digits, padded with zeros."
+    ],
+    [
+      "label",
+      "string",
+      "Count",
+      "Accessible label."
+    ]
+  ],
+  "behavior": [
+    [
+      "Interaction",
+      "Change the number to turn the affected digits."
+    ],
+    [
+      "Reduced motion",
+      "Updates instantly when reduced motion is enabled."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

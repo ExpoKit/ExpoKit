@@ -1,0 +1,23 @@
+{
+  "name": "glass-player",
+  "type": "component",
+  "title": "Glass Player",
+  "description": "A compact media player with album artwork, play, skip and seek controls. Connect the callbacks to your audio player.",
+  "tier": "pro",
+  "aliases": [],
+  "dependencies": [
+    "expo-glass-effect",
+    "expo-blur",
+    "react-native-svg"
+  ],
+  "registryDependencies": [
+    "glass",
+    "slider"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx",
+    "components/ui/glass.tsx",
+    "components/ui/slider.tsx"
+  ],
+  "filesDir": null
+}

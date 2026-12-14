@@ -1,0 +1,48 @@
+{
+  "name": "folding-receipt",
+  "category": "3D",
+  "aliases": [],
+  "exportName": "FoldingReceipt",
+  "files": [
+    "src/components/ui/folding-receipt.tsx"
+  ],
+  "summary": "A compact receipt that unfolds along two paper creases to reveal line items.",
+  "props": [
+    [
+      "rows",
+      "{ label: string, amount: string }[]",
+      "required",
+      "Tap the total to fold or reveal the itemized bill."
+    ],
+    [
+      "title",
+      "string",
+      "required",
+      "Receipt heading."
+    ],
+    [
+      "total",
+      "string",
+      "required",
+      "Formatted total."
+    ],
+    [
+      "defaultOpen",
+      "boolean",
+      "false",
+      "Start expanded."
+    ]
+  ],
+  "behavior": [
+    [
+      "Interaction",
+      "Tap the total to fold or reveal the itemized bill."
+    ],
+    [
+      "Reduced motion",
+      "Updates instantly when reduced motion is enabled."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

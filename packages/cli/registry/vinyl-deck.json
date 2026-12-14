@@ -1,0 +1,20 @@
+{
+  "name": "vinyl-deck",
+  "type": "component",
+  "title": "Vinyl Deck",
+  "description": "A tilting turntable with a rotating label and a moving tonearm. Drag to tilt the deck. Tap to toggle the visual playback state. Audio is controlled by your app.",
+  "tier": "pro",
+  "aliases": [],
+  "dependencies": [
+    "react-native-svg",
+    "react-native-reanimated"
+  ],
+  "registryDependencies": [
+    "tilt-card"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx",
+    "components/ui/tilt-card.tsx"
+  ],
+  "filesDir": null
+}

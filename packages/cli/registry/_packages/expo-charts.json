@@ -101,7 +101,9 @@
         "Percent",
         "Horizontal",
         "Custom label",
-        "Negative"
+        "Negative",
+        "Training load",
+        "Power balance"
       ],
       "usage": "import { BarSeriesChart } from \"expo-charts\";\n\n<BarSeriesChart\n  data={data}\n  config={{ desktop: { label: \"Desktop\" }, mobile: { label: \"Mobile\", variant: \"hatched\" } }}\n  xKey=\"month\"\n  radius={8}\n  glow\n  bufferLast\n  showLabels\n/>",
       "props": [
@@ -187,10 +189,12 @@
       "tagline": "Curves, dots, glow and projections.",
       "description": "Multi-series lines with four curve types, dot styles, glow, dashed targets, animated dashes, a projected last segment, gaps for missing data, goal lines and a y axis that can fit the data (stock-style).",
       "variants": [
+        "Revenue",
         "Multiple",
         "Dots & labels",
         "Target",
-        "Step"
+        "Step",
+        "Resting pulse"
       ],
       "usage": "<LineSeriesChart\n  data={data}\n  config={{ actual: { label: \"Actual\", glow: true }, target: { label: \"Target\", strokeVariant: \"dashed\" } }}\n  xKey=\"month\"\n  curve=\"monotone\"\n  dotVariant=\"border\"\n  bufferLast\n/>",
       "props": [
@@ -258,7 +262,8 @@
       "tagline": "Bars, lines and areas on one axis.",
       "description": "Mix series types per key — e.g. revenue and costs as bars with margin as a line.",
       "variants": [
-        "Bars + line"
+        "Bars + line",
+        "Delivery pace"
       ],
       "usage": "<ComboChart\n  data={data}\n  config={{ revenue: { label: \"Revenue\" }, costs: { label: \"Costs\" }, margin: { label: \"Margin %\" } }}\n  types={{ revenue: \"bar\", costs: \"bar\", margin: \"line\" }}\n  xKey=\"month\"\n  showDots\n/>",
       "props": [
@@ -403,7 +408,7 @@
         "Steps",
         "Badges",
         "Tracks",
-        "Mini"
+        "Interval pulse"
       ],
       "usage": "import { PillBarChart } from \"expo-charts\";\n\nconst steps = [\n  { label: \"12\", value: 2140 },\n  { label: \"13\", value: 2960 },\n  { label: \"14\", value: 2710, badge: \"-8%\" },\n  { label: \"15\", value: 3240 },\n  { label: \"16\", value: 3680 },\n];\n\n<PillBarChart\n  data={steps}\n  height={120}\n  activeGradient={[\"#C3E550\", \"#4C9A3B\"]}\n  defaultIndex={4}\n  dimAfter={4}\n  activeDot\n  onSelect={(i, d) => setShown(d)}\n/>",
       "props": [
@@ -501,6 +506,7 @@
       "tagline": "Capsule bars made of parts.",
       "description": "Sleep stages, macros per meal, traffic sources: rounded bars stacked from parts, with a bubble listing every part. Bars move and fade on the native UI thread, so they stay smooth on iOS and Android even while your app is busy.",
       "variants": [
+        "Traffic",
         "Sleep"
       ],
       "usage": "<StackedPillChart\n  data={[{ label: \"Mon\", deep: 1.4, light: 3.9, rem: 1.5 }]}\n  series={[\n    { key: \"deep\", label: \"Deep\" },\n    { key: \"light\", label: \"Light\" },\n    { key: \"rem\", label: \"REM\" },\n  ]}\n/>",
@@ -706,6 +712,7 @@
       "tagline": "Rounded slices, semicircles, glow.",
       "description": "Pie or donut with rounded corners, pad angles, partial sweeps (semicircle), glowing segments, outside or percent labels and centre text. Drag around the ring to select; the active slice pops out.",
       "variants": [
+        "Expenses",
         "Donut with text",
         "Rounded",
         "Labels",
@@ -1187,6 +1194,7 @@
       "tagline": "One capsule split into parts.",
       "description": "Phone storage, budget split, macros: one bar with coloured parts and a legend with values or percentages. Pass `total` to show the unused part. Bars move and fade on the native UI thread, so they stay smooth on iOS and Android even while your app is busy.",
       "variants": [
+        "Context",
         "Storage",
         "Macros"
       ],

@@ -1,0 +1,41 @@
+{
+  "name": "pixel-matrix",
+  "category": "Charts",
+  "aliases": [
+    "focus-matrix"
+  ],
+  "exportName": "PixelMatrix",
+  "files": [
+    "src/components/charts/pixel-matrix.tsx"
+  ],
+  "summary": null,
+  "props": [
+    [
+      "data",
+      "{ label: string; values: number[] }[]",
+      "—",
+      "Each column contains counts of blocks per category."
+    ],
+    [
+      "labels",
+      "string[]",
+      "—",
+      "Category names."
+    ],
+    [
+      "minutes",
+      "number",
+      "5",
+      "Minutes per block."
+    ],
+    [
+      "animate",
+      "boolean",
+      "true",
+      "Animate changes unless Reduce Motion is enabled."
+    ]
+  ],
+  "behavior": [],
+  "usage": null,
+  "examples": []
+}

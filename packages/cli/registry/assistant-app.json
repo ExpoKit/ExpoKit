@@ -8,6 +8,7 @@
   "dependencies": [
     "react-native-svg",
     "expo-haptics",
+    "expo-blur",
     "expo-router",
     "expo-splash-screen",
     "expo-status-bar",
@@ -28,6 +29,7 @@
   "sharedFiles": [
     "lib/kit.tsx",
     "components/ui/bottom-nav.tsx",
+    "components/ui/weather-day-switcher.tsx",
     "components/blocks/onboarding.tsx",
     "components/ui/button.tsx",
     "components/ui/floating-input.tsx",

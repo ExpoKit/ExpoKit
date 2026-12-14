@@ -1,0 +1,14 @@
+{
+  "name": "folding-receipt",
+  "type": "component",
+  "title": "Folding Receipt",
+  "description": "A compact receipt that unfolds along two paper creases to reveal line items.",
+  "tier": "pro",
+  "aliases": [],
+  "dependencies": [
+    "react-native-reanimated"
+  ],
+  "registryDependencies": [],
+  "sharedFiles": [],
+  "filesDir": null
+}

@@ -1,0 +1,48 @@
+{
+  "name": "studio-dial",
+  "category": "3D",
+  "aliases": [],
+  "exportName": "StudioDial",
+  "files": [
+    "src/components/ui/studio-dial.tsx"
+  ],
+  "summary": "A tactile rotary input with a calibrated scale.",
+  "props": [
+    [
+      "value",
+      "number",
+      "required",
+      "Level from 0 to 100."
+    ],
+    [
+      "onChange",
+      "(next: number) => void",
+      "required",
+      "Receives whole percentage steps."
+    ],
+    [
+      "label",
+      "string",
+      "required",
+      "Accessible name."
+    ],
+    [
+      "accent",
+      "string",
+      "#ed4b1b",
+      "Color of the pointer and active scale."
+    ]
+  ],
+  "behavior": [
+    [
+      "Drag",
+      "A 180-point drag covers the full range. Reverse direction at either limit without lifting your finger."
+    ],
+    [
+      "Accessibility",
+      "Announces the current percentage and supports increment and decrement actions."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

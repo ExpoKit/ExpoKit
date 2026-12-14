@@ -1,0 +1,18 @@
+{
+  "name": "studio-dial",
+  "type": "component",
+  "title": "Studio Dial",
+  "description": "A rotary control for precise adjustments. Drag the machined knob up or right to raise the value and down or left to lower it.",
+  "tier": "pro",
+  "aliases": [],
+  "dependencies": [
+    "react-native-svg"
+  ],
+  "registryDependencies": [
+    "kit"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx"
+  ],
+  "filesDir": null
+}

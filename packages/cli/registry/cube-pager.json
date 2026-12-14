@@ -10,7 +10,9 @@
     "3d-pager",
     "stories-cube"
   ],
-  "dependencies": [],
+  "dependencies": [
+    "react-native-svg"
+  ],
   "registryDependencies": [
     "kit"
   ],

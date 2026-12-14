@@ -1,0 +1,23 @@
+{
+  "name": "glass-slider",
+  "type": "component",
+  "title": "Glass Slider",
+  "description": "A glass slider for volume and brightness with a draggable thumb and tap targets at both ends.",
+  "tier": "pro",
+  "aliases": [],
+  "dependencies": [
+    "expo-glass-effect",
+    "expo-blur",
+    "react-native-svg"
+  ],
+  "registryDependencies": [
+    "glass",
+    "slider"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx",
+    "components/ui/glass.tsx",
+    "components/ui/slider.tsx"
+  ],
+  "filesDir": null
+}

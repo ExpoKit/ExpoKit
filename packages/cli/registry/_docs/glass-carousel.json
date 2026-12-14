@@ -51,6 +51,12 @@
       "Card height; shrinks to fit short screens."
     ],
     [
+      "cardHeightRatio",
+      "number",
+      "0.62",
+      "Maximum fraction of the viewport height occupied by a card."
+    ],
+    [
       "aspect",
       "number",
       "0.66",

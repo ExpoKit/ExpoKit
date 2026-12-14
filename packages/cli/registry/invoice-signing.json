@@ -1,0 +1,23 @@
+{
+  "name": "invoice-signing",
+  "type": "block",
+  "title": "Invoice Signing",
+  "description": "Review a service invoice, draw or type your name, and preview it before signing. The signature moves from the editor onto the client line. Sending is handled by your app.",
+  "tier": "pro",
+  "aliases": [
+    "sign-invoice",
+    "invoice"
+  ],
+  "dependencies": [
+    "react-native-svg",
+    "react-native-reanimated",
+    "expo-blur"
+  ],
+  "registryDependencies": [
+    "kit"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx"
+  ],
+  "filesDir": null
+}

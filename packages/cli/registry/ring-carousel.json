@@ -9,7 +9,9 @@
     "circular-carousel",
     "rotating-carousel"
   ],
-  "dependencies": [],
+  "dependencies": [
+    "react-native-svg"
+  ],
   "registryDependencies": [
     "kit"
   ],

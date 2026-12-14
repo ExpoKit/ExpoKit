@@ -1,0 +1,15 @@
+{
+  "name": "rocker-switch",
+  "type": "component",
+  "title": "Rocker Switch",
+  "description": "A two-position switch with a pivoting face and an illuminated status light.",
+  "tier": "pro",
+  "aliases": [],
+  "dependencies": [
+    "react-native-reanimated",
+    "react-native-svg"
+  ],
+  "registryDependencies": [],
+  "sharedFiles": [],
+  "filesDir": null
+}

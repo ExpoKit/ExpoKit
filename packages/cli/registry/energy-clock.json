@@ -1,0 +1,17 @@
+{
+  "name": "energy-clock",
+  "type": "chart",
+  "title": "Energy Clock",
+  "description": "Explore a day of activity around a 24-hour dial. Select a quarter to read its total.",
+  "tier": "pro",
+  "aliases": [
+    "activity-clock"
+  ],
+  "dependencies": [
+    "expo-charts",
+    "react-native-svg"
+  ],
+  "registryDependencies": [],
+  "sharedFiles": [],
+  "filesDir": null
+}
