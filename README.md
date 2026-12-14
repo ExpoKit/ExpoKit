@@ -25,13 +25,7 @@
 </p>
 
 <p align="center">
-  <a href="https://expokit.in/showcase"><img src="https://expokit.in/readme/charts.gif" alt="ExpoKit charts on iPhone: scrubbing an area chart and a bar chart, dragging a gauge, tapping through a donut" width="720"></a>
-</p>
-
-<p align="center">
-  <a href="https://expokit.in/docs/components"><img src="https://expokit.in/readme/screens.jpg" alt="ExpoKit on iPhone in dark and light mode: payment card, flip card, dashboard block and checkout block" width="720"></a>
-  <br>
-  <sub>Payment card and flip card are free; the dashboard and checkout screens are <a href="https://expokit.in/pricing">Pro</a> blocks.</sub>
+  <a href="https://expokit.in/components"><img src="https://expokit.in/readme/components.jpg?v=2" alt="Weather tabs, Studio Dial, traffic chart, Rocker Switch, avatar picker and a photo stack" width="800"></a>
 </p>
 
 ## Quick start
@@ -43,8 +37,27 @@ npx @expokit/cli@latest init
 npx @expokit/cli@latest add button otp-input
 ```
 
-**[Browse every component with live previews →](https://expokit.in/docs/components)** ·
-**[Try them on your phone in Expo Go →](https://expokit.in/docs/run-on-your-phone)**
+## Explore the kit
+
+<p align="center">
+  <a href="https://expokit.in/screens"><img src="https://expokit.in/readme/screens.jpg?v=2" alt="ExpoKit dashboard, invoice signing and checkout screens" width="800"></a>
+</p>
+
+[Explore screens](https://expokit.in/screens) · [3D controls](https://expokit.in/3d) · [Liquid Glass](https://expokit.in/glass)
+
+<p align="center">
+  <a href="https://expokit.in/charts"><img src="https://expokit.in/readme/charts.gif?v=2" alt="Scrubbing a visitor chart, comparing monthly expenses and dragging the performance gauge" width="800"></a>
+</p>
+
+[Try on your phone](https://expokit.in/docs/run-on-your-phone) · [Browse components](https://expokit.in/docs/components) · [Charts](https://expokit.in/docs/charts) · [Release notes](https://expokit.in/docs/changelog)
+
+Try the [bottom navigation](https://expokit.in/docs/components/bottom-nav) in the browser, then install it in an initialized Expo app.
+
+```bash
+npx @expokit/cli@latest add bottom-nav
+```
+
+Free items ship with the CLI. You can preview Pro items such as Studio Dial and Invoice Signing without signing in. To install their source, use `npx @expokit/cli@latest login` with a token from your [account](https://expokit.in/account).
 
 ## What is ExpoKit?
 
