@@ -59,7 +59,7 @@ export function ScoreGauge({
     ? bands
     : [
         { to: min + span * 0.4, label: "Poor", color: theme.negative },
-        { to: min + span * 0.6, label: "Fair", color: "#F59E0B" },
+        { to: min + span * 0.6, label: "Fair", color: "#FEBE1B" },
         { to: min + span * 0.8, label: "Good", color: "#84CC16" },
         { to: max, label: "Excellent", color: theme.positive },
       ];

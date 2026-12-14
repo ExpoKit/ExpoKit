@@ -1,8 +1,8 @@
 # expo-charts
 
 [![npm](https://img.shields.io/npm/v/expo-charts.svg)](https://www.npmjs.com/package/expo-charts)
-[![CI](https://github.com/Anshkaran7/expokit/actions/workflows/ci.yml/badge.svg)](https://github.com/Anshkaran7/expokit/actions/workflows/ci.yml)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Anshkaran7/expokit/badge)](https://scorecard.dev/viewer/?uri=github.com/Anshkaran7/expokit)
+[![CI](https://github.com/ExpoKit/ExpoKit/actions/workflows/ci.yml/badge.svg)](https://github.com/ExpoKit/ExpoKit/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ExpoKit/ExpoKit/badge)](https://scorecard.dev/viewer/?uri=github.com/ExpoKit/ExpoKit)
 ![Types](https://img.shields.io/badge/types-included-blue)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -11,7 +11,7 @@ Animated, interactive charts for Expo and React Native, built on `react-native-s
 radar, gauge, candlestick, heatmap, funnel and more. Works on iOS, Android, web and in Expo Go.
 
 <p align="center">
-  <a href="https://expokit.in/docs/charts"><img src="https://expokit.in/readme/charts.gif" alt="expo-charts on iPhone: scrubbing an area chart and a bar chart, dragging a gauge, tapping through a donut" width="720"></a>
+  <a href="https://expokit.in/charts"><img src="https://expokit.in/readme/charts.gif?v=2" alt="Scrubbing a visitor chart, comparing monthly expenses and dragging the performance gauge" width="800"></a>
 </p>
 
 **[See every chart live →](https://expokit.in/docs/charts)** · Part of **[ExpoKit](https://expokit.in)**, animated UI
@@ -34,6 +34,22 @@ import { LineChart } from 'expo-charts';
   height={250}
   formatValue={(v) => `$${v}K`}
 />;
+```
+
+## Match your app theme
+
+Wrap a screen in `ChartProvider` to follow the device appearance. The default palette adapts to light and dark mode. Pass a palette name or an array of colors to use your brand colors.
+
+```tsx
+import { ChartProvider, LineChart } from 'expo-charts';
+
+export function WeeklySales() {
+  return (
+    <ChartProvider mode="system" palette="blue" radius={16}>
+      <LineChart data={[18, 24, 22, 31, 36, 42, 39]} width={300} height={200} />
+    </ChartProvider>
+  );
+}
 ```
 
 ## Built for phones
@@ -88,7 +104,7 @@ Every chart with live previews, props, theming and help: **[expokit.in/docs/char
 
 No dependencies (only `react`, `react-native` and `react-native-svg` as peers), no install scripts, no network access.
 Report a vulnerability privately:
-[SECURITY.md](https://github.com/Anshkaran7/expokit/blob/main/SECURITY.md).
+[SECURITY.md](https://github.com/ExpoKit/ExpoKit/blob/main/SECURITY.md).
 
 ## License
 

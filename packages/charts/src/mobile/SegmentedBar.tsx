@@ -68,7 +68,7 @@ export function SegmentedBar({
   const sum = data.reduce((s, d) => s + Math.max(0, num(d.value)), 0);
   const whole = Math.max(sum, num(total));
   const colorOf = (i: number) => data[i].color ?? theme.palette[i % theme.palette.length];
-  const r = height / 2;
+  const r = roundSegments ? Math.min(7, height / 2) : height / 2;
   const dims = useNativeValues(data.map((_, i) => (active === null || active === i ? 1 : 0.3)), { animate, duration: 200 });
 
   // Reveal: a card-coloured cover slides off to the right (native thread), uncovering the bar.

@@ -279,7 +279,7 @@ export interface ChartTooltipProps {
   hideIndicator?: boolean | undefined;
 }
 
-const ROUND = { sm: 4, md: 6, lg: 8, xl: 14 };
+const ROUND = { sm: 6, md: 9, lg: 13, xl: 18 };
 
 export function ChartTooltip({
   visible,
@@ -442,13 +442,14 @@ export function ChartLegend({
       {items.map((item) => (
         <Pressable
           key={item.key}
-          hitSlop={8}
+          hitSlop={3}
           disabled={!onToggle}
           accessibilityRole={onToggle ? "button" : undefined}
           accessibilityState={onToggle ? { selected: !hidden[item.key] } : undefined}
           onPress={() => onToggle?.(item.key)}
           style={({ pressed }) => [
             styles.legendItem,
+            { backgroundColor: theme.muted },
             { opacity: hidden[item.key] || (selected && selected !== item.key) ? 0.35 : pressed ? 0.6 : 1 },
           ]}
         >
@@ -564,14 +565,14 @@ const styles = StyleSheet.create({
   indicatorDot: { width: 10, height: 10, borderRadius: 2.5 },
   indicatorLine: { width: 4, height: 16, borderRadius: 2 },
   indicatorDashed: { width: 10, height: 10, borderRadius: 2.5, borderWidth: 1.5, borderStyle: "dashed" },
-  legend: { flexDirection: "row", flexWrap: "wrap", gap: 16, marginTop: 12 },
-  legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
+  legend: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 14 },
+  legendItem: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 24, flexDirection: "row", alignItems: "center", gap: 6 },
   legendSwatch: { width: 9, height: 9, borderRadius: 2 },
   legendText: { fontSize: 12, fontWeight: "500" },
   card: { borderWidth: StyleSheet.hairlineWidth, overflow: "visible" },
   cardHeader: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingHorizontal: 18, paddingTop: 18 },
-  cardTitle: { fontSize: 16, fontWeight: "500", letterSpacing: -0.2 },
-  cardDescription: { fontSize: 13, marginTop: 4 },
+  cardTitle: { fontSize: 16, lineHeight: 22, fontWeight: "500", letterSpacing: -0.16 },
+  cardDescription: { fontSize: 13, marginTop: 5 },
   cardContent: { paddingHorizontal: 18, paddingTop: 16, paddingBottom: 18 },
   cardFooter: { paddingHorizontal: 18, paddingBottom: 18, marginTop: -4, gap: 4 },
   trendRow: { flexDirection: "row", alignItems: "center", gap: 6 },

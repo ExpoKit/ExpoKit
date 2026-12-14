@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useMemo, useRef } from "react";
 import { useColorScheme } from "react-native";
 
-/** Colour tokens, modelled on shadcn/ui (zinc). */
+/** Shared ExpoKit chart surfaces and semantic color tokens. */
 export interface ChartTokens {
   background: string;
   foreground: string;
@@ -39,8 +39,8 @@ export type PaletteName =
 
 export const palettes: Record<PaletteName, { light: string[]; dark: string[] }> = {
   default: {
-    light: ["#E76E50", "#2A9D90", "#274754", "#E8C468", "#F4A462"],
-    dark: ["#2662D9", "#2EB88A", "#E88C30", "#AF57DB", "#E23670"],
+    light: ["#295FDC", "#B54DCD", "#E46312", "#E7A006", "#1B9B49", "#CD3843", "#139BBF", "#D4BA10"],
+    dark: ["#3D7BFF", "#D77BF2", "#FF7A1A", "#FEBE1B", "#33C759", "#E5484D", "#57CCEF", "#FFE23E"],
   },
   blue: {
     light: ["#2563EB", "#60A5FA", "#1E40AF", "#93C5FD", "#3B82F6"],
@@ -70,32 +70,32 @@ export const palettes: Record<PaletteName, { light: string[]; dark: string[] }> 
 
 const lightTokens: ChartTokens = {
   background: "#FFFFFF",
-  foreground: "#09090B",
+  foreground: "#191919",
   card: "#FFFFFF",
   muted: "#F4F4F5",
   mutedForeground: "#71717A",
   border: "#E4E4E7",
   popover: "#FFFFFF",
-  popoverForeground: "#09090B",
-  primary: "#18181B",
-  primaryForeground: "#FAFAFA",
+  popoverForeground: "#191919",
+  primary: "#1C1C1C",
+  primaryForeground: "#FFFFFF",
   positive: "#16A34A",
   negative: "#DC2626",
 };
 
 const darkTokens: ChartTokens = {
-  background: "#09090B",
-  foreground: "#FAFAFA",
-  card: "#111113",
-  muted: "#27272A",
-  mutedForeground: "#A1A1AA",
-  border: "#27272A",
-  popover: "#18181B",
-  popoverForeground: "#FAFAFA",
-  primary: "#FAFAFA",
-  primaryForeground: "#18181B",
-  positive: "#22C55E",
-  negative: "#F87171",
+  background: "#191919",
+  foreground: "#FFFFFF",
+  card: "#252525",
+  muted: "#373737",
+  mutedForeground: "#ABABAB",
+  border: "#373737",
+  popover: "#1C1C1C",
+  popoverForeground: "#FFFFFF",
+  primary: "#FFFFFF",
+  primaryForeground: "#1C1C1C",
+  positive: "#33C759",
+  negative: "#E5484D",
 };
 
 export interface ChartThemeOptions {
@@ -109,7 +109,7 @@ export interface ChartThemeOptions {
 export function resolveChartTheme({
   palette = "default",
   dark = false,
-  radius = 12,
+  radius = 20,
   tokens,
   fontFamily,
 }: ChartThemeOptions = {}): ResolvedChartTheme {
@@ -120,7 +120,7 @@ export function resolveChartTheme({
     ...(dark ? darkTokens : lightTokens),
     ...tokens,
     dark,
-    palette: colors.length ? colors : palettes.default.light,
+    palette: colors.length ? colors : palettes.default[dark ? "dark" : "light"],
     radius,
     fontFamily,
   };

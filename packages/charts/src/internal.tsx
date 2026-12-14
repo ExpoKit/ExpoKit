@@ -17,16 +17,7 @@ export const AnimatedRect = Animated.createAnimatedComponent(Rect);
 export const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 export const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-export const DEFAULT_PALETTE = [
-  "#2563EB",
-  "#7C3AED",
-  "#10B981",
-  "#F59E0B",
-  "#EF4444",
-  "#06B6D4",
-  "#EC4899",
-  "#84CC16",
-];
+export const DEFAULT_PALETTE = ["#3D7BFF", "#D77BF2", "#FF7A1A", "#FEBE1B", "#33C759", "#E5484D", "#57CCEF", "#FFE23E"];
 
 export const DEFAULT_THEME = {
   labelColor: "#64748B",

@@ -88,7 +88,7 @@ export function StackedPillChart({
   const bw = Math.max(4, Math.min(barWidth ?? Math.min(colW, MAX_BAR * 0.8), colW));
   const r = bw / 2;
   const stackH = totals.map((t) => (t > 0 ? Math.min(height, Math.max(r * 2, (t / peak) * height)) : 0));
-  const ys = useNativeValues(stackH.map((h) => height - h), { animate, from: height, stagger: 45, duration: 750 });
+  const ys = useNativeValues(stackH.map((h) => height - h), { animate, from: height, stagger: Math.min(32, 180 / Math.max(1, n)), duration: 480 });
   const dims = useNativeValues(data.map((_, i) => (active === null || active === i ? 1 : inactiveOpacity)), { animate, duration: 200 });
 
   const choose = (i: number | null) => {
@@ -142,6 +142,7 @@ export function StackedPillChart({
                               right: 0,
                               top: p.top + (p.top > 0.5 ? segmentGap / 2 : 0),
                               height: Math.max(0, p.h - (p.top > 0.5 ? segmentGap / 2 : 0) - (p.top + p.h < h - 0.5 ? segmentGap / 2 : 0)),
+                              borderRadius: Math.min(r, 4, p.h / 2),
                               backgroundColor: colorOf(p.k),
                             }}
                           />
