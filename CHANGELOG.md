@@ -13,7 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Charts use a refreshed light and dark palette, lighter card titles and a default corner radius of 20. Use `ChartProvider` to customize these defaults.
 
 - Docs for contributors: `CONTRIBUTING.md`, `docs/adding-a-free-component.md`, `docs/AI.md`, `AGENTS.md`.
-- Public mirror commit subjects name items (`ui: Button, Toast (+6)`) or use your `Public:` line from private commits.
+- Commit subjects now describe changes to components, CLI commands and chart options. Release messages include the version alongside the changes when both ship together.
 
 ---
 

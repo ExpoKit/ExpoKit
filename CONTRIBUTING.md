@@ -48,11 +48,14 @@ npm run typecheck
 
 ## Commits on this repository
 
-Commit messages are generated from the **diff** when the mirror syncs (not copied from private history).
-Subjects are short and vary (`Button — new prop`, `className on Button, Toast (+9)`, `Refresh lockfile`) — not all the same template.
+Each sync describes the changes in the public files. For example, a chart update might read
+`Add grid to SegmentedBar and stackAlign to StackedPillChart`. The body can include the affected
+components, test changes and package versions.
 
-For wording you like better, add `Public: your subject here` in a **private** repo commit before sync —
-that line becomes the only commit subject on this repo (recommended for big releases).
+Maintainers can give a release a single subject by adding a line such as
+`Public: Let charts resize when the phone rotates` to an upstream commit. The first marked line
+becomes the subject. Further marked lines go in the body alongside a summary of the public changes.
+All other upstream commit text stays private.
 
 ## Code of conduct
 
