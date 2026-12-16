@@ -524,6 +524,12 @@
           "Parts, bottom → top."
         ],
         [
+          "stackAlign",
+          "\"bottom\" | \"center\"",
+          "\"bottom\"",
+          "Center the stacks vertically for a waveform."
+        ],
+        [
           "height / max / gap / segmentGap / barWidth",
           "number",
           "180 / tallest / 10 / 2 / auto",
@@ -1211,6 +1217,12 @@
           "number / string",
           "sum / \"Free\"",
           "Capacity; the rest shows as a muted part."
+        ],
+        [
+          "grid",
+          "{ columns: number, rows: number }",
+          "—",
+          "Round shares to cells in a grid (up to 256). Height covers all rows."
         ],
         [
           "height / gap / roundSegments",
