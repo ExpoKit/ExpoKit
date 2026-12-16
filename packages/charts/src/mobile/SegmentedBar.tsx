@@ -4,6 +4,7 @@ import { Animated, StyleProp, StyleSheet, Text, View, ViewStyle } from "react-na
 import { TouchLayer, compactNumber, useReducedMotion } from "../internal";
 import { TEXT_SCALE } from "../kit";
 import { EASE, Empty, adjustable, num, useNativeValues, useWidth } from "../native-kit";
+import { segmentGrid } from "./segment-grid";
 import { useChartTheme } from "../theme";
 
 export interface SegmentDatum {
@@ -22,6 +23,8 @@ export interface SegmentedBarProps {
   height?: number;
   /** Space between segments. */
   gap?: number;
+  /** Display approximate shares as a grid of up to 256 cells. Height spans the whole grid. */
+  grid?: { columns: number; rows: number };
   /** Round every segment, not just the two ends. */
   roundSegments?: boolean;
   trackColor?: string;
@@ -42,7 +45,8 @@ export function SegmentedBar({
   data = [],
   total,
   remainingLabel = "Free",
-  height = 14,
+  grid,
+  height = grid && grid.rows > 0 && grid.rows <= 256 ? grid.rows * 14 : 14,
   gap = 3,
   roundSegments = false,
   trackColor,
@@ -68,13 +72,17 @@ export function SegmentedBar({
   const sum = data.reduce((s, d) => s + Math.max(0, num(d.value)), 0);
   const whole = Math.max(sum, num(total));
   const colorOf = (i: number) => data[i].color ?? theme.palette[i % theme.palette.length];
-  const r = roundSegments ? Math.min(7, height / 2) : height / 2;
+  const columns = grid?.columns ?? 0;
+  const rows = grid?.rows ?? 0;
+  const isGrid = Number.isInteger(columns) && Number.isInteger(rows) && columns > 0 && rows > 0 && columns * rows <= 256;
+  const r = isGrid ? 0 : roundSegments ? Math.min(7, height / 2) : height / 2;
   const dims = useNativeValues(data.map((_, i) => (active === null || active === i ? 1 : 0.3)), { animate, duration: 200 });
 
   // Reveal: a card-coloured cover slides off to the right (native thread), uncovering the bar.
   const cover = useRef(new Animated.Value(animate ? 0 : 1)).current;
+  const measured = width > 0;
   useEffect(() => {
-    if (!width) return;
+    if (!measured) return;
     if (!animate) {
       cover.setValue(1);
       return;
@@ -83,7 +91,7 @@ export function SegmentedBar({
     const a = Animated.timing(cover, { toValue: 1, duration: 900, easing: EASE, useNativeDriver: true });
     a.start();
     return () => a.stop();
-  }, [width > 0, animate, sum]);
+  }, [measured, animate, sum, cover]);
 
   const choose = (i: number | null) => {
     const next = i === active ? null : i;
@@ -100,9 +108,18 @@ export function SegmentedBar({
   const shown = pieces.filter((p) => p > 0).length;
   const usable = Math.max(0, width - gap * Math.max(0, shown - 1));
   let x = 0;
-  const geo = pieces.map((p) => {
+  const spacing = isGrid ? Math.min(gap, width / columns / 2, height / rows / 2) : gap;
+  const cellW = isGrid ? (width + spacing) / columns : 0;
+  const cellH = isGrid ? (height + spacing) / rows : 0;
+  const geo = isGrid ? segmentGrid(pieces, columns, rows).map((index, cell) => ({
+    index,
+    x: (cell % columns) * cellW,
+    y: Math.floor(cell / columns) * cellH,
+    w: Math.max(0, cellW - spacing),
+    h: Math.max(0, cellH - spacing),
+  })) : pieces.map((p, index) => {
     const w = p > 0 ? (p / whole) * usable : 0;
-    const g = { x, w };
+    const g = { index, x, y: 0, w, h: height };
     if (p > 0) x += w + gap;
     return g;
   });
@@ -111,7 +128,7 @@ export function SegmentedBar({
     legendValue === "percent" ? pct(v) : legendValue === "both" ? `${formatValue(v, d)} · ${pct(v)}` : legendValue === "value" ? formatValue(v, d) : "";
   const describe = (i: number) => `${data[i].label} ${formatValue(parts[i], data[i])}, ${pct(parts[i])}`;
   const a11y = adjustable(
-    accessibilityLabel ?? `Split bar. ${data.map((_, i) => describe(i)).join(". ")}${rest > 0 ? `. ${remainingLabel} ${formatValue(rest)}` : ""}`,
+    accessibilityLabel ?? `${isGrid ? "Segment grid" : "Split bar"}. ${data.map((_, i) => describe(i)).join(". ")}${rest > 0 ? `. ${remainingLabel} ${formatValue(rest)}` : ""}`,
     active === null ? undefined : describe(active),
     n,
     active,
@@ -124,20 +141,20 @@ export function SegmentedBar({
       <View onLayout={onLayout} style={{ height, borderRadius: r, overflow: "hidden" }} {...a11y}>
         {width > 0
           ? geo.map((g, i) => {
-              if (g.w <= 0) return null;
-              const isRest = i >= n;
+              if (g.w <= 0 || g.h <= 0) return null;
+              const isRest = g.index >= n;
               return (
                 <Animated.View
                   key={i}
                   style={{
                     position: "absolute",
                     left: g.x,
-                    top: 0,
+                    top: g.y,
                     width: g.w,
-                    height,
-                    borderRadius: roundSegments ? r : 0,
-                    backgroundColor: isRest ? trackColor ?? theme.muted : colorOf(i),
-                    opacity: isRest ? 1 : dims[i],
+                    height: g.h,
+                    borderRadius: isGrid ? Math.min(4, g.w / 4, g.h / 4) : roundSegments ? r : 0,
+                    backgroundColor: isRest ? trackColor ?? theme.muted : colorOf(g.index),
+                    opacity: isRest ? 1 : dims[g.index],
                   }}
                 />
               );
@@ -151,9 +168,11 @@ export function SegmentedBar({
         ) : null}
         {width > 0 ? (
           <TouchLayer
-            onTap={(tx) => {
-              const i = geo.findIndex((g, k) => k < n && g.w > 0 && tx >= g.x - gap / 2 && tx <= g.x + g.w + gap / 2);
-              choose(i === -1 ? null : i);
+            onTap={(tx, ty) => {
+              const hit = geo.find(g => g.index < n && g.w > 0 && g.h > 0 &&
+                tx >= g.x - spacing / 2 && tx <= g.x + g.w + spacing / 2 &&
+                ty >= g.y - spacing / 2 && ty <= g.y + g.h + spacing / 2);
+              choose(hit?.index ?? null);
             }}
           />
         ) : null}

@@ -1,5 +1,5 @@
 // Capsule bars made of stacked parts: sleep stages per night, macros per meal, traffic sources per day.
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import { Animated, StyleProp, StyleSheet, Text, View, ViewStyle } from "react-native";
 import { TouchLayer, compactNumber, useReducedMotion } from "../internal";
 import { TEXT_SCALE } from "../kit";
@@ -28,6 +28,8 @@ export interface StackedPillChartProps {
   segmentGap?: number;
   gap?: number;
   barWidth?: number;
+  /** Center each stack vertically for a waveform display. */
+  stackAlign?: "bottom" | "center";
   inactiveOpacity?: number;
   showLabels?: boolean;
   showLegend?: boolean;
@@ -54,6 +56,7 @@ export function StackedPillChart({
   segmentGap = 2,
   gap = 10,
   barWidth,
+  stackAlign = "bottom",
   inactiveOpacity = 0.35,
   showLabels = true,
   showLegend = true,
@@ -88,6 +91,7 @@ export function StackedPillChart({
   const bw = Math.max(4, Math.min(barWidth ?? Math.min(colW, MAX_BAR * 0.8), colW));
   const r = bw / 2;
   const stackH = totals.map((t) => (t > 0 ? Math.min(height, Math.max(r * 2, (t / peak) * height)) : 0));
+  const offset = (i: number) => stackAlign === "center" ? (height - stackH[i]) / 2 : 0;
   const ys = useNativeValues(stackH.map((h) => height - h), { animate, from: height, stagger: Math.min(32, 180 / Math.max(1, n)), duration: 480 });
   const dims = useNativeValues(data.map((_, i) => (active === null || active === i ? 1 : inactiveOpacity)), { animate, duration: 200 });
 
@@ -97,13 +101,10 @@ export function StackedPillChart({
     onSelect?.(i, i === null ? null : data[i]);
     if (i !== null) theme.haptics?.();
   };
-  const lines = useMemo(
-    () => (i: number) => [
-      ...(showTotal ? [`${data[i].label} · ${formatValue(totals[i])}`] : [String(data[i].label)]),
-      ...series.map((s, k) => `${s.label} ${formatValue(parts[i][k], s.key)}`),
-    ],
-    [data, series, showTotal, formatValue]
-  );
+  const lines = (i: number) => [
+    showTotal ? `${data[i].label} · ${formatValue(totals[i])}` : String(data[i].label),
+    ...series.map((s, k) => `${s.label} ${formatValue(parts[i][k], s.key)}`),
+  ];
   if (!n || !series.length) return <Empty height={tipRoom + height} text={emptyText} />;
 
   const describe = (i: number) => lines(i).join(", ");
@@ -129,7 +130,7 @@ export function StackedPillChart({
                 return (
                   <Animated.View
                     key={`${d.label}-${i}`}
-                    style={{ position: "absolute", left: xOf(i) - bw / 2, top: tipRoom, width: bw, height, borderRadius: r, overflow: "hidden", opacity: dims[i] }}
+                    style={{ position: "absolute", left: xOf(i) - bw / 2, top: tipRoom - offset(i), width: bw, height, borderRadius: r, overflow: "hidden", opacity: dims[i] }}
                   >
                     <Animated.View style={{ height, borderRadius: r, overflow: "hidden", transform: [{ translateY: ys[i] }] }}>
                       {pieces.map((p) =>
@@ -168,7 +169,7 @@ export function StackedPillChart({
               </View>
             ) : null}
             {showTooltip ? (
-              <Bubble visible={active !== null} x={active === null ? 0 : xOf(active)} y={active === null ? 0 : tipRoom + height - stackH[active]} width={width} lines={active === null ? [" "] : lines(active)} animate={animate} />
+              <Bubble visible={active !== null} x={active === null ? 0 : xOf(active)} y={active === null ? 0 : tipRoom + height - stackH[active] - offset(active)} width={width} lines={active === null ? [" "] : lines(active)} animate={animate} />
             ) : null}
             <View style={StyleSheet.absoluteFill}>
               <TouchLayer
