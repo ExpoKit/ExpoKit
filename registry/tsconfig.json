@@ -139,6 +139,9 @@
       "@/components/ui/textarea": [
         "./ui/textarea/src/components/ui/textarea.tsx"
       ],
+      "@/components/ui/theme-transition": [
+        "./ui/theme-transition/src/components/ui/theme-transition.tsx"
+      ],
       "@/components/ui/tilt-card": [
         "./ui/tilt-card/src/components/ui/tilt-card.tsx"
       ],

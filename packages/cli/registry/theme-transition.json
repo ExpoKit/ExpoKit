@@ -1,0 +1,26 @@
+{
+  "name": "theme-transition",
+  "type": "component",
+  "title": "Theme Transition",
+  "description": "A sun and moon button that switches light and dark: the new theme opens from it in a clean circle over a picture of the old screen, while the sun pulls in its rays and turns into a moon.",
+  "tier": "free",
+  "aliases": [
+    "theme-switch",
+    "dark-mode-switch",
+    "theme-toggle"
+  ],
+  "dependencies": [
+    "@shopify/react-native-skia",
+    "react-native-reanimated",
+    "react-native-worklets",
+    "react-native-svg",
+    "expo-haptics"
+  ],
+  "registryDependencies": [
+    "kit"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx"
+  ],
+  "filesDir": "theme-transition/files"
+}

@@ -1,0 +1,114 @@
+{
+  "name": "theme-transition",
+  "category": "Motion",
+  "aliases": [
+    "theme-switch",
+    "dark-mode-switch",
+    "theme-toggle"
+  ],
+  "exportName": "ThemeTransition",
+  "files": [
+    "src/components/ui/theme-transition.tsx"
+  ],
+  "summary": "Switch light and dark with a clean circle that opens from the button.",
+  "props": [
+    [
+      "dark",
+      "boolean",
+      "required",
+      "The current scheme."
+    ],
+    [
+      "onChange",
+      "(dark: boolean) => void",
+      "required",
+      "Switch your theme here. Called while the old screen is covered."
+    ],
+    [
+      "effect",
+      "ThemeEffect",
+      "circle",
+      "How the theme changes. Keep it a constant, not made in render."
+    ],
+    [
+      "children",
+      "ReactNode",
+      "required",
+      "The screen to change. Give it an opaque background."
+    ],
+    [
+      "style",
+      "StyleProp<ViewStyle>",
+      "—",
+      "Style for the root, which fills its parent."
+    ],
+    [
+      "ThemeToggle",
+      "component",
+      "—",
+      "Sun / moon button: `size` (44), `accessibilityLabel` and `style`."
+    ],
+    [
+      "useThemeTransition",
+      "hook",
+      "—",
+      "`{ dark, toggle(from?) }` for your own control. `from` is a window point."
+    ],
+    [
+      "shaderEffect",
+      "function",
+      "—",
+      "`shaderEffect(source, duration)` makes an effect from SkSL that starts with `SHADER_HEAD`."
+    ]
+  ],
+  "behavior": [
+    [
+      "Start",
+      "The circle opens from the button you tap. Use `useThemeTransition().toggle({ x, y })` to start it from any control."
+    ],
+    [
+      "Theme change",
+      "The old screen is held as a picture on top while your theme changes underneath, so the new screen is live from the first frame."
+    ],
+    [
+      "Other effects",
+      "Pass `effect` an effect from Theme Effects, or build your own shader with `shaderEffect`."
+    ],
+    [
+      "Touches",
+      "Taps wait until the change is finished."
+    ],
+    [
+      "Button",
+      "`ThemeToggle` is a line icon on a quiet disc: the sun pulls in its rays and turns into a moon. It stays on top while the effect plays."
+    ],
+    [
+      "Speed",
+      "Change `PACE` at the top of the file to make every effect slower or faster."
+    ],
+    [
+      "Status bar",
+      "Let the screen run under the status bar, and give it the bar style of the current theme."
+    ],
+    [
+      "Haptics",
+      "A medium impact on tap."
+    ],
+    [
+      "Reduced motion",
+      "The theme changes at once, with no effect."
+    ],
+    [
+      "Web",
+      "Needs CanvasKit loaded (LoadSkiaWeb); without it the theme changes at once."
+    ]
+  ],
+  "usage": "import { ThemeToggle, ThemeTransition } from '@/components/ui/theme-transition';\n\nconst [dark, setDark] = useState(false);\n\n<ThemeTransition dark={dark} onChange={setDark}>\n  <KitProvider scheme={dark ? 'dark' : 'light'}>\n    <Screen header={<ThemeToggle />} />\n  </KitProvider>\n</ThemeTransition>",
+  "examples": [
+    {
+      "name": "Circle",
+      "title": "Circle",
+      "code": "import React, { useEffect, useState } from 'react';\nimport { StatusBar, StyleSheet, Text, View } from 'react-native';\nimport { useSafeAreaInsets } from 'react-native-safe-area-context';\nimport { ListItem, ListSection } from '@/components/ui/list-item';\nimport { ThemeToggle, ThemeTransition, useThemeTransition } from '@/components/ui/theme-transition';\nimport { KitProvider, alpha, useKit } from '@/lib/kit';\n\n/** From the Expo Go viewer: `screen` = this IS the phone screen, so no mock frame. */\ntype DemoProps = { screen?: boolean };\n\nfunction Appearance({ top }: { top: number }) {\n  const { colors, text } = useKit();\n  const { dark, toggle } = useThemeTransition();\n  return (\n    <View style={[styles.fill, { backgroundColor: colors.background }]}>\n      <View style={[styles.header, { paddingTop: top + 8 }]}>\n        <Text style={[text.xl, styles.fill, { color: colors.foreground, fontWeight: '700' }]}>Appearance</Text>\n        <ThemeToggle />\n      </View>\n      <ListSection header=\"Theme\">\n        <ListItem title=\"Light\" checked={!dark} onPress={() => dark && toggle()} />\n        <ListItem title=\"Dark\" checked={dark} onPress={() => !dark && toggle()} />\n      </ListSection>\n    </View>\n  );\n}\n\nfunction Screen({ screen }: DemoProps) {\n  const { dark: initial, colors, radius } = useKit();\n  const insets = useSafeAreaInsets();\n  const [dark, setDark] = useState(initial);\n  // Set by hand: the viewer mounts the next demo too, and its <StatusBar> would win over this one's.\n  useEffect(() => {\n    StatusBar.setBarStyle(dark ? 'light-content' : 'dark-content', true);\n    return () => StatusBar.setBarStyle(initial ? 'light-content' : 'dark-content', true);\n  }, [dark, initial]);\n  return (\n    <View\n      style={[\n        styles.frame,\n        screen ? styles.fill : { height: 680, borderRadius: radius.scale(32), borderWidth: 1, borderColor: alpha(colors.foreground, 0.1) },\n      ]}\n    >\n      <ThemeTransition dark={dark} onChange={setDark}>\n        <KitProvider scheme={dark ? 'dark' : 'light'} radius={radius.md}>\n          <Appearance top={screen ? insets.top : 8} />\n        </KitProvider>\n      </ThemeTransition>\n    </View>\n  );\n}\n\nconst styles = StyleSheet.create({\n  frame: { alignSelf: 'stretch', overflow: 'hidden' },\n  fill: { flex: 1 },\n  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 6 },\n});\n\nexport default function Circle(props: DemoProps) {\n  const { dark } = useKit();\n  // Starts over in the docs' scheme when that changes.\n  return <Screen key={String(dark)} {...props} />;\n}\n"
+    }
+  ]
+}
