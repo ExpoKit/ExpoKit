@@ -51,6 +51,7 @@ Full installation and live previews are on the website — not duplicated here.
 | `tabs` | Tabs | Navigation | [docs](https://expokit.in/docs/components/tabs) |
 | `text-animation` | Text Animation | Motion | [docs](https://expokit.in/docs/components/text-animation) |
 | `textarea` | Textarea | Inputs | [docs](https://expokit.in/docs/components/textarea) |
+| `theme-transition` | Theme Transition | Motion | [docs](https://expokit.in/docs/components/theme-transition) |
 | `tilt-card` | Tilt Card | 3D | [docs](https://expokit.in/docs/components/tilt-card) |
 | `time-picker` | Time Picker | Inputs | [docs](https://expokit.in/docs/components/time-picker) |
 | `timeline` | Timeline | Display | [docs](https://expokit.in/docs/components/timeline) |
