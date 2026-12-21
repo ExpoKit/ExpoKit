@@ -1,6 +1,6 @@
 {
   "name": "expo-charts",
-  "version": "2.0.4",
+  "version": "2.0.5",
   "description": "Animated, interactive charts for Expo and React Native, built on react-native-svg.",
   "license": "MIT",
   "author": "Karan (anshkaran7) <work@karandev.in>",
@@ -50,6 +50,9 @@
     "build": "tsc",
     "clean": "rm -rf dist",
     "prepublishOnly": "npm run clean && npm run build"
+  },
+  "dependencies": {
+    "tslib": "^2.8.1"
   },
   "peerDependencies": {
     "react": ">=16.8.0",

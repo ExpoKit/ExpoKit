@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
-    "target": "es5",
+    "target": "es2020",
+    "importHelpers": true,
     "module": "node16",
     "declaration": true,
     "outDir": "dist",
