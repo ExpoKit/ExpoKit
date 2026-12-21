@@ -1,0 +1,26 @@
+{
+  "name": "theme-effects",
+  "type": "component",
+  "title": "Theme Effects",
+  "description": "Eight more ways for Theme Transition to switch light and dark. Keep it quiet with a water ripple, a soft wipe or a blur, or put on a show: fireworks burst the new theme open, a sleigh paints it in gold dust, fire burns the old one away, webs yank it down like cloth, or spiders carry it off.",
+  "tier": "pro",
+  "aliases": [
+    "dark-mode-effects",
+    "theme-transition-effects"
+  ],
+  "dependencies": [
+    "@shopify/react-native-skia",
+    "react-native-reanimated",
+    "react-native-worklets",
+    "react-native-svg",
+    "expo-haptics"
+  ],
+  "registryDependencies": [
+    "theme-transition"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx",
+    "components/ui/theme-transition.tsx"
+  ],
+  "filesDir": null
+}

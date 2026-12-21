@@ -6,7 +6,7 @@
   "files": [
     "src/components/ui/glass-slider.tsx"
   ],
-  "summary": "A glass slider for volume and brightness with a draggable thumb and tap targets at both ends.",
+  "summary": "A glass slider for volume and brightness with a draggable thumb and a live percentage.",
   "props": [
     [
       "value",

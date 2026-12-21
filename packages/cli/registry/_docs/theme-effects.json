@@ -1,0 +1,55 @@
+{
+  "name": "theme-effects",
+  "category": "Motion",
+  "aliases": [
+    "dark-mode-effects",
+    "theme-transition-effects"
+  ],
+  "exportName": null,
+  "files": [
+    "src/components/ui/theme-effects.tsx"
+  ],
+  "summary": "Ripple, wipe, blur, fireworks, Santa's sleigh, fire, webs and spiders for dark mode.",
+  "props": [
+    [
+      "ripple, wipe, blur",
+      "ThemeEffect",
+      "—",
+      "Quiet effects. Pass one to `<ThemeTransition effect>`."
+    ],
+    [
+      "fireworks, sleigh, fire, webSling, spiderArmy",
+      "ThemeShow",
+      "—",
+      "Shows, each with a calm version on `.subtle`."
+    ]
+  ],
+  "behavior": [
+    [
+      "Quiet",
+      "`ripple`, `wipe` and `blur` take about a second, for any app."
+    ],
+    [
+      "Shows",
+      "`fireworks`, `sleigh`, `fire`, `webSling` and `spiderArmy` take two to four seconds."
+    ],
+    [
+      "Calm versions",
+      "Each show has a short one: `fireworks.subtle` is a single gold burst, `sleigh.subtle` one pass, `fire.subtle` a thin ember line."
+    ],
+    [
+      "Going back",
+      "Webs snap up into the button and spiders run back into it. The others play forward both ways."
+    ],
+    [
+      "First tap",
+      "Shaders and sprites are built just after the screen appears, so the first tap doesn't wait for them."
+    ],
+    [
+      "Reduced motion",
+      "The theme changes at once, with no effect."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

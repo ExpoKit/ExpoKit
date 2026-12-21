@@ -42,7 +42,7 @@
       "edge / shadow",
       "boolean",
       "true / true",
-      "Specular rim + hairline edge, and the soft drop shadow (emulated glass)."
+      "The lit rim (and the edge lens on web), and the soft drop shadow (emulated glass)."
     ],
     [
       "scheme",
@@ -92,7 +92,7 @@
     ],
     [
       "Web",
-      "Blurs what is behind it with a CSS backdrop blur. Wherever glass is emulated it adds a specular rim, a hairline edge and a soft shadow."
+      "Blurs what is behind it with a CSS backdrop blur; Chromium browsers also bend it along the edges. Wherever glass is emulated it adds a lit rim and a soft shadow."
     ]
   ],
   "usage": null,

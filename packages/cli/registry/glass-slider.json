@@ -2,7 +2,7 @@
   "name": "glass-slider",
   "type": "component",
   "title": "Glass Slider",
-  "description": "A glass slider for volume and brightness with a draggable thumb and tap targets at both ends.",
+  "description": "A glass slider for volume and brightness with a draggable thumb, a live percentage and tap targets at both ends.",
   "tier": "pro",
   "aliases": [],
   "dependencies": [
