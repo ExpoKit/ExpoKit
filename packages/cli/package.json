@@ -18,6 +18,7 @@
     "expo",
     "react-native",
     "react-native-ui",
+    "react-native-ui-library",
     "ui-components",
     "components",
     "component-library",
