@@ -1,0 +1,130 @@
+{
+  "name": "product-card",
+  "category": "Display",
+  "aliases": [
+    "shop-card",
+    "ecommerce-card",
+    "add-to-cart-card"
+  ],
+  "exportName": "ProductCard",
+  "files": [
+    "src/components/ui/product-card.tsx"
+  ],
+  "summary": "Swipe the options, add to cart, or open a page with parallax.",
+  "props": [
+    [
+      "name",
+      "string",
+      "required",
+      "Name of the product."
+    ],
+    [
+      "price",
+      "string",
+      "required",
+      "Already formatted, e.g. \"$4.50\"."
+    ],
+    [
+      "options",
+      "ProductCardOption[]",
+      "required",
+      "Flavours or colours: `name`, `color`, `art`, and optional `swatch` and `front`. `art` can be a function that gets `open` and `scroll`."
+    ],
+    [
+      "option / defaultOption",
+      "number",
+      "0",
+      "Index of the chosen option."
+    ],
+    [
+      "onOptionChange",
+      "(index: number) => void",
+      "—",
+      "Called when another option is chosen."
+    ],
+    [
+      "quantity / defaultQuantity",
+      "number",
+      "0",
+      "How many are in the cart."
+    ],
+    [
+      "onQuantityChange",
+      "(quantity: number) => void",
+      "—",
+      "Called by the plus and minus."
+    ],
+    [
+      "saved / defaultSaved",
+      "boolean",
+      "false",
+      "Whether the heart is filled."
+    ],
+    [
+      "onSavedChange",
+      "(saved: boolean) => void",
+      "—",
+      "Called by the heart."
+    ],
+    [
+      "onShare",
+      "() => void",
+      "—",
+      "Shows the share button."
+    ],
+    [
+      "children",
+      "ReactNode",
+      "—",
+      "The page under the product."
+    ],
+    [
+      "height",
+      "number",
+      "460",
+      "Height of the closed card."
+    ],
+    [
+      "insets",
+      "{ top: number; bottom: number }",
+      "0",
+      "Safe area of the screen, e.g. useSafeAreaInsets()."
+    ],
+    [
+      "onOpenChange",
+      "(open: boolean) => void",
+      "—",
+      "Called when the page opens or closes."
+    ],
+    [
+      "style",
+      "StyleProp<ViewStyle>",
+      "—",
+      "Style of the closed card."
+    ]
+  ],
+  "behavior": [
+    [
+      "Touch",
+      "Swipe sideways to change the option: the card turns with the finger. Tap to open the page, and pull the product down to close it."
+    ],
+    [
+      "Cart",
+      "The plus opens into a stepper, and the product hops each time one is added."
+    ],
+    [
+      "Images",
+      "Use cut-outs with a transparent background, so the word shows behind the product."
+    ],
+    [
+      "Screen readers",
+      "Options are a radio group. Save, share and the cart buttons sit beside the card button, not inside it."
+    ],
+    [
+      "Reduced motion",
+      "Options change in place, without the turn, the hop or the parallax."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

@@ -1,0 +1,80 @@
+{
+  "name": "mood-slider",
+  "category": "Inputs",
+  "aliases": [
+    "emoji-slider",
+    "feedback-slider",
+    "face-rating"
+  ],
+  "exportName": "MoodSlider",
+  "files": [
+    "src/components/ui/mood-slider.tsx"
+  ],
+  "summary": "A rating with a face that cheers up as you drag.",
+  "props": [
+    [
+      "accessibilityLabel",
+      "string",
+      "required",
+      "What is being rated."
+    ],
+    [
+      "value / defaultValue",
+      "number",
+      "middle",
+      "Index of the mood, from 0."
+    ],
+    [
+      "onValueChange",
+      "(index: number) => void",
+      "—",
+      "Called when the mood changes."
+    ],
+    [
+      "moods",
+      "{ label, color }[]",
+      "5 moods",
+      "From worst to best, at least two."
+    ],
+    [
+      "ink",
+      "string",
+      "\"#1b1712\"",
+      "Colour of the face, the words and the track."
+    ],
+    [
+      "children",
+      "ReactNode",
+      "—",
+      "Shown above the face, e.g. the question."
+    ],
+    [
+      "haptics",
+      "boolean",
+      "true",
+      "Ticks as it changes."
+    ],
+    [
+      "style / className",
+      "ViewStyle / string",
+      "—",
+      "Root styles."
+    ]
+  ],
+  "behavior": [
+    [
+      "Touch",
+      "Tap or drag the track. It settles on the nearest mood."
+    ],
+    [
+      "Reduced motion",
+      "The face changes without the spring."
+    ],
+    [
+      "Screen readers",
+      "One adjustable control that says the mood by name."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

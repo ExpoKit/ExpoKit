@@ -9,7 +9,7 @@
   "files": [
     "src/components/ui/fab.tsx"
   ],
-  "summary": "A floating action button that fans out a staggered speed dial as its plus turns to ×.",
+  "summary": "A floating action button that sends out its actions as its plus turns into ×.",
   "props": [
     [
       "actions",
@@ -57,7 +57,7 @@
       "layout",
       "\"list\" | \"arc\"",
       "\"list\"",
-      "Labelled column, or mini buttons fanned out on a quarter circle (half circle for bottom-center). Arc hides the chips; labels stay as accessibility labels."
+      "Labelled pills in a column, or icon buttons on a quarter circle (a wider arc for bottom-center). The arc shows no labels; screen readers still read them."
     ],
     [
       "position",
@@ -69,25 +69,25 @@
       "variant",
       "\"accent\" | \"gradient\" | \"tonal\" | \"primary\" | \"secondary\"",
       "\"accent\"",
-      "accent: solid fill + same-colour glow; gradient: opt-in two-tone; tonal: soft tinted surface; primary / secondary: theme surfaces."
+      "accent: solid fill; gradient: two-tone; tonal: soft tint; primary / secondary: theme surfaces."
     ],
     [
       "size",
       "\"sm\" | \"md\" | \"lg\"",
       "\"md\"",
-      "Main button 40, 56 or 64pt (speed-dial buttons 36 / 42 / 46pt)."
+      "Main button 40, 56 or 64pt (pills 40 / 46 / 50pt tall, arc buttons 36 / 42 / 46pt)."
     ],
     [
       "color",
       "string",
       "theme accent",
-      "Tint for accent, gradient and tonal; glow, foreground (and the opt-in gradient stops) are derived from it."
+      "Tint for accent, gradient and tonal. The icon and label colour follow it."
     ],
     [
       "backdrop",
       "boolean",
       "true",
-      "Dim the parent while open; tap to close."
+      "Fade the screen behind while open; tap it to close."
     ],
     [
       "pulse",
@@ -111,7 +111,7 @@
       "haptics",
       "boolean",
       "true",
-      "Tap on toggle."
+      "Vibration on open, close, press and while sliding over actions."
     ],
     [
       "style",
@@ -129,19 +129,19 @@
   "behavior": [
     [
       "Touch",
-      "Tapping the button opens the speed dial over an optional dimmed backdrop; tapping the backdrop closes it. Without actions it just calls onPress."
+      "Tap to open the actions, tap outside to close. Or hold the button, slide to an action and let go. Without actions it just calls onPress."
     ],
     [
       "Motion",
-      "Actions spring out one after another as a labelled list or an arc. An extended FAB springs between a pill and a circle, and pulse loops a ring around it."
+      "Actions spring out of the button one after another, as labelled pills or on an arc. An extended FAB springs between a pill and a circle, and pulse loops a ring around it."
     ],
     [
       "Reduced motion",
-      "The pulse ring stays off when reduce motion is on."
+      "Actions fade in place, the button doesn't shrink when pressed and the pulse ring stays off."
     ],
     [
       "Haptics",
-      "A light impact when the button opens or closes the dial, or fires onPress."
+      "A light impact when the actions open or close, or when onPress fires. A selection tick for each action you slide over."
     ],
     [
       "Screen readers",

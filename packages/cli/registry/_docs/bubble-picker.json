@@ -1,0 +1,80 @@
+{
+  "name": "bubble-picker",
+  "category": "Selection",
+  "aliases": [
+    "interest-picker",
+    "bubble-select",
+    "topic-picker"
+  ],
+  "exportName": "BubblePicker",
+  "files": [
+    "src/components/ui/bubble-picker.tsx"
+  ],
+  "summary": "Interests as bubbles that swell and shove each other aside.",
+  "props": [
+    [
+      "options",
+      "{ value, label, color? }[]",
+      "required",
+      "The bubbles. Around 6 to 16 works best."
+    ],
+    [
+      "accessibilityLabel",
+      "string",
+      "required",
+      "What is being picked."
+    ],
+    [
+      "value / defaultValue",
+      "string[]",
+      "[]",
+      "Controlled / uncontrolled picks."
+    ],
+    [
+      "onValueChange",
+      "(values: string[]) => void",
+      "—",
+      "Called after each tap."
+    ],
+    [
+      "max",
+      "number",
+      "—",
+      "The most that can be picked."
+    ],
+    [
+      "height",
+      "number",
+      "380",
+      "Height of the area."
+    ],
+    [
+      "haptics",
+      "boolean",
+      "true",
+      "Taps you can feel."
+    ],
+    [
+      "style / className",
+      "ViewStyle / string",
+      "—",
+      "Root styles."
+    ]
+  ],
+  "behavior": [
+    [
+      "Touch",
+      "Tap to pick or unpick. Drag sideways to push the bubbles around."
+    ],
+    [
+      "Reduced motion",
+      "Bubbles go straight to their places, and dragging does nothing."
+    ],
+    [
+      "Screen readers",
+      "Each bubble is a checkbox with its label."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

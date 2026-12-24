@@ -1,0 +1,90 @@
+{
+  "name": "hold-button",
+  "category": "Buttons",
+  "aliases": [
+    "press-and-hold",
+    "hold-to-confirm",
+    "long-press-button"
+  ],
+  "exportName": "HoldButton",
+  "files": [
+    "src/components/ui/hold-button.tsx"
+  ],
+  "summary": "Hold to confirm. It fills like a glass, and drains if you let go.",
+  "props": [
+    [
+      "label",
+      "string",
+      "required",
+      "What holding it does."
+    ],
+    [
+      "onConfirm",
+      "() => void | Promise<unknown>",
+      "required",
+      "Runs when it is full."
+    ],
+    [
+      "doneLabel",
+      "string",
+      "\"Done\"",
+      "Shown once it is done."
+    ],
+    [
+      "duration",
+      "number",
+      "1400",
+      "How long to hold, in milliseconds."
+    ],
+    [
+      "color",
+      "string",
+      "theme danger",
+      "Fill colour."
+    ],
+    [
+      "resetAfter",
+      "number",
+      "—",
+      "Go back to the start this long after it is done."
+    ],
+    [
+      "disabled",
+      "boolean",
+      "false",
+      "Dims it and ignores touch."
+    ],
+    [
+      "haptics",
+      "boolean",
+      "true",
+      "Ticks as it changes."
+    ],
+    [
+      "style / className",
+      "ViewStyle / string",
+      "—",
+      "Root styles."
+    ]
+  ],
+  "behavior": [
+    [
+      "Touch",
+      "Hold until it is full. Let go early and it drains; press again and it carries on from there."
+    ],
+    [
+      "Errors",
+      "If onConfirm returns a promise that rejects, the button goes back to the start."
+    ],
+    [
+      "Reduced motion",
+      "The fill still shows how long is left, with a straight edge."
+    ],
+    [
+      "Screen readers",
+      "A button. Activating it confirms straight away, since a double tap cannot be held."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

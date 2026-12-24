@@ -1,0 +1,107 @@
+{
+  "name": "motion-tabs",
+  "category": "Navigation",
+  "aliases": [
+    "animated-tab-bar",
+    "liquid-tabs",
+    "dial-tabs",
+    "expanding-tab-bar"
+  ],
+  "exportName": "MotionTabs",
+  "files": [
+    "src/components/ui/motion-tabs.tsx"
+  ],
+  "summary": "Tab bars that play: a drop, a hopping ball, a dial you spin, a bar that opens into a menu.",
+  "props": [
+    [
+      "items",
+      "BottomNavItem[]",
+      "required",
+      "The same items as Bottom Nav: `{ key, label, icon, badge?, action? }`."
+    ],
+    [
+      "value / defaultValue",
+      "string",
+      "first tab",
+      "Controlled / uncontrolled selected key."
+    ],
+    [
+      "onValueChange",
+      "(key: string) => void",
+      "—",
+      "Called when the selected tab changes."
+    ],
+    [
+      "variant",
+      "\"drip\" | \"juggle\" | \"dial\" | \"expand\"",
+      "\"drip\"",
+      "Which bar."
+    ],
+    [
+      "menu",
+      "{ key, label, icon }[]",
+      "—",
+      "`expand` only: what the bar opens into. Picking one calls `onAction` with its key."
+    ],
+    [
+      "onAction",
+      "(key: string) => void",
+      "—",
+      "Called when an `action` item or a menu item is pressed."
+    ],
+    [
+      "accent",
+      "string",
+      "theme accent",
+      "Active colour."
+    ],
+    [
+      "showLabels",
+      "boolean",
+      "true",
+      "`dial` only: show the active label."
+    ],
+    [
+      "bottomInset",
+      "number",
+      "0",
+      "Extra bottom padding, e.g. useSafeAreaInsets().bottom."
+    ],
+    [
+      "haptics",
+      "boolean",
+      "true",
+      "Ticks on change."
+    ],
+    [
+      "style / className",
+      "ViewStyle / string",
+      "—",
+      "Root styles."
+    ]
+  ],
+  "behavior": [
+    [
+      "Touch",
+      "Tap a tab to select it. In Dial, drag to spin the wheel. In Expand, drag sideways to move the selection."
+    ],
+    [
+      "Menu",
+      "In Expand, the action item opens the bar upward into `menu`, over the screen. Pressing it again, or Android back, closes it."
+    ],
+    [
+      "Reduced motion",
+      "The selection moves straight to the tab, without the drop, the hop or the spin."
+    ],
+    [
+      "Haptics",
+      "A selection tick on tab change and a light impact on an action. Turn off with haptics={false}."
+    ],
+    [
+      "Screen readers",
+      "The bar is a tablist and each tab carries selected state, with the badge count in its label. Action items are buttons."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

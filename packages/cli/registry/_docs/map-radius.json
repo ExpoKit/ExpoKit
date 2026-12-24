@@ -1,0 +1,119 @@
+{
+  "name": "map-radius",
+  "category": "Inputs",
+  "aliases": [
+    "radius-picker",
+    "search-radius"
+  ],
+  "exportName": "MapRadius",
+  "files": [
+    "src/components/ui/map-radius.tsx"
+  ],
+  "summary": "Drag the edge of a circle on the map to set a search area.",
+  "props": [
+    [
+      "center",
+      "[lng, lat]",
+      "required",
+      "Middle of the circle."
+    ],
+    [
+      "value",
+      "number",
+      "—",
+      "Controlled radius in metres."
+    ],
+    [
+      "defaultValue",
+      "number",
+      "1000",
+      "Starting radius when uncontrolled."
+    ],
+    [
+      "onChange",
+      "(meters) => void",
+      "—",
+      "Called on every step while dragging."
+    ],
+    [
+      "min / max",
+      "number",
+      "200 / 5000",
+      "Limits in metres."
+    ],
+    [
+      "step",
+      "number",
+      "100",
+      "Metres per step."
+    ],
+    [
+      "variant",
+      "'spotlight' | 'ring'",
+      "'spotlight'",
+      "Dim the outside, or tint the inside."
+    ],
+    [
+      "color",
+      "string",
+      "theme accent",
+      "Ring and handle colour."
+    ],
+    [
+      "format",
+      "(meters) => string",
+      "'1.2 km'",
+      "Text on the handle."
+    ],
+    [
+      "autoFrame",
+      "boolean",
+      "true",
+      "Zoom to fit the circle after a change."
+    ],
+    [
+      "haptics",
+      "boolean",
+      "true",
+      "Haptic feedback."
+    ],
+    [
+      "accessibilityLabel",
+      "string",
+      "Search radius",
+      "Screen-reader name."
+    ]
+  ],
+  "behavior": [
+    [
+      "Touch",
+      "Pull the handle in any direction. Hold it near the edge of the map to keep growing, or near the middle to keep shrinking."
+    ],
+    [
+      "Placement",
+      "Put it inside MapView, before the markers, so they stay bright on top of the dimmed area."
+    ],
+    [
+      "Framing",
+      "The map zooms to fit the circle when you let go. Turn off with `autoFrame={false}`."
+    ],
+    [
+      "What's inside",
+      "`metersBetween(a, b)` gives the ground distance, to filter your own list."
+    ],
+    [
+      "Haptics",
+      "A tick on each step. Turn off with `haptics={false}`."
+    ],
+    [
+      "Screen readers",
+      "An adjustable control that moves one step at a time."
+    ],
+    [
+      "Reduced motion",
+      "The map jumps to the new framing, with no dial turn or sonar pulse."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

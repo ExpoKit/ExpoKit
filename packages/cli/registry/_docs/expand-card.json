@@ -1,0 +1,112 @@
+{
+  "name": "expand-card",
+  "category": "Display",
+  "aliases": [
+    "today-card",
+    "hero-card",
+    "card-to-page"
+  ],
+  "exportName": "ExpandCard",
+  "files": [
+    "src/components/ui/expand-card.tsx"
+  ],
+  "summary": "A card that grows into a full page, and pulls down to close.",
+  "props": [
+    [
+      "header",
+      "ReactNode | ((motion: ExpandCardMotion) => ReactNode)",
+      "required",
+      "Shown on the card and at the top of the open page. A function gets `open`, `scroll` and `page`, to build your own parallax."
+    ],
+    [
+      "children",
+      "ReactNode",
+      "required",
+      "The page under the header."
+    ],
+    [
+      "label",
+      "string",
+      "required",
+      "What the card says to screen readers, e.g. \"Open Morning reset\"."
+    ],
+    [
+      "footer",
+      "ReactNode",
+      "—",
+      "Fixed bar at the bottom of the open page."
+    ],
+    [
+      "image",
+      "ImageSourcePropType",
+      "—",
+      "Photo behind the header."
+    ],
+    [
+      "color",
+      "string",
+      "theme card",
+      "Card and header colour."
+    ],
+    [
+      "height",
+      "number",
+      "300",
+      "Height of the closed card."
+    ],
+    [
+      "expandedHeight",
+      "number",
+      "420",
+      "Height of the header once open."
+    ],
+    [
+      "radius",
+      "number",
+      "kit radius.scale(28)",
+      "Corner radius of the card."
+    ],
+    [
+      "insets",
+      "{ top: number; bottom: number }",
+      "0",
+      "Safe area of the screen, e.g. useSafeAreaInsets()."
+    ],
+    [
+      "onOpenChange",
+      "(open: boolean) => void",
+      "—",
+      "Called when the page opens or closes."
+    ],
+    [
+      "style",
+      "StyleProp<ViewStyle>",
+      "—",
+      "Style of the closed card."
+    ]
+  ],
+  "behavior": [
+    [
+      "Touch",
+      "Tap the card to open it. Pull the photo down, or flick it, to close."
+    ],
+    [
+      "Parallax",
+      "As the page scrolls, the photo moves at half speed behind it."
+    ],
+    [
+      "Back",
+      "The Android back button and the close button shrink the page into the card."
+    ],
+    [
+      "Content",
+      "The page mounts when the card opens, so a long list of cards stays light."
+    ],
+    [
+      "Reduced motion",
+      "Opens and closes without growing."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

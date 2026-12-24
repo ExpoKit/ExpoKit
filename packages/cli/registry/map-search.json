@@ -1,0 +1,29 @@
+{
+  "name": "map-search",
+  "type": "component",
+  "title": "Map Search",
+  "description": "One card for finding a place. The search bar opens into results with aerial photos, the photo you tap grows into a live satellite map as its name travels to the title, and saving folds it all back into a small chip.",
+  "tier": "pro",
+  "aliases": [
+    "place-search",
+    "location-search"
+  ],
+  "dependencies": [
+    "react-native-reanimated",
+    "react-native-worklets",
+    "react-native-gesture-handler",
+    "react-native-svg",
+    "expo-haptics"
+  ],
+  "registryDependencies": [
+    "kit",
+    "map",
+    "places"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx",
+    "components/ui/map.tsx",
+    "lib/places.ts"
+  ],
+  "filesDir": null
+}

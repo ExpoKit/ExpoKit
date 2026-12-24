@@ -1,0 +1,24 @@
+{
+  "name": "notification-stack",
+  "type": "component",
+  "title": "Notification Stack",
+  "description": "Notifications piled like a lock screen. Tap the pile and it fans out, swipe one away and the rest close up, or clear the lot. New ones drop in on top.",
+  "tier": "pro",
+  "aliases": [
+    "notification-pile",
+    "stacked-notifications",
+    "notification-center"
+  ],
+  "dependencies": [
+    "react-native-reanimated",
+    "react-native-worklets",
+    "expo-haptics"
+  ],
+  "registryDependencies": [
+    "kit"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx"
+  ],
+  "filesDir": null
+}

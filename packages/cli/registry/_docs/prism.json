@@ -1,0 +1,100 @@
+{
+  "name": "prism",
+  "category": "Display",
+  "aliases": [
+    "shader-gradient",
+    "fluted-glass",
+    "halftone-gradient"
+  ],
+  "exportName": "Prism",
+  "files": [
+    "src/components/ui/prism.tsx"
+  ],
+  "summary": "A live gradient in glass, dots, pixels or silk that follows the finger.",
+  "props": [
+    [
+      "finish",
+      "\"flutes\" | \"halftone\" | \"pixels\" | \"silk\"",
+      "\"flutes\"",
+      "How the light is cut."
+    ],
+    [
+      "palette",
+      "\"spectral\" | \"ember\" | \"cobalt\" | \"moss\" | \"orchid\" | \"silver\"",
+      "\"spectral\"",
+      "Built-in colours."
+    ],
+    [
+      "colors",
+      "[string, string, string, string]",
+      "—",
+      "Your own colours, dark to light. Wins over `palette`."
+    ],
+    [
+      "cell",
+      "number",
+      "26 / 9 / 12",
+      "Width of a flute, dot or square, in points."
+    ],
+    [
+      "grain",
+      "number",
+      "0.35",
+      "Film grain, 0 to 1."
+    ],
+    [
+      "speed",
+      "number",
+      "1",
+      "How fast the light drifts. 0 stops it."
+    ],
+    [
+      "interactive",
+      "boolean",
+      "true",
+      "Whether the light follows the finger."
+    ],
+    [
+      "paused",
+      "boolean",
+      "false",
+      "Stops the frame loop."
+    ],
+    [
+      "children",
+      "ReactNode",
+      "—",
+      "Content on top."
+    ],
+    [
+      "style",
+      "StyleProp<ViewStyle>",
+      "—",
+      "Size and corners."
+    ]
+  ],
+  "behavior": [
+    [
+      "Touch",
+      "It listens to the finger without taking the touch, so buttons and lists on top keep working."
+    ],
+    [
+      "Performance",
+      "One shader, no images or video. Pass `paused` when the screen is out of focus."
+    ],
+    [
+      "Contrast",
+      "The light moves, so put small text on a solid chip or keep it large and bold."
+    ],
+    [
+      "Reduced motion",
+      "The drift and the ring stop. The light still gathers under the finger."
+    ],
+    [
+      "Web",
+      "Needs CanvasKit loaded (LoadSkiaWeb). Until then the darkest colour shows."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

@@ -1,0 +1,41 @@
+{
+  "name": "location-header",
+  "type": "component",
+  "title": "Location Header",
+  "description": "The delivery header of a shopping app, with everything behind it. Tap it for search, current location and saved addresses, place the pin on a 3D map, and watch that map shrink into the address form. Save, and the header rolls over to the new address.",
+  "tier": "pro",
+  "aliases": [
+    "address-picker",
+    "delivery-location"
+  ],
+  "dependencies": [
+    "expo-haptics",
+    "react-native-gesture-handler",
+    "react-native-reanimated",
+    "react-native-worklets",
+    "react-native-svg"
+  ],
+  "registryDependencies": [
+    "kit",
+    "places",
+    "bottom-sheet",
+    "button",
+    "chip-group",
+    "floating-input",
+    "map",
+    "map-picker",
+    "skeleton"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx",
+    "lib/places.ts",
+    "components/ui/bottom-sheet.tsx",
+    "components/ui/button.tsx",
+    "components/ui/chip-group.tsx",
+    "components/ui/floating-input.tsx",
+    "components/ui/map.tsx",
+    "components/ui/map-picker.tsx",
+    "components/ui/skeleton.tsx"
+  ],
+  "filesDir": null
+}

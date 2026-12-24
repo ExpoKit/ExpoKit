@@ -330,7 +330,7 @@ function registryText(srcPath, config) {
 
 let aliasIndex = null;
 
-/** alias → item name: the built-in ones plus every item's `aliases` (grain-gradient → grain). */
+/** alias → item name: the built-in ones plus every item's `aliases` (sheet → bottom-sheet). */
 function localAliases() {
   if (aliasIndex) return aliasIndex;
   aliasIndex = new Map(Object.entries(ALIASES));

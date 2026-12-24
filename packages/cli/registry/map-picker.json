@@ -1,0 +1,27 @@
+{
+  "name": "map-picker",
+  "type": "component",
+  "title": "Map Picker",
+  "description": "Pick a place by moving the map under a fixed pin. The map tips back in 3D as it moves, the pin lifts and swings with your speed, a line reaches for the closest spot, and the pin lands on it with a shockwave.",
+  "tier": "pro",
+  "aliases": [
+    "location-picker",
+    "pickup-picker"
+  ],
+  "dependencies": [
+    "react-native-reanimated",
+    "react-native-worklets",
+    "react-native-gesture-handler",
+    "react-native-svg",
+    "expo-haptics"
+  ],
+  "registryDependencies": [
+    "kit",
+    "map"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx",
+    "components/ui/map.tsx"
+  ],
+  "filesDir": null
+}

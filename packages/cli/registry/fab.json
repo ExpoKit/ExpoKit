@@ -2,7 +2,7 @@
   "name": "fab",
   "type": "component",
   "title": "Floating Action Button",
-  "description": "Corner FAB in a solid accent fill with a matching glow. Tapping it fans out a staggered speed dial — a labelled list or an arc — over a dimmed backdrop while the button turns neutral and the plus rotates into ×. Extended mode springs between a pill and a circle; an optional pulse ring draws the eye on empty states.",
+  "description": "A flat corner button that sends out its actions one after another, as labelled pills or on an arc, while the screen behind fades and the plus turns into ×. Hold it, slide to an action and let go to do it in one touch. With a label it becomes a pill that shrinks to a circle, for example while scrolling.",
   "tier": "pro",
   "aliases": [
     "floating-action-button",

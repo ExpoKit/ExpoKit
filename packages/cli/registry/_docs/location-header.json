@@ -1,0 +1,151 @@
+{
+  "name": "location-header",
+  "category": "Navigation",
+  "aliases": [
+    "address-picker",
+    "delivery-location"
+  ],
+  "exportName": "LocationHeader",
+  "files": [
+    "src/components/ui/location-header.tsx"
+  ],
+  "summary": "A delivery header with search, saved addresses, a map pin and the address form.",
+  "props": [
+    [
+      "title",
+      "string",
+      "required",
+      "Big line, e.g. \"Delivery in 8 minutes\"."
+    ],
+    [
+      "finder",
+      "PlaceFinder",
+      "required",
+      "Finds and names places: `photon()` or your own `{ search, describe }`."
+    ],
+    [
+      "addresses",
+      "SavedAddress[]",
+      "[]",
+      "`{ id, label, name, detail?, line?, note?, coordinate }`: saved addresses."
+    ],
+    [
+      "value / defaultValue",
+      "SavedAddress | null",
+      "null",
+      "The chosen address."
+    ],
+    [
+      "onChange",
+      "(address) => void",
+      "—",
+      "An address was chosen, saved or new."
+    ],
+    [
+      "onSave",
+      "(address) => void",
+      "—",
+      "A new address was filled in. Add it to `addresses`."
+    ],
+    [
+      "locate",
+      "() => Promise<[lng, lat]>",
+      "—",
+      "The phone's position. Shows \"Use current location\"."
+    ],
+    [
+      "near",
+      "[lng, lat]",
+      "—",
+      "Where the map opens and search looks first with no address chosen."
+    ],
+    [
+      "right",
+      "ReactNode",
+      "—",
+      "Trailing content, e.g. an avatar."
+    ],
+    [
+      "labels",
+      "Partial<LocationLabels>",
+      "English",
+      "Every word shown."
+    ],
+    [
+      "accent",
+      "string",
+      "theme accent",
+      "Pin and button colour."
+    ],
+    [
+      "mapTheme",
+      "MapTheme",
+      "auto",
+      "Basemap look, as in MapView."
+    ],
+    [
+      "tileUrl",
+      "string",
+      "Esri",
+      "Your raster tiles, as in MapView."
+    ],
+    [
+      "bottomInset",
+      "number",
+      "34 on iOS, 16 elsewhere",
+      "Space for the home indicator inside the sheet."
+    ],
+    [
+      "haptics",
+      "boolean",
+      "true",
+      "Haptic feedback."
+    ],
+    [
+      "style",
+      "StyleProp<ViewStyle>",
+      "—",
+      "Style for the header row."
+    ]
+  ],
+  "behavior": [
+    [
+      "Any country",
+      "Coordinates are worldwide. `photon({ country: 'IN' })` keeps the search to one country, and `near` puts closer places first."
+    ],
+    [
+      "Your provider",
+      "`photon()` needs no key and suits building and demos. For launch, pass your own `finder` with `search` and `describe`, around Google, Mapbox or your server, and your own `tileUrl`."
+    ],
+    [
+      "Current location",
+      "Return the position from `locate`, e.g. with expo-location. The row is hidden without it, and shows a message if it fails."
+    ],
+    [
+      "Pin",
+      "Search results, current location and \"Choose on the map\" all open the map, where the address follows the pin."
+    ],
+    [
+      "Form",
+      "The flat or house number is required, the landmark is optional. Going back keeps what was typed."
+    ],
+    [
+      "Haptics",
+      "A tick when an address is chosen, a success tap on save, and an error tap when the flat number is missing. Turn off with `haptics={false}`."
+    ],
+    [
+      "Words",
+      "Change or translate every word with `labels`."
+    ],
+    [
+      "Screen readers",
+      "The header reads out the title and address. Rows, chips and buttons are labelled, and the chosen address is marked."
+    ],
+    [
+      "Reduced motion",
+      "The map stays flat, and steps change without sliding."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

@@ -1,0 +1,24 @@
+{
+  "name": "curve-card",
+  "type": "component",
+  "title": "Curve Card",
+  "description": "A card whose corner curves in around its own button. Press the button and it opens into a label while the curve flows with it. A second cut in the opposite corner holds a price, a rating or a status.",
+  "tier": "pro",
+  "aliases": [
+    "notch-card",
+    "cutout-card",
+    "inverted-radius-card"
+  ],
+  "dependencies": [
+    "react-native-reanimated",
+    "react-native-svg",
+    "expo-haptics"
+  ],
+  "registryDependencies": [
+    "kit"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx"
+  ],
+  "filesDir": null
+}

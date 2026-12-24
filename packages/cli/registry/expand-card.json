@@ -1,0 +1,25 @@
+{
+  "name": "expand-card",
+  "type": "component",
+  "title": "Expand Card",
+  "description": "A card that grows from its place in the list into a full-screen page. The photo and title travel with it, the details rise in after, and pulling the page down shrinks it back into the card.",
+  "tier": "pro",
+  "aliases": [
+    "today-card",
+    "hero-card",
+    "card-to-page"
+  ],
+  "dependencies": [
+    "react-native-reanimated",
+    "react-native-worklets",
+    "react-native-svg",
+    "expo-haptics"
+  ],
+  "registryDependencies": [
+    "kit"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx"
+  ],
+  "filesDir": null
+}

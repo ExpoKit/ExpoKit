@@ -11,7 +11,7 @@
   "files": [
     "src/components/ui/rating.tsx"
   ],
-  "summary": "Drag across the stars to rate; the top one throws a little spark burst.",
+  "summary": "Drag across the stars: they rise under your finger and throw a little spark burst.",
   "props": [
     [
       "value / onValueChange",
@@ -86,6 +86,12 @@
       "Dims and blocks input."
     ],
     [
+      "variant",
+      "\"icons\" | \"scale\"",
+      "\"icons\"",
+      "Stars and hearts, or a row of rising bars to slide along for 1–10 questions."
+    ],
+    [
       "style",
       "StyleProp<ViewStyle>",
       "—",
@@ -105,7 +111,7 @@
     ],
     [
       "Motion",
-      "Icons fill smoothly and pop in a quick stagger with a wobble. When you raise the rating, the top icon throws a spark burst."
+      "Icons fill smoothly and pop in a quick stagger with a wobble, and the ones under your finger rise while you drag. When you raise the rating, the top icon throws a spark burst."
     ],
     [
       "Haptics",

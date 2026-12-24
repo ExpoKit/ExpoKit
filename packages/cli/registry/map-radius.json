@@ -1,0 +1,27 @@
+{
+  "name": "map-radius",
+  "type": "component",
+  "title": "Map Radius",
+  "description": "A search area you size by hand. Pull the handle in any direction while a dial turns around the circle, hold it near the edge and the area keeps growing as the map zooms out, then let go to frame it with a sonar pulse.",
+  "tier": "pro",
+  "aliases": [
+    "radius-picker",
+    "search-radius"
+  ],
+  "dependencies": [
+    "react-native-reanimated",
+    "react-native-worklets",
+    "react-native-gesture-handler",
+    "react-native-svg",
+    "expo-haptics"
+  ],
+  "registryDependencies": [
+    "kit",
+    "map"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx",
+    "components/ui/map.tsx"
+  ],
+  "filesDir": null
+}

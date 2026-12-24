@@ -127,6 +127,12 @@
       "Point and heading part-way along a line."
     ],
     [
+      "useMapCamera",
+      "() => { x, y, zoom, width, height, insets }",
+      "—",
+      "The live camera as shared values, for your own overlays that move on the UI thread."
+    ],
+    [
       "className",
       "string",
       "—",

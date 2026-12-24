@@ -1,0 +1,96 @@
+{
+  "name": "peek-menu",
+  "category": "Overlays",
+  "aliases": [
+    "peek-and-pop",
+    "long-press-menu",
+    "hold-menu"
+  ],
+  "exportName": "PeekMenu",
+  "files": [
+    "src/components/ui/peek-menu.tsx"
+  ],
+  "summary": "Hold to lift anything off the page, with its actions underneath.",
+  "props": [
+    [
+      "children",
+      "ReactNode",
+      "required",
+      "What you hold."
+    ],
+    [
+      "actions",
+      "{ label, onPress, icon?, destructive? }[]",
+      "required",
+      "Rows of the menu. `icon` is a function that gets the colour."
+    ],
+    [
+      "accessibilityLabel",
+      "string",
+      "required",
+      "What the item is."
+    ],
+    [
+      "onPress",
+      "() => void",
+      "—",
+      "A normal tap."
+    ],
+    [
+      "align",
+      "\"left\" | \"right\"",
+      "\"left\"",
+      "Edge the menu lines up with."
+    ],
+    [
+      "menuWidth",
+      "number",
+      "232",
+      "Width of the menu."
+    ],
+    [
+      "insets",
+      "{ top, bottom }",
+      "0",
+      "Safe area of the screen."
+    ],
+    [
+      "onOpenChange",
+      "(open: boolean) => void",
+      "—",
+      "Called when it opens and closes."
+    ],
+    [
+      "haptics",
+      "boolean",
+      "true",
+      "Taps you can feel."
+    ],
+    [
+      "style / className",
+      "ViewStyle / string",
+      "—",
+      "Root styles."
+    ]
+  ],
+  "behavior": [
+    [
+      "Touch",
+      "Hold to open. Tap an action, or anywhere else to close."
+    ],
+    [
+      "Android back",
+      "Closes the menu."
+    ],
+    [
+      "Reduced motion",
+      "The menu fades in where it belongs."
+    ],
+    [
+      "Screen readers",
+      "The actions are offered on the item itself, so holding is not needed."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

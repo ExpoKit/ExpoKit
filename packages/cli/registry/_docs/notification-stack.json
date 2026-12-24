@@ -1,0 +1,74 @@
+{
+  "name": "notification-stack",
+  "category": "Feedback",
+  "aliases": [
+    "notification-pile",
+    "stacked-notifications",
+    "notification-center"
+  ],
+  "exportName": "NotificationStack",
+  "files": [
+    "src/components/ui/notification-stack.tsx"
+  ],
+  "summary": "A pile of notifications that fans out, with swipe to dismiss.",
+  "props": [
+    [
+      "items",
+      "{ id, title, body, time?, icon? }[]",
+      "required",
+      "Newest first."
+    ],
+    [
+      "onDismiss",
+      "(ids: string[]) => void",
+      "required",
+      "Swiped away or cleared. Take them out of `items`."
+    ],
+    [
+      "onPressItem",
+      "(item) => void",
+      "—",
+      "A tap on a card in the open stack, or on the only card."
+    ],
+    [
+      "title",
+      "string",
+      "\"Notifications\"",
+      "Heading over the open stack."
+    ],
+    [
+      "lessLabel / clearLabel",
+      "string",
+      "\"Show less\" / \"Clear\"",
+      "The two buttons."
+    ],
+    [
+      "haptics",
+      "boolean",
+      "true",
+      "Taps you can feel."
+    ],
+    [
+      "style / className",
+      "ViewStyle / string",
+      "—",
+      "Root styles."
+    ]
+  ],
+  "behavior": [
+    [
+      "Touch",
+      "Tap the pile to open it. Swipe a card either way to dismiss it."
+    ],
+    [
+      "Reduced motion",
+      "The pile opens and closes without the spring."
+    ],
+    [
+      "Screen readers",
+      "Each card reads its title, text and time, with a Dismiss action."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

@@ -1,0 +1,24 @@
+{
+  "name": "mood-slider",
+  "type": "component",
+  "title": "Mood Slider",
+  "description": "A rating with a face. Drag from awful to great and the eyes open, the mouth turns up and the card changes colour. Bring your own words and colours for reviews, check-ins and surveys.",
+  "tier": "pro",
+  "aliases": [
+    "emoji-slider",
+    "feedback-slider",
+    "face-rating"
+  ],
+  "dependencies": [
+    "react-native-reanimated",
+    "react-native-svg",
+    "expo-haptics"
+  ],
+  "registryDependencies": [
+    "kit"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx"
+  ],
+  "filesDir": null
+}

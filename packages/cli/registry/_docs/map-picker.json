@@ -1,0 +1,143 @@
+{
+  "name": "map-picker",
+  "category": "Inputs",
+  "aliases": [
+    "location-picker",
+    "pickup-picker"
+  ],
+  "exportName": "MapPicker",
+  "files": [
+    "src/components/ui/map-picker.tsx"
+  ],
+  "summary": "A 3D map that tips as you move it, and a pin that lands with a shockwave.",
+  "props": [
+    [
+      "defaultValue",
+      "[lng, lat]",
+      "required",
+      "Where the pin starts."
+    ],
+    [
+      "spots",
+      "MapSpot[]",
+      "[]",
+      "`{ id, name, detail?, coordinate }`: places the pin snaps to."
+    ],
+    [
+      "onConfirm",
+      "(place) => void",
+      "—",
+      "Called with `{ coordinate, spot? }`."
+    ],
+    [
+      "onChange",
+      "(place) => void",
+      "—",
+      "The pin came to rest somewhere new."
+    ],
+    [
+      "describe",
+      "(coordinate) => string | { name, detail? }",
+      "—",
+      "Name for a place that is not a spot. Can be a promise."
+    ],
+    [
+      "snapDistance",
+      "number",
+      "56",
+      "How close the pin has to be to snap, in points."
+    ],
+    [
+      "title",
+      "string",
+      "Pickup spot",
+      "Small heading in the panel."
+    ],
+    [
+      "confirmLabel",
+      "string",
+      "Confirm",
+      "Button text."
+    ],
+    [
+      "confirmedLabel",
+      "string",
+      "Confirmed",
+      "Button text once confirmed."
+    ],
+    [
+      "tilt",
+      "boolean",
+      "true",
+      "Tip the map back in 3D while it moves."
+    ],
+    [
+      "accent",
+      "string",
+      "theme accent",
+      "Pin and button colour."
+    ],
+    [
+      "theme",
+      "MapTheme",
+      "auto",
+      "Basemap look, as in MapView."
+    ],
+    [
+      "tileUrl",
+      "string",
+      "Esri",
+      "Your raster tiles, as in MapView."
+    ],
+    [
+      "bottomInset",
+      "number",
+      "0",
+      "Space under the panel, e.g. the home indicator."
+    ],
+    [
+      "haptics",
+      "boolean",
+      "true",
+      "Haptic feedback."
+    ],
+    [
+      "style",
+      "StyleProp<ViewStyle>",
+      "—",
+      "Style for the root, which fills its parent."
+    ]
+  ],
+  "behavior": [
+    [
+      "Touch",
+      "Drag, fling or pinch the map. Tap a spot to go straight to it."
+    ],
+    [
+      "Snapping",
+      "When the map stops within `snapDistance` of a spot, the pin glides onto it. Anywhere else, it stays where you left it."
+    ],
+    [
+      "Confirm",
+      "The camera dives in, the pin shows a check and the button changes to `confirmedLabel` until the pin moves."
+    ],
+    [
+      "Names",
+      "Spots show their own name. For other places, return one from `describe`, e.g. your geocoder; late answers for an older place are ignored."
+    ],
+    [
+      "Haptics",
+      "A light tap when the pin lands on a spot. Turn off with `haptics={false}`."
+    ],
+    [
+      "Screen readers",
+      "Each spot is a button, and the chosen place is read out when it changes."
+    ],
+    [
+      "Reduced motion",
+      "The map stays flat and jumps to a spot, with no swing or shockwave."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

@@ -1,0 +1,104 @@
+{
+  "name": "motion-slider",
+  "category": "Inputs",
+  "aliases": [
+    "string-slider",
+    "wave-slider",
+    "elastic-slider"
+  ],
+  "exportName": "MotionSlider",
+  "files": [
+    "src/components/ui/motion-slider.tsx"
+  ],
+  "summary": "A slider you can pluck: a string, a travelling wave, or bars that rise around your finger.",
+  "props": [
+    [
+      "accessibilityLabel",
+      "string",
+      "required",
+      "What it sets."
+    ],
+    [
+      "value / defaultValue",
+      "number",
+      "min",
+      "Controlled / uncontrolled value."
+    ],
+    [
+      "onValueChange",
+      "(value: number) => void",
+      "—",
+      "While dragging, each time the stepped value changes."
+    ],
+    [
+      "onSlidingComplete",
+      "(value: number) => void",
+      "—",
+      "Once, when the finger lifts."
+    ],
+    [
+      "variant",
+      "\"string\" | \"wave\" | \"bars\"",
+      "\"string\"",
+      "Which body."
+    ],
+    [
+      "min / max / step",
+      "number",
+      "0 / 100 / 1",
+      "Range and snap interval."
+    ],
+    [
+      "accent",
+      "string",
+      "theme accent",
+      "Filled colour."
+    ],
+    [
+      "height",
+      "number",
+      "88",
+      "Height of the touch area; the string and the bars use all of it."
+    ],
+    [
+      "formatValue",
+      "(value: number) => string",
+      "String",
+      "How screen readers say the value."
+    ],
+    [
+      "disabled",
+      "boolean",
+      "false",
+      "Dims it and ignores touch."
+    ],
+    [
+      "haptics",
+      "boolean",
+      "true",
+      "Ticks as it changes."
+    ],
+    [
+      "style / className",
+      "ViewStyle / string",
+      "—",
+      "Root styles."
+    ]
+  ],
+  "behavior": [
+    [
+      "Touch",
+      "Tap or drag anywhere on it. With `string`, drag up or down as well to stretch it."
+    ],
+    [
+      "Reduced motion",
+      "The value moves without the twang, the ripple growth or the swell."
+    ],
+    [
+      "Screen readers",
+      "One adjustable control with its value and increment / decrement actions."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

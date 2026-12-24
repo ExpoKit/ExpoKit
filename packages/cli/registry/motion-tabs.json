@@ -1,0 +1,28 @@
+{
+  "name": "motion-tabs",
+  "type": "component",
+  "title": "Motion Tabs",
+  "description": "Four tab bars that play. Drip throws a drop that fills the icon, Juggle hops a ball from tab to tab, Dial spins like a wheel, and Expand opens the whole bar into a menu. Takes the same items as Bottom Nav, with badges, haptics and reduced motion.",
+  "tier": "pro",
+  "aliases": [
+    "animated-tab-bar",
+    "liquid-tabs",
+    "dial-tabs",
+    "expanding-tab-bar"
+  ],
+  "dependencies": [
+    "react-native-svg",
+    "expo-haptics",
+    "expo-blur"
+  ],
+  "registryDependencies": [
+    "kit",
+    "bottom-nav"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx",
+    "components/ui/bottom-nav.tsx",
+    "components/ui/weather-day-switcher.tsx"
+  ],
+  "filesDir": null
+}

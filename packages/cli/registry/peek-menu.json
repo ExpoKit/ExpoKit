@@ -1,0 +1,24 @@
+{
+  "name": "peek-menu",
+  "type": "component",
+  "title": "Peek Menu",
+  "description": "Hold something and it lifts off the page with its actions underneath, like the menus on iPhone, and the same on Android. It makes room near the edges of the screen by itself.",
+  "tier": "pro",
+  "aliases": [
+    "peek-and-pop",
+    "long-press-menu",
+    "hold-menu"
+  ],
+  "dependencies": [
+    "react-native-reanimated",
+    "react-native-worklets",
+    "expo-haptics"
+  ],
+  "registryDependencies": [
+    "kit"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx"
+  ],
+  "filesDir": null
+}

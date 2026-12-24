@@ -1,0 +1,23 @@
+{
+  "name": "prism",
+  "type": "component",
+  "title": "Prism",
+  "description": "A living gradient seen through ribbed glass, printed dots, crumbling pixels or silk. Light gathers under the finger and runs out in a ring when it lifts. Use it behind a welcome screen, a bank card or a paywall. Drawn by one Skia shader on the GPU.",
+  "tier": "pro",
+  "aliases": [
+    "shader-gradient",
+    "fluted-glass",
+    "halftone-gradient"
+  ],
+  "dependencies": [
+    "@shopify/react-native-skia",
+    "react-native-reanimated"
+  ],
+  "registryDependencies": [
+    "kit"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx"
+  ],
+  "filesDir": null
+}

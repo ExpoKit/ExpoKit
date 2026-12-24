@@ -1,0 +1,24 @@
+{
+  "name": "motion-slider",
+  "type": "component",
+  "title": "Motion Slider",
+  "description": "A slider with a body. String stretches off its line and twangs when you let go, Wave ripples as you drag, and Bars rise around your finger. Runs on the UI thread, with steps, haptics and screen reader support.",
+  "tier": "pro",
+  "aliases": [
+    "string-slider",
+    "wave-slider",
+    "elastic-slider"
+  ],
+  "dependencies": [
+    "react-native-reanimated",
+    "react-native-svg",
+    "expo-haptics"
+  ],
+  "registryDependencies": [
+    "kit"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx"
+  ],
+  "filesDir": null
+}

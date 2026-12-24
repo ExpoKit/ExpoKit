@@ -1,0 +1,153 @@
+{
+  "name": "map-search",
+  "category": "Inputs",
+  "aliases": [
+    "place-search",
+    "location-search"
+  ],
+  "exportName": "MapSearch",
+  "files": [
+    "src/components/ui/map-search.tsx"
+  ],
+  "summary": "A search bar whose results grow into a live map, then fold into a chip.",
+  "props": [
+    [
+      "places",
+      "MapSearchPlace[]",
+      "[]",
+      "`{ id, name, detail?, coordinate, zoom? }`: the results."
+    ],
+    [
+      "finder",
+      "PlaceFinder",
+      "—",
+      "Search any address as people type, e.g. `photon({ country: 'IN' })`."
+    ],
+    [
+      "onQueryChange",
+      "(query) => void",
+      "—",
+      "Search yourself, e.g. with a geocoder."
+    ],
+    [
+      "onChange",
+      "(place | null) => void",
+      "—",
+      "A place was saved, or cleared."
+    ],
+    [
+      "onStageChange",
+      "(stage) => void",
+      "—",
+      "`closed`, `search`, `map` or `saved`."
+    ],
+    [
+      "defaultValue",
+      "MapSearchPlace",
+      "—",
+      "Starts folded up on this place."
+    ],
+    [
+      "placeholder",
+      "string",
+      "Where to?",
+      "Text in the empty bar."
+    ],
+    [
+      "saveLabel",
+      "string",
+      "Save",
+      "Button text."
+    ],
+    [
+      "emptyLabel",
+      "string",
+      "No places found",
+      "Shown when nothing matches."
+    ],
+    [
+      "maxResults",
+      "number",
+      "4",
+      "Rows shown at most."
+    ],
+    [
+      "mapHeight",
+      "number",
+      "460",
+      "Height of the open map."
+    ],
+    [
+      "accent",
+      "string",
+      "theme accent",
+      "Pin and badge colour."
+    ],
+    [
+      "tileUrl",
+      "string",
+      "Esri imagery",
+      "Your raster tiles, as in MapView."
+    ],
+    [
+      "attribution",
+      "string",
+      "Esri, Maxar…",
+      "Credit line for the tiles."
+    ],
+    [
+      "haptics",
+      "boolean",
+      "true",
+      "Haptic feedback."
+    ],
+    [
+      "style",
+      "StyleProp<ViewStyle>",
+      "—",
+      "Style for the root."
+    ],
+    [
+      "errorLabel",
+      "string",
+      "Could not search…",
+      "Shown when `finder` fails."
+    ]
+  ],
+  "behavior": [
+    [
+      "Search",
+      "Type to filter `places` by name and detail. Pass `finder={photon()}` to search the whole world, or one country with `photon({ country: 'IN' })`. With `onQueryChange` you do the searching and pass new `places` back."
+    ],
+    [
+      "Open",
+      "Tap a result and its photo grows into a map you can drag and pinch. Close returns it to its row."
+    ],
+    [
+      "Move the pin",
+      "Drag it, or tap the map to send it there. Saving hands `onChange` the place with the new `coordinate`; closing forgets the move."
+    ],
+    [
+      "Save",
+      "The map folds into a chip. Tap the chip to open the map again, or its cross to start over."
+    ],
+    [
+      "Layout",
+      "The root keeps the height of the closed bar and the card opens over what follows it."
+    ],
+    [
+      "Performance",
+      "Only images move during the morph. The live map mounts once the card has settled."
+    ],
+    [
+      "Haptics",
+      "A light tap on opening a place and moving the pin, and a success tap on saving. Turn off with `haptics={false}`."
+    ],
+    [
+      "Reduced motion",
+      "The card jumps between its shapes."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

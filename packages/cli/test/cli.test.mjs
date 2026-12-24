@@ -355,9 +355,9 @@ test('--dir must be reachable through @/ and inside the project', () => {
 
 test('aliases from item.json work, and a typo gets "did you mean"', () => {
   const dir = makeProject(STOCK_TSCONFIG);
-  const alias = run(['add', 'grain-gradient', '--dry-run'], dir);
+  const alias = run(['add', 'sheet', '--dry-run'], dir);
   assert.equal(alias.status, 0, alias.out);
-  assert.match(alias.out, /Grain Gradient \(grain\)/);
+  assert.match(alias.out, /Bottom Sheet \(bottom-sheet\)/);
   const typo = run(['add', 'buton', '--dry-run'], dir);
   assert.equal(typo.status, 1, typo.out);
   assert.match(typo.out, /Did you mean: button\?/);

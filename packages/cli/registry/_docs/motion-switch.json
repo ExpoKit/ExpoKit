@@ -1,0 +1,86 @@
+{
+  "name": "motion-switch",
+  "category": "Selection",
+  "aliases": [
+    "day-night-switch",
+    "sun-moon-switch",
+    "liquid-switch"
+  ],
+  "exportName": "MotionSwitch",
+  "files": [
+    "src/components/ui/motion-switch.tsx"
+  ],
+  "summary": "Switches with life: day to night, a liquid knob, and a face that wakes up.",
+  "props": [
+    [
+      "accessibilityLabel",
+      "string",
+      "required",
+      "What it turns on."
+    ],
+    [
+      "value / defaultValue",
+      "boolean",
+      "false",
+      "Controlled / uncontrolled state."
+    ],
+    [
+      "onValueChange",
+      "(on: boolean) => void",
+      "—",
+      "Called on a tap."
+    ],
+    [
+      "variant",
+      "\"sky\" | \"liquid\" | \"face\"",
+      "\"sky\"",
+      "Which switch. `sky` is on at night."
+    ],
+    [
+      "size",
+      "number",
+      "48",
+      "Height. The width follows."
+    ],
+    [
+      "accent",
+      "string",
+      "theme accent",
+      "On colour for `liquid` and `face`."
+    ],
+    [
+      "disabled",
+      "boolean",
+      "false",
+      "Dims it and ignores touch."
+    ],
+    [
+      "haptics",
+      "boolean",
+      "true",
+      "Ticks as it changes."
+    ],
+    [
+      "style / className",
+      "ViewStyle / string",
+      "—",
+      "Root styles."
+    ]
+  ],
+  "behavior": [
+    [
+      "Touch",
+      "Tap to flip. The touch area is at least 44 points tall."
+    ],
+    [
+      "Reduced motion",
+      "The two states cross over without the spring or the stretch."
+    ],
+    [
+      "Screen readers",
+      "A switch with its on / off state."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

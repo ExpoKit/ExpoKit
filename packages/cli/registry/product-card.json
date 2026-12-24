@@ -1,0 +1,27 @@
+{
+  "name": "product-card",
+  "type": "component",
+  "title": "Product Card",
+  "description": "A product that swings between its flavours or colours as you swipe, while the card colour and the big word behind it change at their own speed. Save, share and add to cart work on the card. Tap it and it grows into a page where every layer scrolls with parallax.",
+  "tier": "pro",
+  "aliases": [
+    "shop-card",
+    "ecommerce-card",
+    "add-to-cart-card"
+  ],
+  "dependencies": [
+    "react-native-reanimated",
+    "react-native-worklets",
+    "react-native-svg",
+    "expo-haptics"
+  ],
+  "registryDependencies": [
+    "kit",
+    "expand-card"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx",
+    "components/ui/expand-card.tsx"
+  ],
+  "filesDir": null
+}

@@ -1,0 +1,130 @@
+{
+  "name": "curve-card",
+  "category": "Display",
+  "aliases": [
+    "notch-card",
+    "cutout-card",
+    "inverted-radius-card"
+  ],
+  "exportName": "CurveCard",
+  "files": [
+    "src/components/ui/curve-card.tsx"
+  ],
+  "summary": "A card that curves around its button, and flows with it when you press.",
+  "props": [
+    [
+      "action",
+      "CurveCardAction",
+      "required",
+      "Button icon, labels and colours. `icon` can be a function that gets the colour and whether it is active."
+    ],
+    [
+      "children",
+      "ReactNode",
+      "—",
+      "Content over the card. Lay it out with flex."
+    ],
+    [
+      "image",
+      "ImageSourcePropType",
+      "—",
+      "Photo that fills the card."
+    ],
+    [
+      "color",
+      "string",
+      "theme card",
+      "Card colour."
+    ],
+    [
+      "surface",
+      "string",
+      "theme background",
+      "Colour of the screen behind the card."
+    ],
+    [
+      "corner",
+      "'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'",
+      "'bottom-right'",
+      "Corner that holds the button."
+    ],
+    [
+      "tag",
+      "string",
+      "—",
+      "Short text in a second cut, in the opposite corner."
+    ],
+    [
+      "active",
+      "boolean",
+      "—",
+      "Controlled state of the button."
+    ],
+    [
+      "defaultActive",
+      "boolean",
+      "false",
+      "Starting state."
+    ],
+    [
+      "onActiveChange",
+      "(active: boolean) => void",
+      "—",
+      "Called when the button is pressed."
+    ],
+    [
+      "onPress",
+      "() => void",
+      "—",
+      "Makes the card itself pressable. Set `accessibilityLabel` with it."
+    ],
+    [
+      "accessibilityLabel",
+      "string",
+      "—",
+      "What the card says to screen readers."
+    ],
+    [
+      "height",
+      "number",
+      "340",
+      "Card height."
+    ],
+    [
+      "radius",
+      "number",
+      "kit radius.scale(30)",
+      "Corner radius."
+    ],
+    [
+      "style",
+      "StyleProp<ViewStyle>",
+      "—",
+      "Style of the root."
+    ]
+  ],
+  "behavior": [
+    [
+      "Touch",
+      "Press the button to open it, and again to close it. With `onPress`, the rest of the card is a button too."
+    ],
+    [
+      "Depth",
+      "Drag sideways and the card leans with the finger while the photo slides the other way behind it."
+    ],
+    [
+      "Background",
+      "The cuts are painted in the screen's colour. On a screen that isn't the theme background, pass it as `surface`."
+    ],
+    [
+      "Screen readers",
+      "The button reads `action.label`, then `activeLabel` and selected once it is active."
+    ],
+    [
+      "Reduced motion",
+      "The button and the curve change size instantly."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}

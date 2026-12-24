@@ -1,0 +1,24 @@
+{
+  "name": "bubble-picker",
+  "type": "component",
+  "title": "Bubble Picker",
+  "description": "Pick interests from a cluster of bubbles. A picked one swells and shoves its neighbours aside, and you can push the whole cluster around with a finger. It stops working out positions once everything is still, so it costs nothing at rest.",
+  "tier": "pro",
+  "aliases": [
+    "interest-picker",
+    "bubble-select",
+    "topic-picker"
+  ],
+  "dependencies": [
+    "react-native-reanimated",
+    "react-native-worklets",
+    "expo-haptics"
+  ],
+  "registryDependencies": [
+    "kit"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx"
+  ],
+  "filesDir": null
+}

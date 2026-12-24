@@ -1,0 +1,24 @@
+{
+  "name": "hold-button",
+  "type": "component",
+  "title": "Hold Button",
+  "description": "A button for the things you should not do by accident. Hold it and it fills like a glass, with taps that come faster and faster; let go early and it drains.",
+  "tier": "pro",
+  "aliases": [
+    "press-and-hold",
+    "hold-to-confirm",
+    "long-press-button"
+  ],
+  "dependencies": [
+    "react-native-reanimated",
+    "react-native-svg",
+    "expo-haptics"
+  ],
+  "registryDependencies": [
+    "kit"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx"
+  ],
+  "filesDir": null
+}

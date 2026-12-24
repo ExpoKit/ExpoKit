@@ -1,0 +1,24 @@
+{
+  "name": "motion-switch",
+  "type": "component",
+  "title": "Motion Switch",
+  "description": "Three switches with a little life. Sky turns the sun into a moon while the stars come out, Liquid stretches its knob across like a drop, and Face wakes up when it is on.",
+  "tier": "pro",
+  "aliases": [
+    "day-night-switch",
+    "sun-moon-switch",
+    "liquid-switch"
+  ],
+  "dependencies": [
+    "react-native-reanimated",
+    "react-native-svg",
+    "expo-haptics"
+  ],
+  "registryDependencies": [
+    "kit"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx"
+  ],
+  "filesDir": null
+}
