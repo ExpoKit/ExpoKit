@@ -8,7 +8,7 @@
 <h1 align="center">ExpoKit</h1>
 
 <p align="center">
-  Beautifully animated UI components, charts and templates for Expo and React Native.
+  A React Native UI library for Expo: animated components, screens and charts you copy into your app.
   <br>
   <a href="https://expokit.in">Website</a> ·
   <a href="https://expokit.in/docs">Docs</a> ·
