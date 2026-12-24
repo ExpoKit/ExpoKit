@@ -76,7 +76,7 @@
   "behavior": [
     [
       "Motion",
-      "When current changes, the finished node pops and draws its check, the connector fills toward the next step and the new step lights up. The current step's ring pulses."
+      "When current changes, the finished node pops and draws its check, the connector fills toward the next step and the new step lights up."
     ],
     [
       "Touch",
@@ -88,7 +88,7 @@
     ],
     [
       "Reduced motion",
-      "Steps move with a short timing instead of springs, the ring stops pulsing and the done node appears without the overshoot pop."
+      "Steps move with a short timing instead of springs, the done node appears without the overshoot pop."
     ],
     [
       "Screen readers",
@@ -111,11 +111,6 @@
       "name": "Compact",
       "title": "Compact",
       "code": "import React, { useState } from 'react';\nimport { Pressable, Text, View } from 'react-native';\nimport { ProgressSteps } from '@/components/ui/progress-steps';\nimport { alpha, useKit } from '@/lib/kit';\n\n/** Controls stop at iOS's largest standard text size; content text stays uncapped. */\nconst FONT_CAP = 1.35;\n\nfunction Buttons({ step, max, set, last = 'Place order' }: { step: number; max: number; set: (n: number) => void; last?: string }) {\n  const { colors, radius } = useKit();\n  const done = step >= max;\n  return (\n    <View style={{ flexDirection: 'row', gap: 10 }}>\n      <Pressable\n        onPress={() => set(Math.max(0, step - 1))}\n        disabled={step === 0}\n        accessibilityRole=\"button\"\n        style={({ pressed }) => ({\n          flex: 1,\n          minHeight: 48,\n          borderRadius: radius.capsule(48),\n          backgroundColor: alpha(colors.foreground, pressed ? 0.1 : 0.05),\n          alignItems: 'center',\n          justifyContent: 'center',\n          opacity: step === 0 ? 0.4 : 1,\n        })}\n      >\n        <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 15, color: colors.foreground }}>Back</Text>\n      </Pressable>\n      <Pressable\n        onPress={() => set(done ? 0 : step + 1)}\n        accessibilityRole=\"button\"\n        style={({ pressed }) => ({\n          flex: 1.5,\n          minHeight: 48,\n          borderRadius: radius.capsule(48),\n          backgroundColor: colors.accent,\n          alignItems: 'center',\n          justifyContent: 'center',\n          transform: [{ scale: pressed ? 0.98 : 1 }],\n        })}\n      >\n        <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 15, color: colors.accentForeground }}>\n          {done ? 'Start over' : step === max - 1 ? last : 'Continue'}\n        </Text>\n      </Pressable>\n    </View>\n  );\n}\n\nexport default function Compact() {\n  const [step, setStep] = useState(1);\n  return (\n    <View style={{ gap: 20 }}>\n      <ProgressSteps variant=\"bar\" steps={['Shipping address', 'Delivery options', 'Payment', 'Review order']} current={step} />\n      <Buttons step={step} max={4} set={setStep} />\n    </View>\n  );\n}\n"
-    },
-    {
-      "name": "WithDescriptions",
-      "title": "With Descriptions",
-      "code": "import React, { useState } from 'react';\nimport { Pressable, Text, View } from 'react-native';\nimport { ProgressSteps } from '@/components/ui/progress-steps';\nimport { alpha, useKit } from '@/lib/kit';\n\n/** Controls stop at iOS's largest standard text size; content text stays uncapped. */\nconst FONT_CAP = 1.35;\n\nfunction Buttons({ step, max, set, last = 'Place order' }: { step: number; max: number; set: (n: number) => void; last?: string }) {\n  const { colors, radius } = useKit();\n  const done = step >= max;\n  return (\n    <View style={{ flexDirection: 'row', gap: 10 }}>\n      <Pressable\n        onPress={() => set(Math.max(0, step - 1))}\n        disabled={step === 0}\n        accessibilityRole=\"button\"\n        style={({ pressed }) => ({\n          flex: 1,\n          minHeight: 48,\n          borderRadius: radius.capsule(48),\n          backgroundColor: alpha(colors.foreground, pressed ? 0.1 : 0.05),\n          alignItems: 'center',\n          justifyContent: 'center',\n          opacity: step === 0 ? 0.4 : 1,\n        })}\n      >\n        <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 15, color: colors.foreground }}>Back</Text>\n      </Pressable>\n      <Pressable\n        onPress={() => set(done ? 0 : step + 1)}\n        accessibilityRole=\"button\"\n        style={({ pressed }) => ({\n          flex: 1.5,\n          minHeight: 48,\n          borderRadius: radius.capsule(48),\n          backgroundColor: colors.accent,\n          alignItems: 'center',\n          justifyContent: 'center',\n          transform: [{ scale: pressed ? 0.98 : 1 }],\n        })}\n      >\n        <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 15, color: colors.accentForeground }}>\n          {done ? 'Start over' : step === max - 1 ? last : 'Continue'}\n        </Text>\n      </Pressable>\n    </View>\n  );\n}\n\nexport default function WithDescriptions() {\n  const [step, setStep] = useState(1);\n  return (\n    <View style={{ gap: 22 }}>\n      <ProgressSteps\n        current={step}\n        steps={[\n          { label: 'Profile', description: 'Name, photo' },\n          { label: 'Workspace', description: 'Invite team' },\n          { label: 'Plan', description: 'Free or Pro' },\n        ]}\n      />\n      <Buttons step={step} max={3} set={setStep} last=\"Create workspace\" />\n    </View>\n  );\n}\n"
     },
     {
       "name": "WithError",

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { cnProps, alpha, readableOn, useKit } from '@/lib/kit';
@@ -7,10 +7,13 @@ import { cnProps, alpha, readableOn, useKit } from '@/lib/kit';
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const CHECK = 'M5 12.5l4.5 4.5L19 7.5';
 const CHECK_LEN = 22;
+const DOTS = ['#ff5a36', '#ffb020', '#0aa06e', '#2f8bff', '#7c5cff', '#e64980', '#ffd23f', '#19c3b2'];
 
 export interface CheckboxProps {
   checked?: boolean;
   defaultChecked?: boolean;
+  /** Some, but not all, of the boxes below it are checked: a dash instead of the tick. Tapping reports `true`. */
+  indeterminate?: boolean | undefined;
   onChange?: (checked: boolean) => void;
   label?: string;
   description?: string;
@@ -21,6 +24,8 @@ export interface CheckboxProps {
   disabled?: boolean;
   /** 'square' (default) or 'circle'. */
   shape?: 'square' | 'circle';
+  /** Throws a few dots when it is checked, for finishing something. */
+  confetti?: boolean | undefined;
   style?: StyleProp<ViewStyle>;
   /** Tailwind classes on the root (NativeWind / Uniwind). */
   className?: string | undefined;
@@ -31,6 +36,7 @@ export interface CheckboxProps {
 export function Checkbox({
   checked,
   defaultChecked = false,
+  indeterminate = false,
   onChange,
   label,
   description,
@@ -39,6 +45,7 @@ export function Checkbox({
   accent,
   disabled,
   shape = 'square',
+  confetti = false,
   style,
     className,
 }: CheckboxProps) {
@@ -52,23 +59,31 @@ export function Checkbox({
   const corner = shape === 'circle' ? size / 2 : Math.min(size / 2, radius.sm + 1);
   const [inner, setInner] = useState(defaultChecked);
   const on = checked ?? inner;
+  const mixed = indeterminate && !on;
+  const filled = on || mixed;
 
-  const [progress] = useState(() => new Animated.Value(on ? 1 : 0)); // fill + tick (JS: drives svg + colour)
+  const [progress] = useState(() => new Animated.Value(filled ? 1 : 0)); // fill + tick (JS: drives svg + colour)
+  const [dash] = useState(() => new Animated.Value(mixed ? 1 : 0)); // 0 tick, 1 dash (JS)
   const [press] = useState(() => new Animated.Value(1));
   const [burst] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
+    if (reduce) dash.setValue(mixed ? 1 : 0);
+    else Animated.timing(dash, { toValue: mixed ? 1 : 0, duration: 160, useNativeDriver: false }).start();
+  }, [mixed, reduce, dash]);
+
+  useEffect(() => {
     // Reduce Motion: a short fill fade, no burst ring and no press squish.
     if (reduce) {
-      Animated.timing(progress, { toValue: on ? 1 : 0, duration: 150, useNativeDriver: false }).start();
+      Animated.timing(progress, { toValue: filled ? 1 : 0, duration: 150, useNativeDriver: false }).start();
       return;
     }
-    Animated.spring(progress, { toValue: on ? 1 : 0, useNativeDriver: false, speed: 14, bounciness: 0 }).start();
+    Animated.spring(progress, { toValue: filled ? 1 : 0, useNativeDriver: false, speed: 14, bounciness: 0 }).start();
     if (on) {
       burst.setValue(0);
       Animated.timing(burst, { toValue: 1, duration: 450, useNativeDriver: true }).start();
     }
-  }, [on, progress, burst, reduce]);
+  }, [on, filled, progress, burst, reduce]);
 
   const toggle = () => {
     if (checked === undefined) setInner(!on);
@@ -82,7 +97,7 @@ export function Checkbox({
   return (
     <Pressable {...cnProps(className)}
       accessibilityRole="checkbox"
-      accessibilityState={{ checked: on, disabled }}
+      accessibilityState={{ checked: mixed ? 'mixed' : on, disabled }}
       disabled={disabled}
       onPress={toggle}
       onPressIn={() => !reduce && Animated.spring(press, { toValue: 0.82, useNativeDriver: true, speed: 50, bounciness: 0 }).start()}
@@ -104,6 +119,33 @@ export function Checkbox({
             },
           ]}
         />
+        {confetti
+          ? DOTS.map((c, i) => {
+              const a = (i / DOTS.length) * Math.PI * 2 - Math.PI / 2;
+              const far = size * (i % 2 ? 1.05 : 1.35);
+              const dot = size * (i % 2 ? 0.14 : 0.2);
+              return (
+                <Animated.View
+                  key={c}
+                  pointerEvents="none"
+                  style={{
+                    position: 'absolute',
+                    left: (size - dot) / 2,
+                    top: (size - dot) / 2,
+                    width: dot,
+                    height: dot,
+                    borderRadius: dot / 2,
+                    backgroundColor: c,
+                    opacity: burst.interpolate({ inputRange: [0, 0.1, 0.65, 1], outputRange: [0, 1, 1, 0] }),
+                    transform: [
+                      { translateX: burst.interpolate({ inputRange: [0, 1], outputRange: [0, Math.cos(a) * far], easing: Easing.out(Easing.cubic) }) },
+                      { translateY: burst.interpolate({ inputRange: [0, 1], outputRange: [0, Math.sin(a) * far], easing: Easing.out(Easing.cubic) }) },
+                    ],
+                  }}
+                />
+              );
+            })
+          : null}
         <Animated.View
           style={[
             styles.box,
@@ -124,9 +166,11 @@ export function Checkbox({
               strokeLinecap="round"
               strokeLinejoin="round"
               fill="none"
+              opacity={dash.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) as unknown as number}
               strokeDasharray={CHECK_LEN}
               strokeDashoffset={progress.interpolate({ inputRange: [0, 1], outputRange: [CHECK_LEN, 0], extrapolate: 'clamp' }) as unknown as number}
             />
+            <AnimatedPath d="M6 12h12" stroke={tick} strokeWidth={3} strokeLinecap="round" opacity={dash as unknown as number} />
           </Svg>
         </Animated.View>
       </Animated.View>

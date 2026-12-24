@@ -1,12 +1,11 @@
 import * as Haptics from 'expo-haptics';
-import React, { useEffect, useId, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   ActivityIndicator,
   Animated,
   Pressable,
   StyleSheet,
-  Text,
   View,
   type PressableProps,
   type StyleProp,
@@ -103,8 +102,8 @@ function mid(a: string, b: string) {
 }
 
 /**
- * Pressable with spring feedback, 11 variants, 4 sizes, icons and a loading state. Pass any
- * `color` and every tinted variant — including the gradient and glow looks — follows it.
+ * A flat, quiet button with spring press feedback, icons and a loading state. When the label or
+ * `loading` changes, the new content rises into place. Pass any `color` and every tinted variant follows it.
  */
 export function Button({
   children,
@@ -125,14 +124,14 @@ export function Button({
   onPressIn,
   onPressOut,
   className,
-
   ...props
 }: ButtonProps) {
   const { colors, radius, dark, font, shadow } = useKit();
   const ff = font.family ? { fontFamily: font.family } : null;
   const gid = 'btn' + useId().replace(/[^a-zA-Z0-9]/g, '');
   const reduce = useReduceMotion();
-  const [scale] = useState(() => new Animated.Value(1));
+  const [press] = useState(() => new Animated.Value(0)); // 0 at rest, 1 held down
+  const [swap] = useState(() => new Animated.Value(1)); // 0 → 1 as new content comes in
   const isDisabled = disabled || loading;
   const tint = color ?? colors.accent;
   const onTint = color ? readableOn(tint) : colors.accentForeground;
@@ -155,23 +154,35 @@ export function Button({
     elevated: { bg: dark ? colors.popover : colors.card, fg: color ?? colors.foreground, border: alpha(colors.foreground, dark ? 0.1 : 0.06) },
   };
   const { bg, fg, border } = look[variant];
-  const solid = bg !== 'transparent';
-  const quiet = variant === 'ghost' || variant === 'outline' || variant === 'link';
 
-  // Reduce Motion: no squish; the pressed wash / opacity still marks the press.
-  const spring = (to: number) => {
-    if (reduce) return scale.setValue(1);
-    Animated.spring(scale, { toValue: to, useNativeDriver: true, ...motion.bouncy }).start();
+  // Reduce Motion: no squish or rise; the pressed wash and the fade still show.
+  const hold = (down: boolean) => {
+    if (reduce) return press.setValue(down ? 1 : 0);
+    Animated.spring(press, { toValue: down ? 1 : 0, useNativeDriver: true, ...motion.snappy }).start();
+  };
+  const text = isTextNode(children) ? [children].flat().join('') : '';
+  const mounted = useRef(false);
+  useLayoutEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
+    swap.setValue(0);
+    Animated.spring(swap, { toValue: 1, useNativeDriver: true, ...motion.snappy }).start();
+  }, [swap, text, loading]);
+  const enter = {
+    opacity: swap,
+    transform: [{ translateY: swap.interpolate({ inputRange: [0, 1], outputRange: [reduce ? 0 : 8, 0] }) }],
   };
 
   const label = isTextNode(children) ? (
-    <Text
+    <Animated.Text
       numberOfLines={1}
       maxFontSizeMultiplier={FONT_CAP}
-      style={[styles.label, ff, { color: fg, fontSize: s.font }, variant === 'link' && styles.link, textStyle]}
+      style={[styles.label, ff, { color: fg, fontSize: s.font }, variant === 'link' && styles.link, textStyle, enter]}
     >
       {children}
-    </Text>
+    </Animated.Text>
   ) : (
     children
   );
@@ -179,7 +190,7 @@ export function Button({
   return (
     <Animated.View {...cnProps(className)}
       style={[
-        { transform: [{ scale }] },
+        { transform: [{ scale: press.interpolate({ inputRange: [0, 1], outputRange: [1, reduce ? 1 : 0.97] }) }] },
         block && styles.block,
         style,
       ]}
@@ -193,11 +204,11 @@ export function Button({
           onPress?.(e);
         }}
         onPressIn={(e) => {
-          spring(0.96);
+          hold(true);
           onPressIn?.(e);
         }}
         onPressOut={(e) => {
-          spring(1);
+          hold(false);
           onPressOut?.(e);
         }}
         style={({ pressed }) => [
@@ -214,59 +225,42 @@ export function Button({
             borderWidth: border ? StyleSheet.hairlineWidth * 2 : 0,
             opacity: isDisabled ? 0.5 : pressed && variant === 'link' ? 0.6 : 1,
           },
-          pressed && quiet && variant !== 'link' && { backgroundColor: color ? alpha(tint, 0.1) : colors.muted },
           // Coloured glow / soft lift as boxShadow: the same on iOS, Android and web.
           variant === 'glow' && !isDisabled && { boxShadow: `0px 6px 28px ${alpha(tint, 0.45)}` },
           variant === 'elevated' && shadow('md'),
         ]}
         {...props}
       >
-        {({ pressed }) => (
-          <>
-            {variant === 'gradient' || variant === 'glow' ? (
-              // Two-tone fill (gradient) or a faint white top sheen on the solid glow fill, drawn behind the content.
-              <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: corner, overflow: 'hidden' }]}>
-                <Svg width="100%" height="100%">
-                  <Defs>
-                    <LinearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-                      {variant === 'gradient'
-                        ? [
-                            <Stop key="a" offset="0" stopColor={tint} />,
-                            <Stop key="b" offset="1" stopColor={to} />,
-                          ]
-                        : [
-                            <Stop key="a" offset="0" stopColor="#ffffff" stopOpacity={0.12} />,
-                            <Stop key="b" offset="0.55" stopColor="#ffffff" stopOpacity={0} />,
-                          ]}
-                    </LinearGradient>
-                  </Defs>
-                  <Rect width="100%" height="100%" fill={`url(#${gid})`} />
-                </Svg>
-              </View>
-            ) : null}
-            {/* Press feedback on filled buttons: a light wash on dark fills, a shade on light ones. */}
-            {solid && pressed && !quiet ? (
-              <View
-                pointerEvents="none"
-                style={[StyleSheet.absoluteFill, { borderRadius: corner, backgroundColor: readableOn(bg) === '#ffffff' ? alpha('#ffffff', 0.14) : alpha('#000000', 0.08) }]}
-              />
-            ) : null}
-            {loading ? (
-              <View style={styles.row}>
-                <ActivityIndicator size="small" color={fg} />
-                {size !== 'icon' && isTextNode(children) ? (
-                  <Text maxFontSizeMultiplier={FONT_CAP} style={[styles.label, ff, { color: fg, fontSize: s.font, opacity: 0.85 }]}>{children}</Text>
-                ) : null}
-              </View>
-            ) : (
-              <>
-                {left}
-                {label}
-                {right}
-              </>
-            )}
-          </>
+        {variant === 'gradient' ? (
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: corner, overflow: 'hidden' }]}>
+            <Svg width="100%" height="100%">
+              <Defs>
+                <LinearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
+                  <Stop offset="0" stopColor={tint} />
+                  <Stop offset="1" stopColor={to} />
+                </LinearGradient>
+              </Defs>
+              <Rect width="100%" height="100%" fill={`url(#${gid})`} />
+            </Svg>
+          </View>
+        ) : null}
+        {/* Pressed wash: the text colour, so it lightens dark fills and shades light ones. */}
+        {variant !== 'link' ? (
+          <Animated.View
+            pointerEvents="none"
+            style={[StyleSheet.absoluteFill, { borderRadius: corner, backgroundColor: fg, opacity: press.interpolate({ inputRange: [0, 1], outputRange: [0, 0.1] }) }]}
+          />
+        ) : null}
+        {/* The spinner takes the left icon's place, so a button with an icon doesn't change width. */}
+        {loading ? (
+          <Animated.View style={enter}>
+            <ActivityIndicator size="small" color={fg} />
+          </Animated.View>
+        ) : (
+          left
         )}
+        {loading && (size === 'icon' || !isTextNode(children)) ? null : label}
+        {loading ? null : right}
       </Pressable>
     </Animated.View>
   );
@@ -290,8 +284,7 @@ function useReduceMotion() {
 
 const styles = StyleSheet.create({
   base: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   block: { alignSelf: 'stretch' },
-  label: { fontWeight: '400', letterSpacing: -0.1, includeFontPadding: false, textAlignVertical: 'center' },
+  label: { fontWeight: '500', letterSpacing: -0.2, includeFontPadding: false, textAlignVertical: 'center' },
   link: { textDecorationLine: 'underline' },
 });

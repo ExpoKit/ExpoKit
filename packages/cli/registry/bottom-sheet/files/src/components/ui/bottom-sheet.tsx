@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import React, { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
   AccessibilityInfo,
   Keyboard,
@@ -22,12 +22,14 @@ import Animated, {
   cancelAnimation,
   interpolate,
   scrollTo,
+  useAnimatedReaction,
   useAnimatedRef,
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
   withTiming,
+  type SharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
@@ -44,6 +46,12 @@ export interface BottomSheetProps {
    * the sheet to its content (capped below the status bar; taller content scrolls).
    */
   snapPoints?: SnapPoint[] | undefined;
+
+  /**
+   * A card that floats clear of the screen edges, as tall as its content. Change the content while it is open
+   * and the card grows or shrinks to fit. Ignores `snapPoints`.
+   */
+  floating?: boolean | undefined;
 
   /** Which snap point it opens at (default 0, the lowest). */
   initialSnap?: number | undefined;
@@ -124,6 +132,33 @@ const OVERDRAG = 120;
 /** Never let the sheet's top go closer than this to the top of the screen. */
 const TOP_GAP = 24;
 
+/** Space between a floating card and the screen's sides. */
+const FLOAT = 10;
+
+const StageContext = createContext<SharedValue<number> | null>(null);
+
+/**
+ * Wrap a screen in this and it steps back, with rounded corners, while any BottomSheet inside it is open.
+ * The sheet drives it, so the screen follows your finger as you drag the sheet away.
+ */
+export function BottomSheetStage({ children, style }: { children?: React.ReactNode; style?: StyleProp<ViewStyle> | undefined }) {
+  const { radius } = useKit();
+  const reduceMotion = useReduceMotion();
+  const depth = useSharedValue(0);
+  const corner = radius.scale(28);
+  const back = useAnimatedStyle(() => {
+    const d = reduceMotion ? 0 : depth.get();
+    return { borderRadius: corner * d, transform: [{ translateY: 8 * d }, { scale: 1 - 0.08 * d }] };
+  });
+  return (
+    <StageContext.Provider value={depth}>
+      <View style={[styles.stage, style]}>
+        <Animated.View style={[styles.flex, styles.clip, back]}>{children}</Animated.View>
+      </View>
+    </StageContext.Provider>
+  );
+}
+
 function toPx(p: SnapPoint, screen: number) {
   return typeof p === 'number' ? p : (parseFloat(p) / 100) * screen;
 }
@@ -146,6 +181,7 @@ export function BottomSheet({
   open,
   onClose,
   snapPoints,
+  floating = false,
   initialSnap = 0,
   snapIndex,
   onSnapChange,
@@ -177,12 +213,13 @@ export function BottomSheet({
   const { sheetWidth } = useLayout();
 
   // No snap points: one detent at the content's own height, measured before the sheet slides in.
-  const auto = !snapPoints || snapPoints.length === 0;
+  const auto = floating || !snapPoints || snapPoints.length === 0;
+  const inset = floating ? Math.max(bottomInset, FLOAT) + FLOAT : bottomInset;
   const [headerH, setHeaderH] = useState(0);
   const [contentH, setContentH] = useState(0);
   const [footerH, setFooterH] = useState(0);
   const measured = !auto || (headerH > 0 && contentH > 0);
-  const autoH = Math.min(headerH + contentH + (footer ? 0 : bottomInset), screen - TOP_GAP);
+  const autoH = Math.min(headerH + contentH + (footer && !floating ? 0 : inset), screen - TOP_GAP);
 
   // Snap heights in px, ascending, capped below the status bar. Keyed by value, not array identity.
   const snapKey = auto ? `auto:${Math.round(autoH)}` : snapPoints.join('|');
@@ -206,6 +243,7 @@ export function BottomSheet({
   // UI-thread values: sheet position, keyboard lift, grabber stretch, the body's scroll offset.
   const y = useSharedValue(closed);
   const lift = useSharedValue(0);
+  const tall = useSharedValue(0); // auto height: the card's height, which springs when the content changes
   const grip = useSharedValue(0);
   const index = useSharedValue(initialSnap);
   const busy = useSharedValue(false); // a snap animation is running
@@ -263,6 +301,7 @@ export function BottomSheet({
     shown.current = true;
     const k = Math.max(0, Math.min(last, snapIndex ?? initialSnap));
     y.set(closed);
+    tall.set(max);
     lift.set(0);
     scrollY.set(0);
     index.set(k);
@@ -297,7 +336,7 @@ export function BottomSheet({
   useEffect(() => {
     if (!open || !auto || !measured) return;
     if (!shown.current) enter();
-    else if (!busy.get() && index.get() === 0) y.set(0);
+    else tall.set(reduceMotion ? max : withSpring(max, { ...SNAP_SPRING, reduceMotion: KEEP }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, auto, measured, autoH]);
 
@@ -435,7 +474,18 @@ export function BottomSheet({
   const dimStyle = useAnimatedStyle(() => ({
     opacity: interpolate(y.get(), [0, lowest, closed], [backdropOpacity, restDim, 0], Extrapolation.CLAMP),
   }));
-  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: y.get() + lift.get() }] }));
+  const sheetStyle = useAnimatedStyle(() => ({
+    // Full height until measured: a list squeezed to nothing never reports its size on iOS.
+    height: (!auto ? max : measured ? tall.get() : screen) + OVERDRAG,
+    transform: [{ translateY: y.get() + lift.get() }],
+  }));
+  const stage = useContext(StageContext);
+  useAnimatedReaction(
+    () => (mounted ? interpolate(y.get(), [0, closed], [1, 0], Extrapolation.CLAMP) : 0),
+    (depth, before) => {
+      if (stage && depth !== before) stage.set(depth);
+    },
+  );
   const gripStyle = useAnimatedStyle(() => ({ transform: [{ scaleX: 1 + 0.3 * grip.get() }] }));
   // Keeps the footer on the screen's bottom edge at every detent; it follows the sheet down when closing.
   const footerStyle = useAnimatedStyle(() => ({
@@ -460,7 +510,7 @@ export function BottomSheet({
         scrollEnabled={expanded}
         bounces={false}
         overScrollMode="never"
-        showsVerticalScrollIndicator={expanded && (!auto || headerH + contentH + bottomInset > screen - TOP_GAP)}
+        showsVerticalScrollIndicator={expanded && (!auto || headerH + contentH + inset > screen - TOP_GAP)}
         keyboardShouldPersistTaps="handled"
         scrollEventThrottle={16}
         onScroll={onScroll}
@@ -501,7 +551,8 @@ export function BottomSheet({
               accessibilityViewIsModal
               accessibilityLabel={accessibilityLabel ?? title}
               onAccessibilityEscape={() => dismissible && dismiss()}
-              style={[styles.sheet, { height: max + OVERDRAG, width: sheetWidth, opacity: measured ? 1 : 0 }, sheetStyle, style]}
+              pointerEvents="box-none"
+              style={[styles.sheet, { width: sheetWidth, opacity: measured ? 1 : 0 }, sheetStyle, style]}
             >
               <View
                 style={[
@@ -512,6 +563,14 @@ export function BottomSheet({
                     borderTopLeftRadius: corner,
                     borderTopRightRadius: corner,
                     borderColor: hairline,
+                    ...(floating && {
+                      marginHorizontal: FLOAT,
+                      marginBottom: OVERDRAG + inset - FLOAT,
+                      paddingBottom: footer ? 0 : FLOAT,
+                      borderBottomWidth: StyleSheet.hairlineWidth,
+                      borderBottomLeftRadius: corner,
+                      borderBottomRightRadius: corner,
+                    }),
                     // Ambient + contact shadow as boxShadow: identical on iOS, Android and web.
                     boxShadow: `0px -8px 64px rgba(0,0,0,${dark ? 0.5 : 0.12}), 0px -1px 6px rgba(0,0,0,${dark ? 0.35 : 0.06})`,
                   },
@@ -575,7 +634,7 @@ export function BottomSheet({
                   </View>
                 </GestureDetector>
                 <GestureDetector gesture={body}>
-                  <View style={styles.flex}>{content}</View>
+                  <View style={[styles.flex, floating && [styles.clip, { borderBottomLeftRadius: corner, borderBottomRightRadius: corner }]]}>{content}</View>
                 </GestureDetector>
                 {footer ? (
                   <Animated.View
@@ -583,6 +642,7 @@ export function BottomSheet({
                     style={[
                       styles.footer,
                       { bottom: OVERDRAG, paddingBottom: bottomInset, backgroundColor: surface, borderTopColor: hairline },
+                      floating && { bottom: 0, paddingBottom: 16, borderTopWidth: 0, borderBottomLeftRadius: corner, borderBottomRightRadius: corner },
                       footerStyle,
                     ]}
                   >
@@ -617,6 +677,8 @@ function useReduceMotion() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  clip: { overflow: 'hidden' },
+  stage: { flex: 1, backgroundColor: '#000' },
   // No text selection while dragging with a mouse on web.
   grab: Platform.OS === 'web' ? ({ userSelect: 'none', cursor: 'grab' } as object) : {},
   dock: { position: 'absolute', left: 0, right: 0, bottom: -OVERDRAG, alignItems: 'center' },

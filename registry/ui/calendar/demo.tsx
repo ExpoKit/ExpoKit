@@ -107,13 +107,66 @@ export function Marked({ screen }: DemoProps) {
   );
 }
 
-export function WeekStartsMonday({ screen }: DemoProps) {
-  const [days, setDays] = useState<Date[]>([addDays(today, 1), addDays(today, 3)]);
+const AGENDA = [
+  ['09:30', 'Stand-up', '15 min'],
+  ['11:00', 'Design review', '45 min'],
+  ['13:00', 'Lunch with Ana', '1 h'],
+  ['15:30', 'Dentist', '30 min'],
+  ['18:00', 'Climbing', '90 min'],
+];
+
+export function WeekStrip({ screen }: DemoProps) {
+  const { colors } = useKit();
+  const [date, setDate] = useState<Date>(today);
+  const from = date.getDate() % 3;
   return (
     <Card screen={screen}>
-      <Ink style={s.title}>Training days · pick up to 3</Ink>
-      <Calendar mode="multiple" value={days} onChange={setDays} max={3} weekStartsOn={1} locale="en-GB" showOutsideDays />
-      <Ink tone="muted" style={s.muted}>{days.length ? days.map((d) => day(d)).join('  ·  ') : 'No sessions planned'}</Ink>
+      <Calendar collapsible weekStartsOn={1} variant="minimal" value={date} onChange={setDate} />
+      {AGENDA.slice(from, from + 3).map(([time, what, long]) => (
+        <View key={what} style={[s.agenda, { borderTopColor: colors.border }]}>
+          <Ink tone="muted" style={[s.muted, s.time]}>{time}</Ink>
+          <Ink style={[s.strong, { flex: 1 }]}>{what}</Ink>
+          <Ink tone="muted" style={s.muted}>{long}</Ink>
+        </View>
+      ))}
+    </Card>
+  );
+}
+
+export function Streak({ screen }: DemoProps) {
+  const [days, setDays] = useState<Date[]>(() =>
+    Array.from({ length: today.getDate() }, (_, i) => addDays(today, -i)).filter((d) => ![4, 5, 12, 17, 23].includes(d.getDate()) || d >= addDays(today, -3))
+  );
+  const done = new Set(days.map(toDateKey));
+  let streak = 0;
+  while (done.has(toDateKey(addDays(today, -streak)))) streak++;
+  return (
+    <Card screen={screen}>
+      <View style={s.bigRow}>
+        <Ink style={s.big}>{streak}</Ink>
+        <Ink tone="muted" style={s.muted}>day streak{'\n'}Morning run</Ink>
+      </View>
+      <Calendar mode="multiple" joined variant="minimal" value={days} onChange={setDays} maxDate={today} weekStartsOn={1} />
+    </Card>
+  );
+}
+
+export function Dots({ screen }: DemoProps) {
+  const [date, setDate] = useState<Date>(today);
+  const entries = useMemo(() => {
+    const at = (d: number) => toDateKey(new Date(today.getFullYear(), today.getMonth(), d));
+    return { [at(3)]: MEETING, [at(4)]: MEETING, [at(9)]: BIRTHDAY, [at(12)]: DONE, [at(13)]: DONE, [at(20)]: TRIP, [at(27)]: MEETING };
+  }, []);
+  return (
+    <Card screen={screen}>
+      <View style={s.bigRow}>
+        <Ink style={s.big}>{date.getDate()}</Ink>
+        <Ink tone="muted" style={s.muted}>
+          {date.toLocaleDateString(undefined, { weekday: 'long' })}{'\n'}
+          {entries[toDateKey(date)] ? '1 journal entry' : 'Nothing written yet'}
+        </Ink>
+      </View>
+      <Calendar variant="dots" value={date} onChange={setDate} highlightedDates={entries} weekStartsOn={1} />
     </Card>
   );
 }
@@ -131,5 +184,9 @@ const s = StyleSheet.create({
   pillText: { fontSize: 13, fontWeight: '400' },
   legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 6, justifyContent: 'center' },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  agenda: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46, borderTopWidth: StyleSheet.hairlineWidth },
+  time: { width: 44, fontVariant: ['tabular-nums'] },
+  bigRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  big: { fontSize: 60, lineHeight: 64, fontWeight: '300', letterSpacing: -2.5, fontVariant: ['tabular-nums'] },
   dot: { width: 8, height: 8, borderRadius: 4 },
 });

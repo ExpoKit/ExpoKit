@@ -30,7 +30,7 @@ export interface AlertAction {
 }
 
 export interface AlertActions {
-  /** Filled pill tinted with the tone. */
+  /** Filled button in the text colour. */
   primary: AlertAction;
   /** Quiet neutral pill beside it. */
   secondary?: AlertAction;
@@ -43,7 +43,7 @@ export interface AlertProps {
   title?: string;
   description?: React.ReactNode;
   children?: React.ReactNode;
-  /** Custom icon (shown inside the halo), or `false` to hide it. */
+  /** Custom icon (sits beside the title), or `false` to hide it. */
   icon?: React.ReactNode | false;
   /** One action: a pill under the text, or inline on the right in the compact (no title) layout. Or any node. */
   action?: AlertAction | React.ReactNode;
@@ -72,12 +72,12 @@ export interface AlertProps {
 // Controls stop growing at iOS's largest standard text size (xxxL ≈ 1.35×) so they keep their shape;
 // content text scales all the way.
 const FONT_CAP = 1.35;
-const HALO = 34;
-const HALO_COMPACT = 28;
+const ICON = 22;
+const ICON_COMPACT = 18;
 
 /**
- * Inline banner with a living icon in a halo, a neutral surface, and optional actions.
- * The icon draws itself in, an optional timer drains along the bottom edge (pausing while
+ * Inline banner with an icon that draws itself, a neutral surface, and optional actions.
+ * An optional timer drains along the bottom edge (pausing while
  * touched), and on dismiss the alert fades and collapses its height so the content below glides up.
  */
 export function Alert({
@@ -119,12 +119,11 @@ export function Alert({
   const [gone, setGone] = useState(!open);
   if (open && gone) setGone(false);
 
-  // Native: card life, icon glyph pop, halo ripple, timer drain. JS: wrapper height, icon outline draw.
+  // Native: card life, icon glyph pop, timer drain. JS: wrapper height, icon outline draw.
   const [life] = useState(() => new Animated.Value(0));
   const [size] = useState(() => new Animated.Value(open ? 1 : 0));
   const [draw] = useState(() => new Animated.Value(0));
   const [glyph] = useState(() => new Animated.Value(0));
-  const [ripple] = useState(() => new Animated.Value(0));
   const [drain] = useState(() => new Animated.Value(1));
   const first = useRef(true);
   const reduceRef = useRef(reduceMotion);
@@ -145,18 +144,15 @@ export function Alert({
     if (reduceRef.current) {
       draw.setValue(1);
       glyph.setValue(1);
-      ripple.setValue(1);
       return;
     }
     draw.setValue(0);
     glyph.setValue(0);
-    ripple.setValue(0);
     Animated.timing(draw, { toValue: 1, duration: 520, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
     Animated.sequence([
       Animated.delay(280),
       Animated.spring(glyph, { toValue: 1, useNativeDriver: true, ...motion.bouncy }),
     ]).start();
-    Animated.timing(ripple, { toValue: 1, duration: 700, delay: 120, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
   };
 
   const buzz = () => {
@@ -215,8 +211,7 @@ export function Alert({
     draw.stopAnimation();
     draw.setValue(1);
     glyph.setValue(1);
-    ripple.setValue(1);
-  }, [reduceMotion, draw, glyph, ripple]);
+  }, [reduceMotion, draw, glyph]);
 
   // Auto-dismiss timer. Wall-clock bookkeeping so pause/resume is exact without reading native values.
   const remaining = useRef(0);
@@ -269,15 +264,13 @@ export function Alert({
   if (gone && !animating) return null;
 
   const compact = !title && !actions;
-  const haloSize = compact ? HALO_COMPACT : HALO;
-  const pad = compact ? 10 : 14;
+  const iconSize = compact ? ICON_COMPACT : ICON;
+  const pad = compact ? 12 : 16;
   const ink = dark ? tone : mix(tone, colors.foreground, 0.28);
 
   const fg = solid ? readableOn(tone) : colors.foreground;
   const sub = solid ? alpha(fg, 0.82) : colors.mutedForeground;
   const iconColor = solid ? fg : tone;
-  const disc = solid ? alpha('#ffffff', 0.24) : alpha(tone, 0.14);
-  const ring = solid ? alpha('#ffffff', 0.12) : alpha(tone, 0.08);
 
   const surface: ViewStyle = solid
     ? { backgroundColor: tone }
@@ -287,7 +280,7 @@ export function Alert({
 
 
   const pillColors = {
-    primary: solid ? { bg: fg, fg: tone } : { bg: tone, fg: readableOn(tone) },
+    primary: solid ? { bg: fg, fg: tone } : { bg: colors.foreground, fg: colors.background },
     secondary: solid
       ? { bg: alpha(fg, 0.16), fg }
       : { bg: alpha(colors.foreground, dark ? 0.08 : 0.05), fg: colors.foreground },
@@ -299,11 +292,9 @@ export function Alert({
 
   const iconNode =
     icon === false ? null : (
-      <Halo size={haloSize} corner={radius.capsule} disc={disc} ring={ring} ripple={ripple}>
-        {icon ?? (
-          <LivingIcon variant={variant} color={iconColor} size={compact ? 16 : 20} draw={draw} glyph={glyph} />
-        )}
-      </Halo>
+      <View style={{ minWidth: iconSize, minHeight: iconSize, alignItems: 'center', justifyContent: 'center' }}>
+        {icon ?? <LivingIcon variant={variant} color={iconColor} size={iconSize} draw={draw} glyph={glyph} />}
+      </View>
     );
 
   const closeNode = dismissible ? (
@@ -317,7 +308,7 @@ export function Alert({
         {
           borderRadius: radius.capsule(28),
           backgroundColor: solid ? alpha(fg, pressed ? 0.24 : 0.14) : alpha(colors.foreground, pressed ? 0.12 : 0.06),
-          marginTop: compact ? 0 : (HALO - 28) / 2,
+          marginTop: compact ? 0 : (ICON - 28) / 2,
         },
       ]}
     >
@@ -327,7 +318,7 @@ export function Alert({
     </Pressable>
   ) : null;
 
-  const textTop = compact || icon === false ? 0 : (HALO - (title ? 21 : 20)) / 2;
+  const textTop = compact || icon === false ? 0 : (ICON - (title ? 21 : 20)) / 2;
 
   const row = (
     <>
@@ -451,63 +442,6 @@ function Pill({
         {action.label}
       </Text>
     </Pressable>
-  );
-}
-
-/** Tinted disc with a faint outer ring; the ring ripples out once when `ripple` runs 0 → 1. */
-function Halo({
-  size,
-  corner,
-  disc,
-  ring,
-  ripple,
-  children,
-}: {
-  size: number;
-  corner: (h: number) => number;
-  disc: string;
-  ring: string;
-  ripple: Animated.Value;
-  children: React.ReactNode;
-}) {
-  const outer = size + 8;
-  return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <View
-        style={{
-          position: 'absolute',
-          width: outer,
-          height: outer,
-          borderRadius: corner(outer),
-          backgroundColor: ring,
-        }}
-      />
-      <Animated.View
-        pointerEvents="none"
-        style={{
-          position: 'absolute',
-          width: size,
-          height: size,
-          borderRadius: corner(size),
-          borderWidth: 1.5,
-          borderColor: disc,
-          opacity: ripple.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 1, 0] }),
-          transform: [{ scale: ripple.interpolate({ inputRange: [0, 1], outputRange: [1, 1.9] }) }],
-        }}
-      />
-      <View
-        style={{
-          width: size,
-          height: size,
-          borderRadius: corner(size),
-          backgroundColor: disc,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        {children}
-      </View>
-    </View>
   );
 }
 

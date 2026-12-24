@@ -30,7 +30,7 @@ export function PortraitBorders() {
           </Pressable>
         ))}
       </View>
-      <Text style={{ fontSize: 13, color: '#714946' }}>Tap the photo to switch portraits</Text>
+      <Text style={{ fontSize: 13, color: colors.mutedForeground }}>Tap the photo to switch portraits</Text>
     </View>
   );
 }
@@ -144,123 +144,20 @@ export function Stories() {
   );
 }
 
+/** Tap the faces: they fan out side by side, and stack up again on the next tap. */
 export function Group() {
-  const { colors, radius, dark } = useKit();
+  const { colors, radius } = useKit();
   return (
-    <View style={{ gap: 14 }}>
-      <View
-        style={{
-          padding: 14,
-          gap: 12,
-          borderRadius: radius.lg,
-          backgroundColor: colors.card,
-          borderWidth: 1,
-          borderColor: alpha(colors.foreground, dark ? 0.1 : 0.06),
-        }}
-      >
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <View style={{ flexShrink: 1 }}>
-            <Text style={{ fontSize: 15, color: colors.foreground }}>Mobile launch</Text>
-            <Text style={{ fontSize: 13, color: colors.mutedForeground }}>Design · Engineering</Text>
-          </View>
-          <AvatarGroup max={4} total={9} surface={colors.card} size="sm" onPressMore={() => {}}>
-            {[8, 16, 26, 36, 48].map((n, i) => (
-              <Avatar key={n} src={`https://i.pravatar.cc/150?img=${n}`} name={['Maya Chen', 'Leo Park', 'Ava Rossi', 'Noah Kim', 'Zoe Martin'][i]} />
-            ))}
-          </AvatarGroup>
-        </View>
+    <View style={{ padding: 18, gap: 16, borderRadius: radius.xl, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }}>
+      <View style={{ gap: 2 }}>
+        <Text style={{ fontSize: 17, letterSpacing: -0.2, color: colors.foreground }}>Mobile launch</Text>
+        <Text style={{ fontSize: 14, color: colors.mutedForeground }}>9 people, tap to see them</Text>
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <AvatarGroup size="sm" max={3} total={1284}>
-          <Avatar name="Ana Silva" />
-          <Avatar name="Ben Carter" />
-          <Avatar name="Chloe Dubois" />
-        </AvatarGroup>
-        <Text style={{ flexShrink: 1, fontSize: 13, color: colors.mutedForeground }}>1,284 members</Text>
-      </View>
-      <AvatarGroup size="lg" shape="rounded" max={5}>
-        {['Priya Patel', 'Omar Haddad', 'Sven Larsen', 'Iris Okafor'].map((n) => (
-          <Avatar key={n} name={n} />
+      <AvatarGroup max={4} total={9} surface={colors.card} size={44} expandable>
+        {[8, 16, 26, 36].map((n, i) => (
+          <Avatar key={n} src={`https://i.pravatar.cc/150?img=${n}`} name={['Maya Chen', 'Leo Park', 'Ava Rossi', 'Noah Kim'][i]} />
         ))}
       </AvatarGroup>
-    </View>
-  );
-}
-
-export function Fallbacks() {
-  const names = ['Priya Patel', 'Diego Alvarez', 'Hannah Lee', 'Omar Haddad', 'Sven Larsen'];
-  return (
-    <View style={{ gap: 14 }}>
-      <View style={{ flexDirection: 'row', gap: 12 }}>
-        {names.map((n) => (
-          <Avatar key={n} name={n} size="lg" />
-        ))}
-      </View>
-      <View style={{ flexDirection: 'row', gap: 12 }}>
-        {names.map((n) => (
-          <Avatar key={n} name={n} size="lg" fallback="solid" />
-        ))}
-      </View>
-      <View style={{ flexDirection: 'row', gap: 12 }}>
-        {names.slice(0, 3).map((n) => (
-          <Avatar key={n} name={n} size="lg" shape="rounded" fallback="soft" />
-        ))}
-        <Avatar size="lg" shape="rounded" src="https://example.invalid/broken.jpg" name="Kenji Watanabe" />
-        <Avatar size="lg" />
-      </View>
-    </View>
-  );
-}
-
-export function Sizes() {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 12 }}>
-      <Avatar size="xs" src="https://i.pravatar.cc/150?img=32" name="Maya Chen" />
-      <Avatar size="sm" src="https://i.pravatar.cc/150?img=12" name="Leo Park" status="online" />
-      <Avatar size="md" name="Ava Rossi" status="away" />
-      <Avatar size="lg" src="https://i.pravatar.cc/150?img=59" name="Noah Kim" verified />
-      <Avatar size="xl" src="https://i.pravatar.cc/150?img=5" name="Zoe Martin" status="online" />
-    </View>
-  );
-}
-
-export function Status() {
-  const { colors } = useKit();
-  const rows = [
-    { name: 'Ethan Brooks', img: 15, status: 'online' },
-    { name: 'Lina Novak', img: 44, status: 'away' },
-    { name: 'Marcus Hill', img: 68, status: 'busy' },
-    { name: 'Iris Okafor', img: 0, status: 'offline' },
-  ] as const;
-  return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-      {rows.map((r) => (
-        <View key={r.name} style={{ alignItems: 'center', gap: 6 }}>
-          <Avatar size="lg" src={r.img ? `https://i.pravatar.cc/150?img=${r.img}` : undefined} name={r.name} status={r.status} />
-          <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 12, color: colors.mutedForeground }}>{r.status[0].toUpperCase() + r.status.slice(1)}</Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
-export function Badges() {
-  const { colors } = useKit();
-  const [count, setCount] = useState(3);
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 22 }}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Add a notification" onPress={() => setCount((c) => c + 1)} style={{ alignItems: 'center', gap: 6 }}>
-        <Avatar size="lg" src="https://i.pravatar.cc/150?img=22" name="Maya Chen" badge={count} />
-        <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 12, color: colors.mutedForeground }}>Tap +1</Text>
-      </Pressable>
-      <View style={{ alignItems: 'center', gap: 6 }}>
-        <Avatar size="lg" src="https://i.pravatar.cc/150?img=9" name="Leo Park" badge={128} status="online" />
-        <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 12, color: colors.mutedForeground }}>Mentions</Text>
-      </View>
-      <View style={{ alignItems: 'center', gap: 6 }}>
-        <Avatar size="lg" name="Design Team" shape="rounded" badge verified />
-        <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 12, color: colors.mutedForeground }}>Workspace</Text>
-      </View>
     </View>
   );
 }

@@ -5,13 +5,13 @@
   "category": "Navigation",
   "screen": true,
   "isNew": true,
-  "description": "Six bottom navigation styles including Folio, a glass dock with stacked icons and labels and a sliding highlight. Supports custom icons, badges, haptics and reduced motion.",
-  "summary": "Tap or slide between tabs with a spring-loaded highlight and custom icons.",
-  "usage": "import { useState } from 'react';\nimport { BottomNav } from '@/components/ui/bottom-nav';\n\nconst [tab, setTab] = useState('home');\n<BottomNav\n  variant=\"folio\"\n  items={[{ key: 'home', label: 'Home', icon: 'home' }, { key: 'inbox', label: 'Inbox', icon: 'inbox', badge: 3 }]}\n  value={tab}\n  onValueChange={setTab}\n/>",
+  "description": "Nine bottom navigation styles. Wave and Scoop carry the active icon in a liquid dip, Glow shines a light on it, Pill opens up to show its label, and a plus button can sit in the middle. Supports custom icons, badges, haptics and reduced motion.",
+  "summary": "Tab bars with character: a liquid wave, a light that follows you, a pill that opens up.",
+  "usage": "import { useState } from 'react';\nimport { BottomNav } from '@/components/ui/bottom-nav';\n\nconst [tab, setTab] = useState('home');\n<BottomNav\n  variant=\"wave\"\n  items={[{ key: 'home', label: 'Home', icon: 'home' }, { key: 'inbox', label: 'Inbox', icon: 'inbox', badge: 3 }]}\n  value={tab}\n  onValueChange={setTab}\n/>",
   "behavior": [
     [
       "Touch",
-      "Tap a tab to select it. Items marked action call onAction instead and never become the active tab. In Folio, drag horizontally from the selected tab and release to switch destinations."
+      "Tap a tab to select it. Items marked action call onAction instead and never become the active tab. In Folio, Wave, Scoop and Glow, drag sideways to move the selection."
     ],
     [
       "Motion",
@@ -19,7 +19,7 @@
     ],
     [
       "Reduced motion",
-      "The indicator glides with a short timing and no stretch, and icon changes use quick timings instead of springs. Folio snaps directly to the selected tab."
+      "The indicator glides with a short timing and no stretch, and icon changes use quick timings instead of springs. Wave, Scoop and Glow move straight to the selected tab."
     ],
     [
       "Haptics",
@@ -70,7 +70,7 @@
     ],
     [
       "variant",
-      "\"folio\" | \"minimal\" | \"floating\" | \"pill\" | \"center-fab\" | \"indicator\"",
+      "\"folio\" | \"minimal\" | \"floating\" | \"pill\" | \"center-fab\" | \"indicator\" | \"wave\" | \"scoop\" | \"glow\"",
       "\"minimal\"",
       "Look. Deprecated values still render: `glass`, `neumorphic`, `dock`, `curved` → `floating`; `gradient`, `outline` → `pill`."
     ],
@@ -90,7 +90,7 @@
       "showLabels",
       "boolean",
       "true",
-      "Show labels. `floating` and `pill` reveal only the active label; the others show all."
+      "Show labels. `floating`, `pill`, `wave` and `scoop` reveal only the active label."
     ],
     [
       "bottomInset",

@@ -69,27 +69,6 @@ export function AutoDismiss() {
   );
 }
 
-export function Dismissible() {
-  const { colors } = useKit();
-  const [visible, setVisible] = useState(true);
-  return (
-    <View style={{ gap: 12 }}>
-      <Alert
-        variant="success"
-        title="Backup complete"
-        description="2,184 photos were saved to iCloud."
-        dismissible
-        visible={visible}
-        onDismiss={() => setVisible(false)}
-      />
-      <Text style={{ fontSize: 14, color: colors.mutedForeground }}>Content below glides up when the alert collapses.</Text>
-      <Button size="sm" variant="outline" style={{ alignSelf: 'flex-start' }} disabled={visible} onPress={() => setVisible(true)}>
-        Show again
-      </Button>
-    </View>
-  );
-}
-
 export function Compact() {
   return (
     <View style={{ gap: 10 }}>

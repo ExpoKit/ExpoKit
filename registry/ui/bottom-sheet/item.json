@@ -3,6 +3,7 @@
   "title": "Bottom Sheet",
   "tier": "free",
   "category": "Overlays",
+  "bleed": true,
   "previewHeight": 560,
   "description": "Draggable bottom sheet with snap points, a grabber pill that stretches as you drag, rubber-banding past its limits and release-velocity snapping with a haptic tick on each detent. The scrim dims in step with its height, content scrolls once fully expanded, a footer stays pinned at every detent, and the keyboard lifts it. Large radius, hairline edge and a soft layered top shadow.",
   "summary": "A draggable sheet with snap points whose grabber stretches as you pull it.",
@@ -19,7 +20,7 @@
     ],
     [
       "Motion",
-      "Glides between detents on a firm spring while the scrim dims with its height. The keyboard lifts the sheet when avoidKeyboard is on."
+      "Glides between detents on a firm spring while the scrim dims with its height. The keyboard lifts the sheet when avoidKeyboard is on. A sheet sized to its content springs to its new height when the content changes."
     ],
     [
       "Reduced motion",
@@ -65,6 +66,12 @@
       "(number | \"NN%\")[]",
       "content height",
       "Resting heights, in points or % of the screen. Omit to size the sheet to its content (taller content scrolls)."
+    ],
+    [
+      "floating",
+      "boolean",
+      "false",
+      "A card that floats clear of the screen edges and changes height with its content, for step-by-step trays. Ignores snapPoints."
     ],
     [
       "initialSnap",
@@ -173,6 +180,12 @@
       "StyleProp<ViewStyle>",
       "—",
       "Sheet and content styles."
+    ],
+    [
+      "<BottomSheetStage>",
+      "component",
+      "—",
+      "Wrap a screen in it: the screen steps back with rounded corners while a sheet inside it is open."
     ],
     [
       "className",

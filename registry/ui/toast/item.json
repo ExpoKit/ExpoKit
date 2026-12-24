@@ -3,7 +3,7 @@
   "title": "Toast",
   "tier": "free",
   "category": "Feedback",
-  "description": "Sonner-style toasts with living tone icons: the outline draws itself inside a halo, a light-leak glow spills behind it, and a hairline drains along the bottom as time runs out (paused while touched). toast.promise() closes the spinning arc into the success or error circle before the mark draws in, variant=\"minimal\" gives compact inverted pills (with a second line for the description), and variant=\"island\" turns the Toaster into an iPhone-style Dynamic Island.",
+  "description": "Sonner-style toasts with living tone icons: the outline draws itself, and a hairline drains along the bottom as time runs out (paused while touched). toast.promise() closes the spinning arc into the success or error circle before the mark draws in, variant=\"minimal\" gives compact inverted pills (with a second line for the description), and variant=\"island\" turns the Toaster into an iPhone-style Dynamic Island.",
   "summary": "Sonner-style toasts whose tone icon draws itself while a hairline drains away.",
   "aliases": [
     "snackbar",
@@ -18,7 +18,7 @@
     ],
     [
       "Motion",
-      "Tone icons draw their outline inside a halo; toast.promise() closes the spinning arc into the success or error mark. variant=\"island\" morphs like a Dynamic Island."
+      "Tone icons draw their own outline; toast.promise() closes the spinning arc into the success or error mark. variant=\"island\" morphs like a Dynamic Island."
     ],
     [
       "Reduced motion",
@@ -64,9 +64,15 @@
     ],
     [
       "options.action",
-      "{ label, onPress }",
+      "{ label, onPress, countdown? }",
       "—",
-      "Inline button (dismisses after press)."
+      "Inline button (dismisses after press). countdown puts the seconds left and an emptying ring in it, for Undo."
+    ],
+    [
+      "options.progress",
+      "number (0–1)",
+      "—",
+      "With toast.loading: the card fills up and shows the percentage. Send the same id again to move it."
     ],
     [
       "options.icon",
@@ -102,7 +108,7 @@
       "<Toaster> variant",
       "\"default\" | \"rich\" | \"minimal\" | \"island\"",
       "\"default\"",
-      "Cards with a tone glow, cards filled with the solid tone, compact inverted pills, or a black Dynamic Island capsule that springs open, morphs between toasts (tap to expand, swipe up to dismiss)."
+      "Plain cards, cards filled with the solid tone, compact inverted pills, or a black Dynamic Island capsule that springs open, morphs between toasts (tap to expand, swipe up to dismiss)."
     ],
     [
       "<Toaster> duration",

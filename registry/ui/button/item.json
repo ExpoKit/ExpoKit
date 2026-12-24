@@ -3,17 +3,25 @@
   "title": "Button",
   "tier": "free",
   "category": "Buttons",
-  "description": "Spring press feedback, eleven variants — including a two-tone gradient, a coloured glow and an elevated surface — four sizes, icons and a loading state. Pass any colour and every tinted variant follows it.",
-  "summary": "A button that springs down on press, in eleven variants including gradient and glow.",
+  "description": "A flat, quiet button with spring press feedback, four sizes, icons and a loading state. When the label changes, the new one rises into place. Pass any colour and every tinted variant follows it.",
+  "summary": "A clear, responsive action with a spring press and labels that change smoothly.",
   "usage": "import { Button } from '@/components/ui/button';\n\n<Button variant=\"accent\" size=\"lg\" block onPress={checkout}>\n  Continue to payment\n</Button>",
   "behavior": [
     [
       "Touch",
-      "Scales down with a spring on press-in and bounces back on release. loading swaps the label for a spinner and blocks presses."
+      "Sinks to 97% with a soft wash while held. loading swaps the left icon for a spinner and blocks presses."
+    ],
+    [
+      "Motion",
+      "A new label or the spinner fades and rises 8pt into place, on the native driver."
     ],
     [
       "Haptics",
       "Opt-in light impact on press with haptics; off by default."
+    ],
+    [
+      "Reduced motion",
+      "No squish or rise; the wash and the fade stay."
     ],
     [
       "Screen readers",
@@ -32,7 +40,7 @@
       "variant",
       "\"primary\" | \"accent\" | \"secondary\" | \"outline\" | \"ghost\" | \"soft\" | \"destructive\" | \"link\" | \"gradient\" | \"glow\" | \"elevated\"",
       "\"primary\"",
-      "Solid primary / accent / secondary / danger fill, bordered outline, transparent ghost, tinted soft, underlined link, two-tone gradient, accent with a coloured glow, or a raised elevated surface."
+      "The look: solid (primary, accent, destructive, gradient, glow, elevated), quiet (secondary, soft, outline, ghost) or a text link."
     ],
     [
       "size",
@@ -92,7 +100,7 @@
       "style",
       "StyleProp<ViewStyle>",
       "—",
-      "Style for the outer animated wrapper (margins, alignment); the pressable surface keeps its own."
+      "Style for the outer wrapper (margins, alignment); the pressable surface keeps its own."
     ],
     [
       "className",

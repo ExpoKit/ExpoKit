@@ -3,7 +3,7 @@
   "title": "Accordion",
   "tier": "free",
   "category": "Display",
-  "description": "Collapsible sections whose content is measured, so any height springs open smoothly — with a rotating chevron, fade-and-drop content, single or multiple mode, and default, bordered or separated-card styles.",
+  "description": "Collapsible sections whose content is measured, so any height springs open smoothly — with a rotating chevron, fade-and-drop content, single or multiple mode, and default, bordered, separated-card or split styles.",
   "summary": "Sections spring open to their measured height while the chevron turns.",
   "aliases": [
     "collapsible",
@@ -58,9 +58,9 @@
     ],
     [
       "variant",
-      "\"default\" | \"bordered\" | \"separated\"",
+      "\"default\" | \"bordered\" | \"separated\" | \"split\"",
       "\"default\"",
-      "Divided list, one bordered box, or separate cards."
+      "Divided list, one bordered box, separate cards, or a list the open row breaks out of."
     ],
     [
       "accent",

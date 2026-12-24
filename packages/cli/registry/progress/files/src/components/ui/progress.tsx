@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Platform,
   AccessibilityInfo,
@@ -10,7 +10,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, Path, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Path, Polygon } from 'react-native-svg';
 
 import { cnProps, alpha, motion, readableOn, useKit } from '@/lib/kit';
 
@@ -31,7 +31,7 @@ export interface ProgressProps {
   /** Number of segments for the `steps` variant (default 4). */
   steps?: number | undefined;
   size?: ProgressSize | undefined;
-  /** Fill colour (default: theme accent). Fills are solid; tracks and glows are tints of it. */
+  /** Fill colour (default: theme accent). Fills are solid; tracks are tints of it. */
   color?: string | undefined;
   trackColor?: string | undefined;
   /** Caption above a linear / steps bar, or under the ring. */
@@ -44,6 +44,8 @@ export interface ProgressProps {
   celebrate?: boolean | undefined;
   /** Animated diagonal stripes on the linear fill, for "processing" states. */
   striped?: boolean | undefined;
+  /** The linear fill ripples as it goes, for a download or a sync that is under way. */
+  wavy?: boolean | undefined;
   style?: StyleProp<ViewStyle> | undefined;
   /** Tailwind classes on the root (NativeWind / Uniwind). */
   className?: string | undefined;
@@ -91,7 +93,7 @@ function useBecameTrue(on: boolean) {
 }
 
 /**
- * Progress in three shapes — a solid bar with a soft glowing head (determinate, indeterminate or
+ * Progress in three shapes — a solid bar (determinate, indeterminate or
  * striped), an SVG ring whose percentage counts up and morphs into a check, and segmented steps that pop
  * as they fill. Reaching `max` plays a short success moment. Transforms run on the native driver.
  */
@@ -109,6 +111,7 @@ export function Progress({
   formatValue,
   celebrate = true,
   striped = false,
+  wavy = false,
   style,
     className,
 }: ProgressProps) {
@@ -144,7 +147,6 @@ export function Progress({
           format={formatValue ? () => text : undefined}
           fg={colors.foreground}
           done={done}
-          reduce={reduce}
         />
         {label ? <Text style={[styles.ringLabel, ff, { color: colors.mutedForeground }]}>{label}</Text> : null}
       </View>
@@ -180,6 +182,8 @@ export function Progress({
           finished={complete}
           reduce={reduce}
         />
+      ) : wavy && !unknown ? (
+        <Wave ratio={ratio} height={BAR[size]} tint={tint} track={track} still={reduce || complete} />
       ) : (
         <Bar
           ratio={ratio}
@@ -193,22 +197,6 @@ export function Progress({
         />
       )}
     </View>
-  );
-}
-
-/** Soft radial light in the fill colour, fading to transparent. */
-function Glow({ size, color, id }: { size: number; color: string; id: string }) {
-  return (
-    <Svg width={size} height={size}>
-      <Defs>
-        <RadialGradient id={id} cx="50%" cy="50%" r="50%">
-          <Stop offset="0" stopColor={color} stopOpacity={0.6} />
-          <Stop offset="0.45" stopColor={color} stopOpacity={0.22} />
-          <Stop offset="1" stopColor={color} stopOpacity={0} />
-        </RadialGradient>
-      </Defs>
-      <Circle cx={size / 2} cy={size / 2} r={size / 2} fill={`url(#${id})`} />
-    </Svg>
   );
 }
 
@@ -274,6 +262,57 @@ function DrawnCheck({ color, size, ring = true }: { color: string; size: number;
   );
 }
 
+/** A travelling wave up to the value, then a flat track. Both parts only ever slide, so it stays on the native driver. */
+function Wave({ ratio, height, tint, track, still }: { ratio: number; height: number; tint: string; track: string; still: boolean }) {
+  const [width, setWidth] = useState(0);
+  const [fill] = useState(() => new Animated.Value(ratio));
+  const [travel] = useState(() => new Animated.Value(0));
+  const amp = height * 0.6;
+  const tall = height + amp * 2;
+  const period = height * 5.5;
+  const head = Math.max(4, height * 0.6);
+
+  useEffect(() => {
+    Animated.spring(fill, { toValue: ratio, useNativeDriver: true, ...motion.gentle }).start();
+  }, [ratio, fill]);
+  useEffect(() => {
+    if (still) return;
+    travel.setValue(0);
+    // Web has no native driver, and Animated.loop then plays a native-driver timing only once.
+    const loop = Animated.loop(Animated.timing(travel, { toValue: 1, duration: 1100, easing: Easing.linear, useNativeDriver: Platform.OS !== 'web' }));
+    loop.start();
+    return () => loop.stop();
+  }, [still, travel]);
+
+  const d = useMemo(() => {
+    let path = `M0 ${tall / 2}`;
+    for (let x = 0; x < width + period * 2; x += period) path += `q${period / 4} ${-amp * 2} ${period / 2} 0t${period / 2} 0`;
+    return path;
+  }, [width, period, amp, tall]);
+  const slide = (from: number, to: number) => [{ translateX: fill.interpolate({ inputRange: [0, 1], outputRange: [from, to], extrapolate: 'clamp' }) }];
+  return (
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={[styles.wave, { height: tall }]}>
+      {width > 0 ? (
+        <>
+          <Animated.View style={[styles.wavePart, { width, transform: slide(-width, 0) }]}>
+            <Animated.View style={{ transform: slide(width, 0) }}>
+              <Animated.View style={{ transform: [{ translateX: travel.interpolate({ inputRange: [0, 1], outputRange: [-period, 0] }) }] }}>
+                <Svg width={width + period * 2} height={tall}>
+                  <Path d={d} stroke={tint} strokeWidth={height * 0.7} fill="none" />
+                </Svg>
+              </Animated.View>
+            </Animated.View>
+          </Animated.View>
+          <Animated.View style={[styles.wavePart, styles.waveRest, { width, transform: slide(head * 2, width + head * 2) }]}>
+            <View style={{ height, borderRadius: height / 2, backgroundColor: track }} />
+          </Animated.View>
+          <Animated.View style={[styles.wavePart, { width: head, borderRadius: head / 2, backgroundColor: tint, transform: slide(0, width - head) }]} />
+        </>
+      ) : null}
+    </View>
+  );
+}
+
 function Bar({
   ratio,
   unknown,
@@ -294,7 +333,6 @@ function Bar({
   reduce: boolean;
 }) {
   const { radius } = useKit();
-  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const [width, setWidth] = useState(0);
   // All native-driven: they only feed transform / opacity.
   const [fill] = useState(() => new Animated.Value(ratio));
@@ -364,7 +402,6 @@ function Bar({
   }, [stripesOn, reduce, stripe]);
 
   const corner = radius.capsule(height);
-  const glow = Math.max(18, height * 3.4);
   const comet = width * 0.42;
   const period = Math.max(10, height * 2.2);
 
@@ -372,25 +409,6 @@ function Bar({
   const translateX = unknown
     ? sweep.interpolate({ inputRange: [0, 1], outputRange: [-comet, width] })
     : fill.interpolate({ inputRange: [0, 1], outputRange: [-width, 0] });
-  const glowX = unknown
-    ? sweep.interpolate({
-        inputRange: [0, 1],
-        outputRange: [-height / 2 - glow / 2, width + comet - height / 2 - glow / 2],
-      })
-    : fill.interpolate({
-        inputRange: [0, 1],
-        outputRange: [-height / 2 - glow / 2, width - height / 2 - glow / 2],
-      });
-  const glowOpacity = unknown
-    ? sweep.interpolate({
-        inputRange: [0, 0.15, 0.8, 1],
-        outputRange: [0, 1, 1, 0],
-      })
-    : fill.interpolate({
-        inputRange: [0, 0.03, 1],
-        outputRange: [0, 1, 1],
-        extrapolate: 'clamp',
-      });
 
   return (
     <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={styles.barWrap}>
@@ -407,21 +425,7 @@ function Bar({
               },
             ]}
           >
-            {unknown ? (
-              // The sweeping comet's tail fades out in the same colour (alpha only, no second hue).
-              <Svg width={comet} height={height} style={StyleSheet.absoluteFill}>
-                <Defs>
-                  <LinearGradient id={`${id}fill`} x1="0" y1="0" x2="1" y2="0">
-                    <Stop offset="0" stopColor={tint} stopOpacity={0} />
-                    <Stop offset="0.6" stopColor={tint} stopOpacity={0.85} />
-                    <Stop offset="1" stopColor={tint} stopOpacity={1} />
-                  </LinearGradient>
-                </Defs>
-                <Rect width="100%" height="100%" fill={`url(#${id}fill)`} />
-              </Svg>
-            ) : (
-              <View style={[StyleSheet.absoluteFill, { backgroundColor: tint }]} />
-            )}
+            <View style={[StyleSheet.absoluteFill, { borderRadius: corner, backgroundColor: tint }]} />
             {stripesOn ? (
               <Animated.View
                 style={[
@@ -469,29 +473,6 @@ function Bar({
           </Animated.View>
         ) : null}
       </View>
-      {width > 0 ? (
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            styles.glow,
-            {
-              top: (height - glow) / 2,
-              opacity: glowOpacity,
-              transform: [
-                { translateX: glowX },
-                {
-                  scale: flash.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [1, 1.7],
-                  }),
-                },
-              ],
-            },
-          ]}
-        >
-          <Glow size={glow} color={tint} id={`${id}glow`} />
-        </Animated.View>
-      ) : null}
     </View>
   );
 }
@@ -682,7 +663,6 @@ function Ring({
   format,
   fg,
   done,
-  reduce,
 }: {
   ratio: number;
   unknown: boolean;
@@ -693,24 +673,17 @@ function Ring({
   format?: (() => string) | undefined;
   fg: string;
   done: boolean;
-  reduce: boolean;
 }) {
   const { d, w, font } = RING[size];
   const kit = useKit();
   const ff = kit.font.family ? { fontFamily: kit.font.family } : null;
-  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const r = (d - w) / 2;
   const c = 2 * Math.PI * r;
-  const glow = Math.max(14, w * 3.4);
   const target = unknown ? 0.25 : ratio;
-  // `fill` drives the SVG stroke (JS driver). `turn` mirrors it on the native driver to carry the
-  // glowing dot, and `spin` / `morph` / `flash` are native too — each on its own view.
+  // `fill` drives the SVG stroke (JS driver). `spin` and `morph` are native.
   const [fill] = useState(() => new Animated.Value(target));
-  const [turn] = useState(() => new Animated.Value(target));
   const [spin] = useState(() => new Animated.Value(0));
   const [morph] = useState(() => new Animated.Value(done ? 1 : 0));
-  const [flash] = useState(() => new Animated.Value(0));
-  const celebrated = useBecameTrue(done);
 
   useEffect(() => {
     Animated.parallel([
@@ -719,13 +692,8 @@ function Ring({
         useNativeDriver: false,
         ...motion.gentle,
       }),
-      Animated.spring(turn, {
-        toValue: target,
-        useNativeDriver: true,
-        ...motion.gentle,
-      }),
     ]).start();
-  }, [target, fill, turn]);
+  }, [target, fill]);
 
   useEffect(() => {
     Animated.spring(morph, {
@@ -734,24 +702,6 @@ function Ring({
       ...motion.snappy,
     }).start();
   }, [done, morph]);
-
-  useEffect(() => {
-    if (!celebrated || reduce) return;
-    flash.setValue(0);
-    Animated.sequence([
-      Animated.timing(flash, {
-        toValue: 1,
-        duration: 160,
-        useNativeDriver: true,
-      }),
-      Animated.timing(flash, {
-        toValue: 0,
-        duration: 620,
-        easing: Easing.inOut(Easing.quad),
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, [celebrated, reduce, flash]);
 
   useEffect(() => {
     spin.setValue(0);
@@ -778,10 +728,6 @@ function Ring({
     inputRange: [0, 1],
     outputRange: ['0deg', '360deg'],
   });
-  const dotTurn = turn.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0deg', '360deg'],
-  });
 
   return (
     <View style={{ width: d, height: d }}>
@@ -803,33 +749,6 @@ function Ring({
             />
           </Svg>
         </View>
-        {/* The glowing dot rides the end of the arc. */}
-        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { transform: [{ rotate: dotTurn }] }]}>
-          <Animated.View
-            style={[
-              styles.ringDot,
-              {
-                left: d / 2 - glow / 2,
-                top: w / 2 - glow / 2,
-                opacity: turn.interpolate({
-                  inputRange: [0, 0.02, 1],
-                  outputRange: [0, 1, 1],
-                  extrapolate: 'clamp',
-                }),
-                transform: [
-                  {
-                    scale: flash.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: [1, 1.8],
-                    }),
-                  },
-                ],
-              },
-            ]}
-          >
-            <Glow size={glow} color={tint} id={`${id}dot`} />
-          </Animated.View>
-        </Animated.View>
       </Animated.View>
       {showValue && !unknown ? (
         <View style={[StyleSheet.absoluteFill, styles.center]} pointerEvents="none">
@@ -870,6 +789,9 @@ function Ring({
 }
 
 const styles = StyleSheet.create({
+  wave: { overflow: 'hidden' },
+  wavePart: { position: 'absolute', left: 0, top: 0, bottom: 0, overflow: 'hidden' },
+  waveRest: { justifyContent: 'center' },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -884,13 +806,11 @@ const styles = StyleSheet.create({
   track: { overflow: 'hidden', alignSelf: 'stretch' },
   fill: { overflow: 'hidden' },
   stripes: { position: 'absolute', top: 0, bottom: 0 },
-  glow: { position: 'absolute', left: 0 },
   steps: { flexDirection: 'row', alignSelf: 'stretch' },
   segment: { flex: 1, overflow: 'hidden' },
   segmentFill: { transformOrigin: 'left center' },
   ringRoot: { alignItems: 'center', alignSelf: 'flex-start', gap: 8 },
   ringLabel: { fontSize: 13, fontWeight: '400' },
-  ringDot: { position: 'absolute' },
   center: { alignItems: 'center', justifyContent: 'center' },
   startAtTop: { transform: [{ rotate: '-90deg' }] },
   ringValue: {

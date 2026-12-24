@@ -3,8 +3,8 @@
   "title": "Alert",
   "tier": "free",
   "category": "Feedback",
-  "description": "Inline banner with a living icon that draws itself inside a halo, a neutral card surface, and primary + secondary actions. Optional auto-dismiss shows the time left as a hairline draining along the bottom (pauses while touched), and on dismiss it collapses smoothly so content below glides up.",
-  "summary": "An inline banner whose icon draws itself inside a halo, with an optional draining timer.",
+  "description": "Inline banner with an icon that draws itself, a neutral card surface, and primary + secondary actions. Optional auto-dismiss shows the time left as a hairline draining along the bottom (pauses while touched), and on dismiss it collapses smoothly so content below glides up.",
+  "summary": "An inline banner whose icon draws itself, with an optional draining timer.",
   "aliases": [
     "callout",
     "inline-alert",
@@ -14,7 +14,7 @@
   "behavior": [
     [
       "Motion",
-      "On appear the icon outline draws, the glyph springs in and the halo ripples once. Dismissing collapses the height so content below glides up."
+      "On appear the icon outline draws and the glyph springs in. Dismissing collapses the height so content below glides up."
     ],
     [
       "Touch",
@@ -22,7 +22,7 @@
     ],
     [
       "Reduced motion",
-      "The icon draw, glyph pop and halo ripple jump straight to their finished state."
+      "The icon draw and glyph pop jump straight to their finished state."
     ],
     [
       "Haptics",
@@ -73,19 +73,19 @@
       "action",
       "{ label, onPress } | ReactNode",
       "—",
-      "One action: a tone pill under the text, or an inline pill on the right in the compact layout."
+      "One action: a button under the text, or an inline pill on the right in the compact layout."
     ],
     [
       "actions",
       "{ primary: { label, onPress }, secondary?: { label, onPress } }",
       "—",
-      "Pill pair on the bottom row; primary is filled with the tone."
+      "Pill pair on the bottom row; primary is filled in the text colour."
     ],
     [
       "icon",
       "ReactNode | false",
       "living tone icon",
-      "Custom icon (shown in the halo) or none."
+      "Custom icon or none."
     ],
     [
       "dismissible",

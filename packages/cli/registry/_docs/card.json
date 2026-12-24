@@ -9,7 +9,7 @@
   "files": [
     "src/components/ui/card.tsx"
   ],
-  "summary": "A composable card that springs down on press, with a spotlight that follows your finger.",
+  "summary": "A composable card that springs down on press.",
   "props": [
     [
       "variant",
@@ -122,14 +122,14 @@
       "code": "import { Text, View } from 'react-native';\nimport { Card } from '@/components/ui/card';\nimport { Button } from '@/components/ui/button';\nimport { useKit } from '@/lib/kit';\n\n/** Controls stop at iOS's largest standard text size; content text stays uncapped. */\nconst FONT_CAP = 1.35;\n\nexport default function Default() {\n  const { colors } = useKit();\n  return (\n    <Card>\n      <Card.Header action={<Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 18, color: colors.mutedForeground }}>⋯</Text>}>\n        <Card.Title>Invite your team</Card.Title>\n        <Card.Description>Collaborators can edit boards, leave comments and see version history.</Card.Description>\n      </Card.Header>\n      <Card.Content>\n        <Text style={{ fontSize: 13, color: colors.mutedForeground }}>3 of 10 seats used on the Starter plan</Text>\n      </Card.Content>\n      <Card.Footer>\n        <Button variant=\"outline\" size=\"sm\">Copy link</Button>\n        <Button variant=\"accent\" size=\"sm\">Send invites</Button>\n      </Card.Footer>\n    </Card>\n  );\n}\n"
     },
     {
-      "name": "Variants",
-      "title": "Variants",
-      "code": "import { Text, View } from 'react-native';\nimport { Card } from '@/components/ui/card';\n\nexport default function Variants() {\n  return (\n    <View style={{ gap: 12 }}>\n      {(['default', 'outline', 'elevated'] as const).map((variant) => (\n        <Card key={variant} variant={variant} padding={16}>\n          <Card.Header>\n            <Card.Title>{variant[0].toUpperCase() + variant.slice(1)}</Card.Title>\n            <Card.Description>variant=&quot;{variant}&quot;</Card.Description>\n          </Card.Header>\n        </Card>\n      ))}\n    </View>\n  );\n}\n"
-    },
-    {
       "name": "SelectablePlans",
       "title": "Selectable Plans",
       "code": "import React, { useState } from 'react';\nimport { Text, View } from 'react-native';\nimport { Card } from '@/components/ui/card';\nimport { useKit } from '@/lib/kit';\n\nexport default function SelectablePlans() {\n  const { colors } = useKit();\n  const [plan, setPlan] = useState('pro');\n  const plans = [\n    { id: 'starter', name: 'Starter', price: 'Free', note: 'For side projects' },\n    { id: 'pro', name: 'Pro', price: '₹499/mo', note: 'Unlimited boards and history' },\n    { id: 'team', name: 'Team', price: '₹1,499/mo', note: 'Roles, SSO and audit log' },\n  ];\n  return (\n    <View style={{ gap: 10 }}>\n      {plans.map((p) => (\n        <Card\n          key={p.id}\n          variant=\"outline\"\n          padding={16}\n          highlight=\"border\"\n          onPress={() => setPlan(p.id)}\n          accessibilityLabel={`${p.name} plan`}\n          style={plan === p.id ? { borderColor: colors.accent, borderWidth: 1.5 } : undefined}\n        >\n          <Card.Header action={<Text style={{ fontWeight: '400', color: plan === p.id ? colors.accent : colors.mutedForeground }}>{p.price}</Text>}>\n            <Card.Title>{p.name}</Card.Title>\n            <Card.Description>{p.note}</Card.Description>\n          </Card.Header>\n        </Card>\n      ))}\n    </View>\n  );\n}\n"
+    },
+    {
+      "name": "Listing",
+      "title": "Listing",
+      "code": "import React, { useState } from 'react';\nimport { Text, View } from 'react-native';\nimport { Card } from '@/components/ui/card';\nimport { Button } from '@/components/ui/button';\nimport { useKit } from '@/lib/kit';\n\n// The demo's original photographs, served by Unsplash in this standalone example.\nconst editorialUrls = {\n  \"pink-villa\": \"https://images.unsplash.com/photo-1691950202275-05b7c7ee9af3?\"\n} as const;\ntype EditorialPhotoName = keyof typeof editorialUrls;\nconst editorialPhotoUri = (name: EditorialPhotoName, w = 900, h = 750) =>\n  `${editorialUrls[name]}auto=format&fit=crop&w=${w}&h=${h}&q=85`;\n\nconst editorialPhoto = (name: EditorialPhotoName, w?: number, h?: number) => ({ uri: editorialPhotoUri(name, w, h) });\n\nexport default function Listing() {\n  const { colors } = useKit();\n  const [saved, setSaved] = useState(false);\n  return (\n    <Card>\n      <Card.Media source={editorialPhoto('pink-villa', 700, 440)} height={210} accessibilityLabel=\"Pink villa with a blue door\" />\n      <Card.Header action={<Text style={{ fontSize: 17, color: colors.foreground }}>$210</Text>}>\n        <Card.Title>Pink villa, Nassau</Card.Title>\n        <Card.Description>2 bedrooms, 5 minutes from the beach</Card.Description>\n      </Card.Header>\n      <Card.Footer>\n        <Button style={{ flex: 1 }}>Reserve</Button>\n        <Button variant=\"outline\" onPress={() => setSaved(!saved)}>{saved ? 'Saved' : 'Save'}</Button>\n      </Card.Footer>\n    </Card>\n  );\n}\n"
     }
   ]
 }

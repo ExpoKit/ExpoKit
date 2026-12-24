@@ -15,10 +15,10 @@ import {
 import { cnProps, alpha, motion, readableOn, useKit, usePanResponder } from '@/lib/kit';
 
 /**
- * Tabs are underline tabs with content panes. `pill` and `soft` are @deprecated and render as
+ * Tabs are underline tabs with content panes; `title` sets the labels as big page titles without a line. `pill` and `soft` are @deprecated and render as
  * `underline` — use SegmentedControl for a pill switch.
  */
-export type TabsVariant = 'underline' | 'pill' | 'soft';
+export type TabsVariant = 'underline' | 'title' | 'pill' | 'soft';
 
 export interface TabItem {
   value: string;
@@ -38,7 +38,7 @@ export interface TabsProps {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
-  /** @deprecated Only `underline` remains; `pill` and `soft` render as `underline`. */
+  /** `title`: labels as big page titles, no underline. `pill` and `soft` are deprecated and render as `underline`. */
   variant?: TabsVariant;
   /** 'sm' 36pt · 'md' 44pt tall. */
   size?: 'sm' | 'md';
@@ -83,6 +83,7 @@ export function Tabs({
   value,
   defaultValue,
   onValueChange,
+  variant,
   size = 'md',
   scrollable,
   swipeable = true,
@@ -100,7 +101,8 @@ export function Tabs({
   const active = value ?? inner;
   const index = Math.max(0, items.findIndex((t) => t.value === active));
   const hasContent = items.some((t) => t.content !== undefined);
-  const mode: 'fill' | 'auto' | 'scroll' = scrollable === true ? 'scroll' : scrollable === false ? 'fill' : 'auto';
+  const titled = variant === 'title';
+  const mode: 'fill' | 'auto' | 'scroll' = scrollable === true || (titled && scrollable === undefined) ? 'scroll' : scrollable === false ? 'fill' : 'auto';
 
   // ---- measurements ----
   const tabs = useRef<Box[]>([]);
@@ -328,7 +330,8 @@ export function Tabs({
           active={i === index}
           mode={mode}
           height={h}
-          fontSize={size === 'sm' ? 13.5 : 14.5}
+          titled={titled}
+          fontSize={titled ? (size === 'sm' ? 20 : 26) : size === 'sm' ? 13.5 : 14.5}
           tint={tint}
           reduce={reduce}
           onPress={() => select(t)}
@@ -336,7 +339,7 @@ export function Tabs({
           onLabelLayout={onLabelLayout(i)}
         />
       ))}
-      <Animated.View
+      {titled ? null : <Animated.View
         pointerEvents="none"
         style={[
           styles.underline,
@@ -349,7 +352,7 @@ export function Tabs({
             borderTopRightRadius: radius.capsule(UNDERLINE * 2),
           },
         ]}
-      />
+      />}
     </View>
   );
 
@@ -396,7 +399,7 @@ export function Tabs({
     <View {...cnProps(className)} style={style}>
       <View
         onLayout={(e) => setBarW(e.nativeEvent.layout.width)}
-        style={{ borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: hairline }}
+        style={titled ? null : { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: hairline }}
       >
         <ScrollView
           ref={scrollRef}
@@ -421,6 +424,7 @@ interface TabProps {
   mode: 'fill' | 'auto' | 'scroll';
   height: number;
   fontSize: number;
+  titled: boolean;
   tint: string;
   reduce: boolean;
   onPress: () => void;
@@ -428,7 +432,7 @@ interface TabProps {
   onLabelLayout: (e: LayoutChangeEvent) => void;
 }
 
-function Tab({ item, active, mode, height, fontSize, tint, reduce, onPress, onLayout, onLabelLayout }: TabProps) {
+function Tab({ item, active, mode, height, fontSize, titled, tint, reduce, onPress, onLayout, onLabelLayout }: TabProps) {
   const { colors, font } = useKit();
   const ff = font.family ? { fontFamily: font.family } : null;
   const [a] = useState(() => new Animated.Value(active ? 1 : 0)); // label colour (JS)
@@ -459,7 +463,7 @@ function Tab({ item, active, mode, height, fontSize, tint, reduce, onPress, onLa
       hitSlop={slop ? { top: slop, bottom: slop } : undefined}
       style={[
         styles.tab,
-        { minHeight: height, paddingHorizontal: mode === 'fill' ? 8 : 14, opacity: item.disabled ? 0.4 : 1 },
+        { minHeight: height, paddingLeft: titled ? 0 : mode === 'fill' ? 8 : 14, paddingRight: titled ? 18 : mode === 'fill' ? 8 : 14, opacity: item.disabled ? 0.4 : 1 },
         mode === 'fill' && styles.fill,
         mode === 'auto' && styles.grow,
       ]}
@@ -467,7 +471,7 @@ function Tab({ item, active, mode, height, fontSize, tint, reduce, onPress, onLa
       {/* Measured: the underline spans exactly this (icon + label). */}
       <Animated.View onLayout={onLabelLayout} style={[styles.labelRow, { transform: [{ scale: press }] }]}>
         {icon}
-        <Animated.Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} style={[styles.label, ff, { color, fontSize }]}>
+        <Animated.Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} style={[styles.label, ff, titled && styles.title, { color, fontSize }]}>
           {item.label}
         </Animated.Text>
       </Animated.View>
@@ -536,6 +540,7 @@ const styles = StyleSheet.create({
   tab: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   label: { fontWeight: '400', letterSpacing: -0.1, includeFontPadding: false, textAlignVertical: 'center' },
+  title: { letterSpacing: -0.8 },
   underline: { position: 'absolute', bottom: 0, height: UNDERLINE },
   badge: { minWidth: 18, minHeight: 18, paddingHorizontal: 5, alignItems: 'center', justifyContent: 'center' },
   badgeText: { fontSize: 11, fontWeight: '400', fontVariant: ['tabular-nums'], includeFontPadding: false, textAlignVertical: 'center' },

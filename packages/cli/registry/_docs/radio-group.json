@@ -9,7 +9,7 @@
   "files": [
     "src/components/ui/radio-group.tsx"
   ],
-  "summary": "The dot springs in with a ripple; cards light up and draw a check badge.",
+  "summary": "The dot springs in with a ripple; on cards, one border glides to your choice.",
   "props": [
     [
       "options",
@@ -31,9 +31,9 @@
     ],
     [
       "variant",
-      "\"default\" | \"card\" | \"segmented-list\"",
+      "\"default\" | \"card\" | \"segmented-list\" | \"poll\"",
       "\"default\"",
-      "Radio dots, selectable cards or a grouped list with ticks."
+      "Radio dots, selectable cards, a grouped list with ticks, or a poll whose answers turn into result bars."
     ],
     [
       "direction",
@@ -60,6 +60,18 @@
       "Disable the whole group (or per option)."
     ],
     [
+      "options[].details",
+      "ReactNode",
+      "—",
+      "Card variant: opens inside the card while it is chosen."
+    ],
+    [
+      "options[].votes",
+      "number",
+      "0",
+      "Poll variant: votes so far, without this person's own."
+    ],
+    [
       "style",
       "StyleProp<ViewStyle>",
       "—",
@@ -79,7 +91,7 @@
     ],
     [
       "Motion",
-      "The selected dot pops on a bouncy spring with a ripple ring. Cards tint their border and pop a self-drawing check; the list variant draws a tick."
+      "The selected dot pops on a bouncy spring with a ripple ring. On cards one border stretches across to the chosen card and a check draws itself; the list variant slides its highlight and draws a tick. With Reduce Motion they jump."
     ],
     [
       "Haptics",
@@ -98,11 +110,6 @@
       "code": "import { RadioGroup } from '@/components/ui/radio-group';\n\nexport default function Default() {\n  return (\n    <RadioGroup\n      defaultValue=\"standard\"\n      options={[\n        { value: 'standard', label: 'Standard shipping', description: '4–6 business days · Free' },\n        { value: 'express', label: 'Express', description: '1–2 business days · ₹99' },\n        { value: 'pickup', label: 'Pick up in store', description: 'Ready in 2 hours' },\n      ]}\n    />\n  );\n}\n"
     },
     {
-      "name": "Horizontal",
-      "title": "Horizontal",
-      "code": "import React, { useState } from 'react';\nimport { RadioGroup } from '@/components/ui/radio-group';\n\nexport default function Horizontal() {\n  const [size, setSize] = useState('m');\n  return (\n    <RadioGroup\n      direction=\"horizontal\"\n      value={size}\n      onValueChange={setSize}\n      accessibilityLabel=\"Cup size\"\n      options={[\n        { value: 's', label: 'Small' },\n        { value: 'm', label: 'Medium' },\n        { value: 'l', label: 'Large' },\n      ]}\n    />\n  );\n}\n"
-    },
-    {
       "name": "Cards",
       "title": "Cards",
       "code": "import { RadioGroup } from '@/components/ui/radio-group';\n\nexport default function Cards() {\n  return (\n    <RadioGroup\n      variant=\"card\"\n      defaultValue=\"pro\"\n      options={[\n        { value: 'starter', label: 'Starter', description: 'For side projects', hint: '₹0' },\n        { value: 'pro', label: 'Pro', description: 'Unlimited projects, priority support', hint: '₹499/mo' },\n        { value: 'team', label: 'Team', description: 'Shared workspaces and SSO', hint: '₹1,499/mo' },\n      ]}\n    />\n  );\n}\n"
@@ -110,12 +117,22 @@
     {
       "name": "CardsHorizontal",
       "title": "Cards Horizontal",
-      "code": "import { Text } from 'react-native';\nimport { RadioGroup } from '@/components/ui/radio-group';\n\n/** Controls stop at iOS's largest standard text size; content text stays uncapped. */\nconst FONT_CAP = 1.35;\n\nexport default function CardsHorizontal() {\n  return (\n    <RadioGroup\n      variant=\"card\"\n      direction=\"horizontal\"\n      defaultValue=\"card\"\n      options={[\n        { value: 'card', label: 'Card', description: 'Visa ·· 4242', icon: <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 20 }}>💳</Text> },\n        { value: 'wallet', label: 'Wallet', description: 'Apple Pay', icon: <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 20 }}>📱</Text> },\n      ]}\n    />\n  );\n}\n"
+      "code": "import Svg, { Path } from 'react-native-svg';\nimport { RadioGroup } from '@/components/ui/radio-group';\nimport { useKit } from '@/lib/kit';\n\nfunction LineIcon({ d }: { d: string }) {\n  const { colors } = useKit();\n  return (\n    <Svg width={20} height={20} viewBox=\"0 0 24 24\" fill=\"none\">\n      <Path d={d} stroke={colors.foreground} strokeWidth={1.8} strokeLinecap=\"round\" strokeLinejoin=\"round\" />\n    </Svg>\n  );\n}\n\nexport default function CardsHorizontal() {\n  return (\n    <RadioGroup\n      variant=\"card\"\n      direction=\"horizontal\"\n      defaultValue=\"card\"\n      options={[\n        { value: 'card', label: 'Card', description: 'Visa ·· 4242', icon: <LineIcon d=\"M3 7.5A2.5 2.5 0 0 1 5.5 5h13A2.5 2.5 0 0 1 21 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5zM3 10h18M7 15h3\" /> },\n        { value: 'wallet', label: 'Wallet', description: 'Apple Pay', icon: <LineIcon d=\"M8.5 2.5h7a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM11 18.5h2\" /> },\n      ]}\n    />\n  );\n}\n"
     },
     {
       "name": "GroupedList",
       "title": "Grouped List",
       "code": "import { RadioGroup } from '@/components/ui/radio-group';\n\nexport default function GroupedList() {\n  return (\n    <RadioGroup\n      variant=\"segmented-list\"\n      defaultValue=\"system\"\n      accessibilityLabel=\"Appearance\"\n      options={[\n        { value: 'light', label: 'Light' },\n        { value: 'dark', label: 'Dark' },\n        { value: 'system', label: 'Automatic', description: 'Follows your device settings' },\n      ]}\n    />\n  );\n}\n"
+    },
+    {
+      "name": "Poll",
+      "title": "Poll",
+      "code": "import React, { useState } from 'react';\nimport { StyleSheet, Text, View } from 'react-native';\nimport { RadioGroup } from '@/components/ui/radio-group';\nimport { useKit } from '@/lib/kit';\n\nexport default function Poll() {\n  const { colors } = useKit();\n  const [vote, setVote] = useState<string>();\n  return (\n    <View style={{ gap: 14 }}>\n      <Text style={{ fontSize: 20, letterSpacing: -0.4, color: colors.foreground }}>Where should we meet on Friday?</Text>\n      <RadioGroup\n        variant=\"poll\"\n        value={vote}\n        onValueChange={setVote}\n        accessibilityLabel=\"Where should we meet on Friday?\"\n        options={[\n          { value: 'ramen', label: 'Ramen place', votes: 9 },\n          { value: 'park', label: 'Picnic in the park', votes: 5 },\n          { value: 'bowling', label: 'Bowling', votes: 3 },\n        ]}\n      />\n      <Text style={{ fontSize: 13, color: colors.mutedForeground }}>{vote ? '18 votes · tap another to change yours' : '17 votes · ends tonight'}</Text>\n    </View>\n  );\n}\n"
+    },
+    {
+      "name": "Delivery",
+      "title": "Delivery",
+      "code": "import { StyleSheet, Text, View } from 'react-native';\nimport { RadioGroup } from '@/components/ui/radio-group';\nimport { useKit } from '@/lib/kit';\n\nfunction Line({ left, right }: { left: string; right: string }) {\n  const { colors } = useKit();\n  return (\n    <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 9, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border }}>\n      <Text style={{ fontSize: 14, color: colors.mutedForeground }}>{left}</Text>\n      <Text style={{ fontSize: 14, color: colors.foreground }}>{right}</Text>\n    </View>\n  );\n}\n\nexport default function Delivery() {\n  return (\n    <RadioGroup\n      variant=\"card\"\n      defaultValue=\"today\"\n      accessibilityLabel=\"Delivery\"\n      options={[\n        { value: 'today', label: 'Today', hint: '₹99', details: <><Line left=\"Arrives\" right=\"6–8 pm\" /><Line left=\"Rider calls first\" right=\"Yes\" /></> },\n        { value: 'tomorrow', label: 'Tomorrow', hint: '₹49', details: <><Line left=\"Arrives\" right=\"9 am – 1 pm\" /><Line left=\"Change the slot\" right=\"Until 9 pm\" /></> },\n        { value: 'pickup', label: 'Collect it', hint: 'Free', details: <><Line left=\"Indiranagar store\" right=\"1.2 km\" /><Line left=\"Ready in\" right=\"2 hours\" /></> },\n      ]}\n    />\n  );\n}\n"
     }
   ]
 }

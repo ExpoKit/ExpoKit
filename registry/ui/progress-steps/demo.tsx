@@ -108,24 +108,6 @@ export function Compact() {
   );
 }
 
-/** Horizontal with short descriptions. */
-export function WithDescriptions() {
-  const [step, setStep] = useState(1);
-  return (
-    <View style={{ gap: 22 }}>
-      <ProgressSteps
-        current={step}
-        steps={[
-          { label: 'Profile', description: 'Name, photo' },
-          { label: 'Workspace', description: 'Invite team' },
-          { label: 'Plan', description: 'Free or Pro' },
-        ]}
-      />
-      <Buttons step={step} max={3} set={setStep} last="Create workspace" />
-    </View>
-  );
-}
-
 export function WithError() {
   const { colors } = useKit();
   return (

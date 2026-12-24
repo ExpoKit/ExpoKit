@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 
 import { ChipGroup } from '@/components/ui/chip-group';
 
@@ -12,32 +12,6 @@ export function Solid() {
       multiple
       defaultValue={['Vegan', 'Gluten-free']}
       options={['Vegan', 'Vegetarian', 'Gluten-free', 'Dairy-free', 'Nut-free', 'Halal']}
-    />
-  );
-}
-
-export function Outline() {
-  return (
-    <ChipGroup
-      variant="outline"
-      defaultValue={['Remote']}
-      options={['Remote', 'Hybrid', 'On-site']}
-    />
-  );
-}
-
-export function Soft() {
-  return (
-    <ChipGroup
-      variant="soft"
-      multiple
-      defaultValue={['open']}
-      options={[
-        { value: 'open', label: 'Open', count: 24 },
-        { value: 'review', label: 'In review', count: 7 },
-        { value: 'merged', label: 'Merged', count: 112 },
-        { value: 'closed', label: 'Closed', count: 3 },
-      ]}
     />
   );
 }
@@ -62,12 +36,24 @@ export function Scrollable() {
   );
 }
 
-export function Sizes() {
+/** Picked filters move to the front of the row. */
+export function SelectedFirst() {
   return (
-    <View style={{ gap: 12 }}>
-      <ChipGroup size="sm" multiple defaultValue={['S']} options={['XS', 'S', 'M', 'L']} />
-      <ChipGroup size="md" multiple defaultValue={['M']} options={['XS', 'S', 'M', 'L']} />
-      <ChipGroup size="lg" multiple defaultValue={['L']} options={['XS', 'S', 'M', 'L']} />
-    </View>
+    <ChipGroup
+      multiple
+      selectedFirst
+      defaultValue={['wifi']}
+      accessibilityLabel="Amenities"
+      options={[
+        { value: 'wifi', label: 'Wi-Fi', count: 214 },
+        { value: 'kitchen', label: 'Kitchen', count: 180 },
+        { value: 'pool', label: 'Pool', count: 36 },
+        { value: 'parking', label: 'Free parking', count: 97 },
+        { value: 'pets', label: 'Pets allowed', count: 52 },
+        { value: 'gym', label: 'Gym', count: 18 },
+        { value: 'desk', label: 'Desk', count: 121 },
+        { value: 'tub', label: 'Hot tub', count: 9 },
+      ]}
+    />
   );
 }

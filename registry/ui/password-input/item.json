@@ -61,6 +61,12 @@
       "Confirm-password mode: shows match / mismatch once the user types."
     ],
     [
+      "matchDots",
+      "boolean",
+      "false",
+      "With confirmOf: one dot per character that fills as you retype it and turns red where it differs."
+    ],
+    [
       "matchMessage / mismatchMessage",
       "string",
       "labels.passwordsMatch / labels.passwordsDontMatch",

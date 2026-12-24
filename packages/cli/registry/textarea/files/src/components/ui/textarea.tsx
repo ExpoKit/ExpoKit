@@ -19,7 +19,8 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { cnProps, alpha, motion, useKit } from '@/lib/kit';
 
-export type TextareaVariant = 'outlined' | 'filled';
+/** `lined` is a page of ruled paper: no box, a rule under every row, and new rules as you write. */
+export type TextareaVariant = 'outlined' | 'filled' | 'lined';
 
 export interface TextareaProps extends Omit<TextInputProps, 'style' | 'multiline'> {
   /** Optional label that rests on the first line and floats up on focus (FloatingInput feel). */
@@ -88,21 +89,20 @@ export const TEXTAREA_SIZES = {
 // content text scales all the way.
 const FONT_CAP = 1.35;
 const BORDER = 1.5;
-const HALO = 4;
 /** Font size of the static label used when `floatingLabel` is false. */
 const LABEL_ABOVE_FONT = { sm: 13, md: 14, lg: 14.5 };
 const RING = 20;
 const RING_STROKE = 2.5;
 const RING_R = (RING - RING_STROKE) / 2;
 const RING_C = 2 * Math.PI * RING_R;
-/** react-native-web draws its own focus rectangle; our border + halo is the focus indicator. */
+/** react-native-web draws its own focus rectangle; our border is the focus indicator. */
 const NO_WEB_OUTLINE = Platform.OS === 'web' ? ({ outlineStyle: 'none', outlineWidth: 0 } as object) : null;
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 /**
  * Multiline field that glides taller line by line between `minRows` and `maxRows`, with an
- * optional floating label, a focus halo, a counter that morphs into a progress ring near
+ * optional floating label, a border that draws itself on focus, a counter that morphs into a progress ring near
  * `maxLength`, and a `toolbar` slot for chat composers.
  */
 export const Textarea = forwardRef<ComponentRef<typeof TextInput>, TextareaProps>(function Textarea(
@@ -151,7 +151,8 @@ export const Textarea = forwardRef<ComponentRef<typeof TextInput>, TextareaProps
   const userInput = StyleSheet.flatten(inputStyle) ?? {};
   const userLabelColor = StyleSheet.flatten(labelStyle)?.color as string | undefined;
   const FONT = typeof userInput.fontSize === 'number' ? userInput.fontSize : S.font;
-  const LINE = typeof userInput.lineHeight === 'number' ? userInput.lineHeight : Math.round((FONT * S.line) / S.font);
+  const lined = variant === 'lined';
+  const LINE = typeof userInput.lineHeight === 'number' ? userInput.lineHeight : Math.round(((FONT * S.line) / S.font) * (lined ? 1.45 : 1));
   const corner = typeof userField.borderRadius === 'number' ? userField.borderRadius : radius.md;
   // The typed text is content, so it scales with the system text size (lineHeight too). Row maths use
   // the rendered line height, so rows, the resting label and the check stay on the lines.
@@ -178,8 +179,8 @@ export const Textarea = forwardRef<ComponentRef<typeof TextInput>, TextareaProps
   const text = value ?? inner;
   const floating = focused || text.length > 0;
   /** Label rendered inside the field (and floated); otherwise it sits above as static text. */
-  const inLabel = label && floatingLabel ? label : undefined;
-  const topLabel = label && !floatingLabel ? label : undefined;
+  const inLabel = label && floatingLabel && !lined ? label : undefined;
+  const topLabel = label && (!floatingLabel || lined) ? label : undefined;
   const isFocused = focused && editable;
   const over = maxLength !== undefined && text.length > maxLength;
   const ok = !error && !over && !!success;
@@ -192,13 +193,13 @@ export const Textarea = forwardRef<ComponentRef<typeof TextInput>, TextareaProps
   const hi = Math.max(lo, maxRows);
   const lines = Math.round((contentH ?? ROW) / ROW);
   const rows = Math.min(hi, Math.max(lo, lines));
-  const padTop = filled && inLabel ? S.padY + 14 : S.padY;
-  const padBottom = toolbar ? 4 : filled ? S.padY - 2 : S.padY;
+  const padX = lined ? BORDER : S.padX;
+  const padTop = lined ? 0 : filled && inLabel ? S.padY + 14 : S.padY;
+  const padBottom = lined ? 0 : toolbar ? 4 : filled ? S.padY - 2 : S.padY;
   const height = padTop + rows * ROW + padBottom + (toolbar ? toolbarH ?? 0 : 0) + BORDER * 2;
 
   const [grow] = useState(() => new Animated.Value(height)); // JS: height
   const [focus] = useState(() => new Animated.Value(0)); // JS: colours
-  const [glow] = useState(() => new Animated.Value(0)); // native: halo
   const [float] = useState(() => new Animated.Value(floating ? 1 : 0)); // native: label
   const [shake] = useState(() => new Animated.Value(0)); // native
   const [check] = useState(() => new Animated.Value(ok ? 1 : 0)); // native
@@ -221,10 +222,7 @@ export const Textarea = forwardRef<ComponentRef<typeof TextInput>, TextareaProps
 
   useEffect(() => {
     Animated.timing(focus, { toValue: isFocused ? 1 : 0, duration: 180, easing: Easing.out(Easing.quad), useNativeDriver: false }).start();
-    // Reduce Motion: the halo only fades (its scale is pinned below).
-    if (reduce) Animated.timing(glow, { toValue: isFocused ? 1 : 0, duration: 150, useNativeDriver: true }).start();
-    else Animated.spring(glow, { toValue: isFocused ? 1 : 0, useNativeDriver: true, ...motion.snappy }).start();
-  }, [isFocused, focus, glow, reduce]);
+  }, [isFocused, focus]);
 
   useEffect(() => {
     if (reduce) Animated.timing(check, { toValue: ok ? 1 : 0, duration: 150, useNativeDriver: true }).start();
@@ -248,7 +246,6 @@ export const Textarea = forwardRef<ComponentRef<typeof TextInput>, TextareaProps
   const bad = !!error || over;
   const active = bad ? colors.danger : tint;
   const rest = bad ? colors.danger : ok ? colors.success : ((userBorder as string | undefined) ?? (filled ? alpha(colors.input, 0) : colors.input));
-  const borderColor = focus.interpolate({ inputRange: [0, 1], outputRange: [rest, active] });
   const labelColor = focus.interpolate({
     inputRange: [0, 1],
     outputRange: [bad ? colors.danger : ok ? colors.success : (userLabelColor ?? colors.mutedForeground), active],
@@ -286,18 +283,6 @@ export const Textarea = forwardRef<ComponentRef<typeof TextInput>, TextareaProps
         </Animated.Text>
       ) : null}
       <View style={!editable && styles.disabled}>
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            styles.halo,
-            {
-              borderRadius: corner + HALO,
-              backgroundColor: active,
-              opacity: glow.interpolate({ inputRange: [0, 1], outputRange: [0, 0.18], extrapolate: 'clamp' }),
-              transform: [{ scale: glow.interpolate({ inputRange: [0, 1], outputRange: [reduce ? 1 : 0.98, 1] }) }],
-            },
-          ]}
-        />
         <Pressable onPress={() => inputRef.current?.focus()} disabled={!editable} accessible={false}>
           <Animated.View
             style={[
@@ -305,14 +290,17 @@ export const Textarea = forwardRef<ComponentRef<typeof TextInput>, TextareaProps
               {
                 height: grow,
                 borderRadius: radius.md,
-                backgroundColor: filled ? colors.muted : bg,
+                backgroundColor: lined ? 'transparent' : filled ? colors.muted : bg,
               },
               userField,
-              { borderColor },
+              { borderColor: lined ? 'transparent' : rest },
+              lined && styles.linedField,
             ]}
           >
+            {lined ? <Rules rows={rows} current={isFocused ? Math.min(lines, rows) : 0} row={ROW} color={bad ? colors.danger : colors.border} active={active} reduce={reduce} /> : null}
+            {lined || userField.borderWidth === 0 ? null : <FocusTrace on={isFocused} color={active} corner={corner} reduce={reduce} />}
             {/* Invisible mirror of the text: its height tells us how many lines to show, on every platform. */}
-            <View pointerEvents="none" style={[styles.mirrorBox, { left: S.padX - BORDER, right: S.padX - BORDER + (ok ? 28 : 0) }]}>
+            <View pointerEvents="none" style={[styles.mirrorBox, { left: padX - BORDER, right: padX - BORDER + (ok ? 28 : 0) }]}>
               <Text
                 allowFontScaling={props.allowFontScaling}
                 maxFontSizeMultiplier={props.maxFontSizeMultiplier}
@@ -354,8 +342,8 @@ export const Textarea = forwardRef<ComponentRef<typeof TextInput>, TextareaProps
                   lineHeight: LINE,
                   paddingTop: padTop,
                   paddingBottom: padBottom,
-                  paddingLeft: S.padX - BORDER,
-                  paddingRight: S.padX - BORDER + (ok ? 28 : 0),
+                  paddingLeft: padX - BORDER,
+                  paddingRight: padX - BORDER + (ok ? 28 : 0),
                 },
                 NO_WEB_OUTLINE,
               ]}
@@ -383,6 +371,8 @@ export const Textarea = forwardRef<ComponentRef<typeof TextInput>, TextareaProps
                   },
                 ]}
               >
+                <View style={[styles.notched, !filled && styles.notchedOut]}>
+                  {!filled ? <View style={[styles.notch, { backgroundColor: bg }]} /> : null}
                 <Animated.Text
                   maxFontSizeMultiplier={FONT_CAP}
                   numberOfLines={1}
@@ -391,10 +381,7 @@ export const Textarea = forwardRef<ComponentRef<typeof TextInput>, TextareaProps
                     ff,
                     {
                       fontSize: S.font,
-                      // The notch: the label paints the surface over the border, so it matches the rendered width.
-                      backgroundColor: filled ? 'transparent' : bg,
                       paddingHorizontal: filled ? 0 : 5,
-                      marginLeft: filled ? 0 : -5,
                     },
                     labelStyle,
                     { color: labelColor },
@@ -402,6 +389,7 @@ export const Textarea = forwardRef<ComponentRef<typeof TextInput>, TextareaProps
                 >
                   {inLabel}
                 </Animated.Text>
+                </View>
               </Animated.View>
             ) : null}
             <Animated.View
@@ -438,6 +426,68 @@ export const Textarea = forwardRef<ComponentRef<typeof TextInput>, TextareaProps
     </Animated.View>
   );
 });
+
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+
+/** The focus border: two strokes leave the label's corner, run round the field and meet at the far side. */
+function FocusTrace({ on, color, corner, reduce }: { on: boolean; color: string; corner: number; reduce: boolean }) {
+  const [{ w, h }, setBox] = useState({ w: 0, h: 0 });
+  const [draw] = useState(() => new Animated.Value(0)); // JS: SVG stroke
+  useEffect(() => {
+    if (reduce) draw.setValue(on ? 1 : 0);
+    else Animated.timing(draw, { toValue: on ? 1 : 0, duration: on ? 420 : 200, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+  }, [on, draw, reduce]);
+  const r = Math.max(0, Math.min(corner - 1, h / 2 - 1, w / 2 - 1));
+  // Both strokes are half the outline long; the extra 1 keeps a resting dash fully out of sight.
+  const half = w + h - 4 - 4 * r + Math.PI * r + 1;
+  const stroke = {
+    stroke: color,
+    strokeWidth: 2,
+    strokeDasharray: [half, half],
+    strokeDashoffset: draw.interpolate({ inputRange: [0, 1], outputRange: [half, 0] }),
+  };
+  return (
+    <View
+      pointerEvents="none"
+      onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
+      style={styles.trace}
+    >
+      {w && h ? (
+        <Svg width={w} height={h} fill="none">
+          <AnimatedPath d={`M1 ${1 + r}A${r} ${r} 0 0 1 ${1 + r} 1H${w - 1 - r}A${r} ${r} 0 0 1 ${w - 1} ${1 + r}V${h - 1 - r}`} {...stroke} />
+          <AnimatedPath d={`M1 ${1 + r}V${h - 1 - r}A${r} ${r} 0 0 0 ${1 + r} ${h - 1}H${w - 1 - r}A${r} ${r} 0 0 0 ${w - 1} ${h - 1 - r}`} {...stroke} />
+        </Svg>
+      ) : null}
+    </View>
+  );
+}
+
+/** The paper: each rule draws itself from the left, and the one you are writing on takes the focus colour. */
+function Rules({ rows, current, row, color, active, reduce }: { rows: number; current: number; row: number; color: string; active: string; reduce: boolean }) {
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      {Array.from({ length: rows }, (_, i) => (
+        <Rule key={i} top={(i + 1) * row - 1} on={i + 1 === current} color={color} active={active} reduce={reduce} />
+      ))}
+    </View>
+  );
+}
+
+function Rule({ top, on, color, active, reduce }: { top: number; on: boolean; color: string; active: string; reduce: boolean }) {
+  const [draw] = useState(() => new Animated.Value(reduce ? 1 : 0)); // native
+  const [ink] = useState(() => new Animated.Value(0)); // native
+  useEffect(() => {
+    Animated.timing(draw, { toValue: 1, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [draw]);
+  useEffect(() => {
+    Animated.timing(ink, { toValue: on ? 1 : 0, duration: reduce ? 0 : 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [on, ink, reduce]);
+  return (
+    <Animated.View style={[styles.rule, { top, backgroundColor: color, transform: [{ scaleX: draw }] }]}>
+      <Animated.View style={[styles.ruleInk, { backgroundColor: active, transform: [{ scaleX: ink }] }]} />
+    </Animated.View>
+  );
+}
 
 type MessageTone = 'error' | 'success' | 'helper';
 
@@ -606,13 +656,20 @@ function useReduceMotion() {
 }
 
 const styles = StyleSheet.create({
+  linedField: { borderRadius: 0, overflow: 'visible' },
+  rule: { position: 'absolute', left: 0, right: 0, height: 1, transformOrigin: 'left' },
+  ruleInk: { height: 1, transformOrigin: 'left' },
   disabled: { opacity: 0.5 },
-  halo: { position: 'absolute', top: -HALO, left: -HALO, right: -HALO, bottom: -HALO },
+  trace: { position: 'absolute', top: -1.5, left: -1.5, right: -1.5, bottom: -1.5 },
   field: { borderWidth: BORDER },
   input: { flex: 1 },
   mirrorBox: { position: 'absolute', top: 0, height: 0, overflow: 'hidden' },
   mirror: { position: 'absolute', top: 0, left: 0, right: 0, opacity: 0 },
   toolbar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingBottom: 8, gap: 4 },
+  /** Only a sliver behind the label hides the border, so the notch works on any background. */
+  notch: { position: 'absolute', left: 0, right: 0, top: '50%', height: 5, marginTop: -2.5 },
+  notched: { maxWidth: '100%' },
+  notchedOut: { marginLeft: -5 },
   labelWrap: { position: 'absolute', justifyContent: 'center', alignItems: 'flex-start', transformOrigin: 'left center' },
   label: { fontWeight: '400' },
   topLabel: { fontWeight: '400', marginBottom: 6, marginHorizontal: 2 },

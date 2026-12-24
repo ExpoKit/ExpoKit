@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
+import React, { useRef, useState, type ComponentRef } from 'react';
 import { Text, View } from 'react-native';
 
-import { ActionSheet } from '@/components/ui/action-sheet';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { useKit } from '@/lib/kit';
@@ -31,6 +30,7 @@ export function Basic() {
   );
 }
 
+/** Delete only counts when you hold it until it fills. */
 export function Destructive() {
   const muted = useMuted();
   const [open, setOpen] = useState(false);
@@ -47,7 +47,9 @@ export function Destructive() {
         variant="destructive"
         title="Delete “Mobile redesign”?"
         description="This permanently removes the project, its 48 files and all comments. This can't be undone."
-        confirmLabel="Delete"
+        holdToConfirm
+        confirmLabel="Hold to delete"
+        actionsLayout="stack"
         onConfirm={() =>
           new Promise<void>((resolve) =>
             setTimeout(() => {
@@ -96,51 +98,6 @@ export function WithForm() {
   );
 }
 
-export function PaymentSent() {
-  const [open, setOpen] = useState(false);
-  return (
-    <View style={{ alignItems: 'center' }}>
-      <Button variant="accent" onPress={() => setOpen(true)}>
-        Send ₹1,850
-      </Button>
-      <Dialog
-        open={open}
-        onOpenChange={setOpen}
-        tone="success"
-        title="Payment sent"
-        description="₹1,850 is on its way to Lena Fischer for “Dinner at Tasca”. She'll get it in a few seconds."
-        cancelLabel={null}
-        confirmLabel="Done"
-      />
-    </View>
-  );
-}
-
-export function SignOut() {
-  const muted = useMuted();
-  const [open, setOpen] = useState(false);
-  const [status, setStatus] = useState('iOS-style hairline buttons');
-  return (
-    <View style={{ alignItems: 'center', gap: 10 }}>
-      <Button variant="outline" onPress={() => setOpen(true)}>
-        Sign out
-      </Button>
-      <Text style={muted}>{status}</Text>
-      <Dialog
-        open={open}
-        onOpenChange={setOpen}
-        appearance="ios"
-        title="Sign out of Northwind?"
-        description="Offline drafts on this device will be removed."
-        actions={[
-          { label: 'Cancel', role: 'cancel' },
-          { label: 'Sign out', role: 'destructive', onPress: () => setStatus('Signed out') },
-        ]}
-      />
-    </View>
-  );
-}
-
 export function ThreeActions() {
   const [open, setOpen] = useState(false);
   return (
@@ -164,25 +121,52 @@ export function ThreeActions() {
   );
 }
 
-export function ActionSheetDemo() {
-  const muted = useMuted();
+/** The same card asks, waits, and then turns into the answer. */
+export function Success() {
   const [open, setOpen] = useState(false);
   return (
-    <View style={{ alignItems: 'center', gap: 8 }}>
-      <Button variant="outline" onPress={() => setOpen(true)}>
-        Change profile photo
+    <View style={{ alignItems: 'center' }}>
+      <Button variant="accent" onPress={() => setOpen(true)}>
+        Send ₹1,850
       </Button>
-      <Text style={muted}>Bottom choices live in Action Sheet — not Dialog.</Text>
-      <ActionSheet
+      <Dialog
         open={open}
         onOpenChange={setOpen}
-        title="Profile photo"
-        message="Your photo is visible to everyone in your workspace."
-        actions={[
-          { label: 'Take photo' },
-          { label: 'Choose from library' },
-          { label: 'Remove photo', destructive: true },
-        ]}
+        title="Send ₹1,850 to Lena?"
+        description="For “Dinner at Tasca”, from your savings account."
+        confirmLabel="Send"
+        onConfirm={() => new Promise<void>((resolve) => setTimeout(resolve, 1300))}
+        success={{ title: 'Sent to Lena' }}
+      />
+    </View>
+  );
+}
+
+/** It grows out of the button you tapped, and goes back into it. */
+export function FromButton() {
+  const { colors } = useKit();
+  const muted = useMuted();
+  const [open, setOpen] = useState(false);
+  const button = useRef<ComponentRef<typeof View>>(null);
+  return (
+    <View style={{ alignSelf: 'stretch', height: 420, padding: 8, justifyContent: 'space-between' }}>
+      <View style={{ gap: 4 }}>
+        <Text style={{ fontSize: 20, letterSpacing: -0.4, color: colors.foreground }}>Morning yoga</Text>
+        <Text style={[muted, { textAlign: 'left' }]}>Tomorrow, 7:00 · 3 places left</Text>
+      </View>
+      <View ref={button} collapsable={false} style={{ alignSelf: 'flex-end' }}>
+        <Button variant="accent" onPress={() => setOpen(true)}>
+          Book
+        </Button>
+      </View>
+      <Dialog
+        open={open}
+        onOpenChange={setOpen}
+        from={button}
+        title="Book Morning yoga?"
+        description="Tomorrow at 7:00 with Asha. You can cancel for free until tonight."
+        cancelLabel="Not now"
+        confirmLabel="Book it"
       />
     </View>
   );

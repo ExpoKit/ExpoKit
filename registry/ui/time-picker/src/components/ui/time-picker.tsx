@@ -4,6 +4,7 @@ import {
   Animated,
   Easing,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -26,7 +27,7 @@ export interface TimeValue {
 }
 /** A TimeValue or a `'HH:mm'` string such as `'09:30'` or `'17:00'`. */
 export type TimeInput = TimeValue | string;
-export type TimePickerVariant = 'wheel' | 'chips' | 'clock';
+export type TimePickerVariant = 'wheel' | 'chips' | 'clock' | 'dials';
 export type TimePickerPresentation = 'inline' | 'sheet';
 export type TimePickerSize = 'sm' | 'md' | 'lg';
 
@@ -73,7 +74,7 @@ export interface TimePickerProps {
   success?: boolean | string;
   helper?: string;
   disabled?: boolean;
-  /** Selection, focus and halo colour (default: theme accent). */
+  /** Selection and focus colour (default: theme accent). */
   accent?: string;
   /** Background behind the field — the floating label cuts its notch with this colour. */
   surface?: string;
@@ -83,7 +84,7 @@ export interface TimePickerProps {
    * Sheet: the trigger box — background, border width / colour, radius, height, padding. Applied
    * after the computed style, so it wins. A `borderColor` replaces the resting border only — open
    * (accent), error and success colours still take over. A numeric `height` / `borderRadius` also
-   * re-centres the label and resizes the focus halo.
+   * re-centres the label and reshapes the border.
    */
   fieldStyle?: StyleProp<ViewStyle>;
   /** Sheet: the formatted time text in the trigger. */
@@ -158,7 +159,7 @@ export function formatTime(t: TimeValue, hour12 = true, periods: { am: string; p
  * Time input in three styles: iOS-style wheel drums whose rows tilt, shrink and fade as they
  * roll past the selection band (scroll-driven, native), a grid of bookable time chips with
  * booked / disabled slots, or a Material 3-style clock face you drag the hand around
- * (`variant="clock"`). Render it inline or as a field that opens it in a drag-to-dismiss sheet.
+ * (`variant="clock"`), or two half dials you turn from the edges (`variant="dials"`). Render it inline or as a field that opens it in a drag-to-dismiss sheet.
  */
 export function TimePicker({
   value,
@@ -186,6 +187,7 @@ export function TimePicker({
   }
   if (variant === 'chips') return <SlotGrid {...rest} hour12={h12} step={step} value={current} onPick={commit} reduce={reduce} />;
   if (variant === 'clock') return <Clock hour12={h12} step={step} value={current} onChange={commit} accent={rest.accent} style={rest.style} reduce={reduce} />;
+  if (variant === 'dials') return <Dials hour12={h12} step={step} value={current} onChange={commit} accent={rest.accent} style={rest.style} reduce={reduce} />;
   return <Wheel hour12={h12} step={step} value={current} onChange={commit} accent={rest.accent} style={rest.style} reduce={reduce} />;
 }
 
@@ -273,7 +275,8 @@ interface WheelColumnProps {
   reduce: boolean;
 }
 
-const WheelColumn = memo(function WheelColumn({ items, index, onIndexChange, label, width, align, small, style, reduce }: WheelColumnProps) {
+/** One wheel of the drum. DatePicker builds its day / month / year wheels from it too. */
+export const WheelColumn = memo(function WheelColumn({ items, index, onIndexChange, label, width, align, small, style, reduce }: WheelColumnProps) {
   const { colors, font } = useKit();
   const ff = font.family ? { fontFamily: font.family } : null;
   const [scrollY] = useState(() => new Animated.Value(index * ITEM)); // native, driven by the scroll view
@@ -401,6 +404,245 @@ const WheelColumn = memo(function WheelColumn({ items, index, onIndexChange, lab
     </View>
   );
 });
+
+/* ───────────────────────────── dials ───────────────────────────── */
+
+const DIAL_R = 92;
+const DIAL_LAPS = 40; // shortcut: a dial can turn 20 full laps each way before it stops
+const HOURS_12 = ['12', ...Array.from({ length: 11 }, (_, i) => String(i + 1))];
+const HOURS_24 = Array.from({ length: 24 }, (_, i) => pad2(i));
+const FIVES = Array.from({ length: 12 }, (_, i) => pad2(i * 5));
+
+/** Hours turn on the left edge, minutes on the right; the time you set reads large between them. */
+function Dials({ hour12, step, value, onChange, accent, style, reduce }: WheelProps) {
+  const { colors, radius, font, labels } = useKit();
+  const ff = font.family ? { fontFamily: font.family } : null;
+  const tint = accent ?? colors.accent;
+  const t = value ?? { hours: 9, minutes: 0 };
+  const latest = useRef(t);
+  useLayoutEffect(() => {
+    latest.current = t;
+  });
+  const set = (patch: Partial<TimeValue>) => {
+    latest.current = { ...latest.current, ...patch };
+    onChange(latest.current);
+  };
+  const pm = t.hours >= 12;
+  const hourText = hour12 ? String(t.hours % 12 || 12) : pad2(t.hours);
+  return (
+    <View style={[styles.dials, style]}>
+      <HalfDial
+        side="left"
+        items={hour12 ? HOURS_12 : HOURS_24}
+        count={hour12 ? 12 : 24}
+        value={hour12 ? t.hours % 12 : t.hours}
+        onChange={(h) => set({ hours: hour12 ? h + (latest.current.hours >= 12 ? 12 : 0) : h })}
+        label={labels.hour}
+        text={hourText}
+        tint={tint}
+        reduce={reduce}
+      />
+      <View style={styles.dialsMid} pointerEvents="box-none">
+        <Text maxFontSizeMultiplier={1} numberOfLines={1} style={[styles.dialsTime, ff, { color: colors.foreground }]}>
+          {hourText}:{pad2(t.minutes)}
+        </Text>
+        {hour12 ? (
+          <View style={[styles.dialsPeriod, { backgroundColor: colors.muted, borderRadius: radius.capsule(36) }]}>
+            {[labels.am, labels.pm].map((name, i) => {
+              const on = pm === (i === 1);
+              return (
+                <Pressable
+                  key={name}
+                  onPress={() => set({ hours: (latest.current.hours % 12) + i * 12 })}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: on }}
+                  hitSlop={6}
+                  style={[styles.dialsPeriodBtn, { borderRadius: radius.capsule(30) }, on && { backgroundColor: tint }]}
+                >
+                  <Text maxFontSizeMultiplier={1} style={[styles.periodText, ff, { color: on ? readableOn(tint) : colors.mutedForeground }]}>{name}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : null}
+      </View>
+      <HalfDial
+        side="right"
+        items={FIVES}
+        count={60}
+        step={step}
+        value={t.minutes}
+        onChange={(minutes) => set({ minutes })}
+        label={labels.minute}
+        text={pad2(t.minutes)}
+        tint={tint}
+        reduce={reduce}
+      />
+    </View>
+  );
+}
+
+function HalfDial({ side, items, count, step = 1, value, onChange, label, text, tint, reduce }: {
+  side: 'left' | 'right';
+  items: string[];
+  /** Values in a full turn. */
+  count: number;
+  step?: number;
+  value: number;
+  onChange: (v: number) => void;
+  label: string;
+  text: string;
+  tint: string;
+  reduce: boolean;
+}) {
+  const { colors, font } = useKit();
+  const ff = font.family ? { fontFamily: font.family } : null;
+  const left = side === 'left';
+  const [turn] = useState(() => new Animated.Value(value)); // native; runs past `count`, never wraps
+  const g = useRef({ from: value, now: value, sent: value, dragging: false });
+  const wrap = (v: number) => ((v % count) + count) % count;
+  /** Nearest allowed value to `v`, still unwrapped. */
+  const near = (v: number) => {
+    const lap = Math.floor(v / count) * count;
+    const inLap = Math.round((v - lap) / step) * step;
+    return lap + (inLap >= count ? count : inLap);
+  };
+  // iOS and Android: an unseen scroll view turns the dial. It keeps the drag when the page around it
+  // scrolls too (a responder would lose it there), and flings and snaps natively. Web drags with the pointer.
+  const native = Platform.OS !== 'web';
+  const lap = 2 * Math.PI * DIAL_R;
+  const spin = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [start] = useState(() => (DIAL_LAPS / 2 + value / count) * lap);
+  const [spun] = useState(() => new Animated.Value(start)); // native, driven by the scroll view
+  const rest = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (rest.current) clearTimeout(rest.current);
+  }, []);
+  const stop = (after: number) => {
+    if (rest.current) clearTimeout(rest.current);
+    rest.current = setTimeout(() => {
+      g.current.dragging = false;
+    }, after);
+  };
+  const settle = (to: number) => {
+    g.current.now = to;
+    if (native) spin.current?.scrollTo({ y: (DIAL_LAPS / 2 + to / count) * lap, animated: !reduce });
+    else if (reduce) Animated.timing(turn, { toValue: to, duration: 150, useNativeDriver: true }).start();
+    else Animated.spring(turn, { toValue: to, useNativeDriver: true, ...motion.snappy }).start();
+  };
+  const send = (v: number) => {
+    const next = wrap(v);
+    if (next === g.current.sent) return;
+    g.current.sent = next;
+    onChange(next);
+  };
+  useEffect(() => {
+    const d = g.current;
+    if (d.dragging || d.sent === value) return;
+    d.sent = value;
+    settle(value + Math.round((d.now - value) / count) * count); // the short way round
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value, count]);
+  const release = (vy: number) => {
+    g.current.dragging = false;
+    const to = near(g.current.now - ((vy * 130) / DIAL_R) * (count / (2 * Math.PI)));
+    send(to);
+    settle(to);
+  };
+  const pan = usePanResponder({
+    onStartShouldSetPanResponder: () => true,
+    onPanResponderTerminationRequest: () => false,
+    onPanResponderGrant: () => {
+      turn.stopAnimation((v) => {
+        g.current.from = v;
+        g.current.now = v;
+      });
+      g.current.from = g.current.now;
+      g.current.dragging = true;
+    },
+    onPanResponderMove: (_, e) => {
+      // The rim follows the finger: one radius of travel is one radian.
+      g.current.now = g.current.from - (e.dy / DIAL_R) * (count / (2 * Math.PI));
+      turn.setValue(g.current.now);
+      send(near(g.current.now));
+    },
+    onPanResponderRelease: (_, e) => release(e.vy),
+    onPanResponderTerminate: () => release(0),
+  });
+  const adjust = (dir: 1 | -1) => {
+    const to = near(g.current.now) + dir * step;
+    send(to);
+    settle(to);
+  };
+  const turned = useRef<(y: number) => void>(() => {});
+  useLayoutEffect(() => {
+    turned.current = (y) => {
+      g.current.now = (y / lap - DIAL_LAPS / 2) * count;
+      if (g.current.dragging) send(near(g.current.now));
+    };
+  });
+  useEffect(() => {
+    const id = spun.addListener(({ value: y }) => turned.current(y));
+    return () => spun.removeListener(id);
+  }, [spun]);
+  const slice = 360 / items.length;
+  return (
+    <View
+      {...(native ? null : pan)}
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={label}
+      accessibilityValue={{ text }}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+      onAccessibilityAction={(e) => adjust(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
+      style={styles.half}
+    >
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.disc,
+          left ? { left: -DIAL_R } : { left: 0 },
+          { backgroundColor: colors.muted, transform: [{ rotate: (native ? spun : turn).interpolate({ inputRange: [0, native ? lap : count], outputRange: ['0deg', left ? '-360deg' : '360deg'] }) }] },
+        ]}
+      >
+        {items.map((item, i) => (
+          <View
+            key={item}
+            style={[styles.discItem, { transform: [{ rotate: `${left ? i * slice : 180 - i * slice}deg` }, { translateX: DIAL_R - 24 }, { rotate: left ? '0deg' : '180deg' }] }]}
+          >
+            <Text maxFontSizeMultiplier={1} style={[items.length > 12 ? styles.discSmall : styles.discText, ff, { color: colors.foreground }]}>{item}</Text>
+          </View>
+        ))}
+      </Animated.View>
+      {native ? (
+        <Animated.ScrollView
+          ref={spin}
+          nestedScrollEnabled
+          showsVerticalScrollIndicator={false}
+          scrollsToTop={false}
+          bounces={false}
+          overScrollMode="never"
+          decelerationRate="fast"
+          snapToInterval={(lap * step) / count}
+          contentOffset={{ x: 0, y: start }}
+          scrollEventThrottle={16}
+          onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: spun } } }], { useNativeDriver: true })}
+          onScrollBeginDrag={() => {
+            if (rest.current) clearTimeout(rest.current);
+            g.current.dragging = true;
+          }}
+          onScrollEndDrag={() => stop(160)}
+          onMomentumScrollBegin={() => rest.current && clearTimeout(rest.current)}
+          onMomentumScrollEnd={() => stop(0)}
+          style={StyleSheet.absoluteFill}
+        >
+          <View style={{ height: DIAL_LAPS * lap + DIAL_R * 2 }} />
+        </Animated.ScrollView>
+      ) : null}
+      <View pointerEvents="none" style={[styles.pointer, left ? { right: -3 } : { left: -3 }, { backgroundColor: tint }]} />
+    </View>
+  );
+}
 
 /* ───────────────────────────── clock ───────────────────────────── */
 
@@ -865,7 +1107,6 @@ function TimeField({
   const floating = open || !!current;
   const [float] = useState(() => new Animated.Value(floating ? 1 : 0)); // native
   const [focus] = useState(() => new Animated.Value(0)); // JS: colours
-  const [halo] = useState(() => new Animated.Value(0)); // native
   const [show] = useState(() => new Animated.Value(0)); // native
   const [drag] = useState(() => new Animated.Value(0)); // native
   const [shake] = useState(() => new Animated.Value(0)); // native
@@ -877,10 +1118,7 @@ function TimeField({
   }, [floating, float, reduce]);
   useEffect(() => {
     Animated.timing(focus, { toValue: open ? 1 : 0, duration: 180, easing: Easing.out(Easing.quad), useNativeDriver: false }).start();
-    // Reduce Motion: the halo only fades (its scale is pinned below).
-    if (reduce) Animated.timing(halo, { toValue: open ? 1 : 0, duration: 150, useNativeDriver: true }).start();
-    else Animated.spring(halo, { toValue: open ? 1 : 0, useNativeDriver: true, ...motion.snappy }).start();
-  }, [open, focus, halo, reduce]);
+  }, [open, focus]);
   useEffect(() => {
     if (reduce) Animated.timing(check, { toValue: ok ? 1 : 0, duration: 150, useNativeDriver: true }).start();
     else Animated.spring(check, { toValue: ok ? 1 : 0, useNativeDriver: true, ...motion.bouncy }).start();
@@ -976,18 +1214,6 @@ function TimeField({
         accessibilityState={{ expanded: open, disabled: !!disabled }}
         style={{ opacity: disabled ? 0.5 : 1 }}
       >
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            styles.halo,
-            {
-              borderRadius: fieldRadius + 4,
-              borderColor: alpha(active, 0.2),
-              opacity: halo,
-              transform: [{ scale: halo.interpolate({ inputRange: [0, 1], outputRange: [reduce ? 1 : 0.97, 1] }) }],
-            },
-          ]}
-        />
         <Animated.View style={[styles.field, { minHeight: sz.h, borderRadius: fieldRadius, backgroundColor: bg }, userField, { borderColor }]}>
           <Text
             numberOfLines={1}
@@ -1018,10 +1244,12 @@ function TimeField({
                 },
               ]}
             >
-              {/* The notch: the label paints the surface over the border, so it matches the rendered width. */}
-              <Animated.Text numberOfLines={1} maxFontSizeMultiplier={FONT_CAP} style={[styles.label, ff, { fontSize: sz.font, backgroundColor: bg }, labelStyle, { color: labelColor }]}>
+              <View style={styles.notched}>
+                <View style={[styles.notch, { backgroundColor: bg }]} />
+              <Animated.Text numberOfLines={1} maxFontSizeMultiplier={FONT_CAP} style={[styles.label, ff, { fontSize: sz.font }, labelStyle, { color: labelColor }]}>
                 {label}
               </Animated.Text>
+              </View>
             </Animated.View>
           ) : null}
           <View pointerEvents="none" style={[styles.adorn, { right: sz.pad - 2 }]}>
@@ -1081,6 +1309,8 @@ function TimeField({
             <ScrollView style={styles.sheetBody} contentContainerStyle={styles.sheetContent} bounces={false} scrollEnabled={variant === 'chips'}>
               {variant === 'chips' ? (
                 <SlotGrid {...chipProps} accent={tint} hour12={hour12} step={step} value={draft} onPick={pick} reduce={reduce} />
+              ) : variant === 'dials' ? (
+                <Dials hour12={hour12} step={step} value={draft} onChange={pick} accent={tint} reduce={reduce} />
               ) : variant === 'clock' ? (
                 <Clock hour12={hour12} step={step} value={draft} onChange={pick} accent={tint} reduce={reduce} />
               ) : (
@@ -1199,6 +1429,17 @@ const styles = StyleSheet.create({
   item: { height: ITEM, justifyContent: 'center', paddingHorizontal: 6 },
   itemText: { fontSize: 22, fontWeight: '400', fontVariant: ['tabular-nums'], letterSpacing: -0.2, includeFontPadding: false },
   itemSmall: { fontSize: 17, letterSpacing: 0.2 },
+  dials: { alignSelf: 'stretch', overflow: 'hidden', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  dialsMid: { flex: 1, alignItems: 'center', gap: 12 },
+  dialsTime: { fontSize: 34, lineHeight: 40, fontWeight: '300', letterSpacing: -1.2, fontVariant: ['tabular-nums'] },
+  dialsPeriod: { flexDirection: 'row', padding: 3 },
+  dialsPeriodBtn: { minHeight: 30, paddingHorizontal: 11, alignItems: 'center', justifyContent: 'center' },
+  half: { width: DIAL_R, height: DIAL_R * 2, userSelect: 'none' },
+  disc: { position: 'absolute', top: 0, width: DIAL_R * 2, height: DIAL_R * 2, borderRadius: DIAL_R },
+  discItem: { position: 'absolute', left: DIAL_R - 15, top: DIAL_R - 12, width: 30, height: 24, alignItems: 'center', justifyContent: 'center' },
+  discText: { fontSize: 17, fontVariant: ['tabular-nums'], includeFontPadding: false },
+  discSmall: { fontSize: 12, fontVariant: ['tabular-nums'], includeFontPadding: false },
+  pointer: { position: 'absolute', top: DIAL_R - 10, width: 6, height: 20, borderRadius: 3 },
   clock: { alignSelf: 'stretch', alignItems: 'center', gap: 20 },
   clockHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   segment: { alignItems: 'center', justifyContent: 'center' },
@@ -1222,10 +1463,12 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 14.5, fontWeight: '400', fontVariant: ['tabular-nums'], includeFontPadding: false, textAlignVertical: 'center' },
   struck: { textDecorationLine: 'line-through' },
   field: { borderWidth: 1.5, justifyContent: 'center' },
-  halo: { position: 'absolute', top: -4, left: -4, right: -4, bottom: -4, borderWidth: 4 },
   value: { fontVariant: ['tabular-nums'] },
+  /** Only a sliver behind the label hides the border, so the notch works on any background. */
+  notch: { position: 'absolute', left: 0, right: 0, top: '50%', height: 5, marginTop: -2.5 },
+  notched: { maxWidth: '100%', marginLeft: -5 },
   labelWrap: { position: 'absolute', top: 0, right: 44, justifyContent: 'center', alignItems: 'flex-start', transformOrigin: 'left center' },
-  label: { fontWeight: '400', paddingHorizontal: 5, marginLeft: -5 },
+  label: { fontWeight: '400', paddingHorizontal: 5 },
   topLabel: { fontWeight: '400', marginBottom: 6, marginHorizontal: 2 },
   adorn: { position: 'absolute', top: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', gap: 10 },
   message: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 6, marginLeft: 4 },

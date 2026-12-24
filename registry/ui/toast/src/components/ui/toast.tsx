@@ -9,6 +9,7 @@ import Animated, {
   cancelAnimation,
   interpolate,
   useAnimatedProps,
+  useAnimatedReaction,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
@@ -19,7 +20,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import Svg, { Circle, Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { cnProps, alpha, motion, readableOn, useKit, type Colors } from '@/lib/kit';
 
@@ -30,6 +31,8 @@ export type ToastType = 'default' | 'success' | 'error' | 'warning' | 'info' | '
 export interface ToastAction {
   label: string;
   onPress: () => void;
+  /** Put the seconds left and an emptying ring in the button, instead of the line along the bottom. For Undo. */
+  countdown?: boolean | undefined;
 }
 
 export interface ToastOptions {
@@ -42,6 +45,9 @@ export interface ToastOptions {
   duration?: number | undefined;
 
   action?: ToastAction | undefined;
+
+  /** With `toast.loading`: 0–1. The card fills up and shows the percentage. Send the same `id` again to move it. */
+  progress?: number | undefined;
 
   /** Replace the type icon (or `false` for none). */
   icon?: React.ReactNode | false | undefined;
@@ -261,7 +267,7 @@ export interface ToasterProps {
   position?: ToasterPosition | undefined;
 
   /**
-   * 'default' cards with a tone glow · 'rich' cards filled with the tone · 'minimal' compact inverted pills
+   * 'default' plain cards · 'rich' cards filled with the tone · 'minimal' compact inverted pills
    * (a second line for the description when there is one) ·
    * 'island' a black capsule at the top centre that springs open like the iPhone Dynamic Island.
    */
@@ -611,9 +617,11 @@ function ToastItem({
   const typed = data.type !== 'default';
   const icon =
     data.icon === false ? null : (data.icon ??
-      (typed ? <LivingIcon type={data.type} color={look.icon} halo={!minimal} reduceMotion={reduceMotion} /> : null));
-  const showGlow = !minimal && typed && data.icon !== false && look.glow > 0;
-  const showBar = !minimal && Number.isFinite(duration);
+      (typed ? <LivingIcon type={data.type} color={look.icon} reduceMotion={reduceMotion} /> : null));
+  const timed = Number.isFinite(duration);
+  const counting = timed && !!data.action?.countdown;
+  const showBar = !minimal && timed && !counting;
+  const progress = data.type === 'loading' ? data.progress : undefined;
 
   return (
     <Animated.View
@@ -633,10 +641,10 @@ function ToastItem({
             { borderRadius: r, backgroundColor: look.bg, maxHeight: L.clamp, boxShadow: shadowFor(dark, minimal) },
           ]}
         >
-          {/* Surface (clips the glow and drain line to the corners) */}
+          {/* Surface (clips the fill and drain line to the corners) */}
           <View style={[styles.clip, { borderRadius: r, borderColor: look.border, maxHeight: L.clamp }]}>
             <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, contentStyle]}>
-              {showGlow ? <Glow color={look.glowColor} strength={look.glow} x={32} y={32} /> : null}
+              {data.progress !== undefined ? <Fill value={progress} color={alpha(look.title, dark ? 0.12 : 0.07)} /> : null}
             </Animated.View>
             <Pressable
               onPress={onPress}
@@ -659,9 +667,15 @@ function ToastItem({
                     </Text>
                   ) : null}
                 </View>
+                {progress !== undefined ? (
+                  <Text maxFontSizeMultiplier={FONT_CAP} style={[styles.percent, ff, { color: look.desc }]}>
+                    {Math.round(progress * 100)}%
+                  </Text>
+                ) : null}
                 {data.action ? (
                   <Pressable
                     accessibilityRole="button"
+                    accessibilityLabel={data.action.label}
                     hitSlop={8}
                     onPress={() => {
                       data.action?.onPress();
@@ -669,9 +683,11 @@ function ToastItem({
                     }}
                     style={({ pressed }) => [
                       styles.action,
+                      counting && styles.actionCount,
                       { borderRadius: radius.capsule(32), backgroundColor: look.actionBg, opacity: pressed ? 0.7 : 1 },
                     ]}
                   >
+                    {counting ? <Countdown life={life} duration={duration} color={look.actionFg} /> : null}
                     <Text maxFontSizeMultiplier={FONT_CAP} style={[styles.actionText, ff, { color: look.actionFg }]}>
                       {data.action.label}
                     </Text>
@@ -700,6 +716,45 @@ function ToastItem({
       </GestureDetector>
     </Animated.View>
   );
+}
+
+const AnimatedRing = Animated.createAnimatedComponent(Circle);
+const COUNT_LEN = 2 * Math.PI * 8;
+
+/** Seconds left inside a ring that empties with the toast's own clock, so it pauses when the toast does. */
+function Countdown({ life, duration, color }: { life: SharedValue<number>; duration: number; color: string }) {
+  const { font } = useKit();
+  const [left, setLeft] = useState(Math.ceil(duration / 1000));
+  useAnimatedReaction(
+    () => Math.max(1, Math.ceil((life.get() * duration) / 1000)),
+    (now, before) => {
+      if (now !== before) scheduleOnRN(setLeft, now);
+    },
+  );
+  const ring = useAnimatedProps(() => ({ strokeDashoffset: COUNT_LEN * (1 - life.get()) }));
+  return (
+    <View style={styles.count} accessible={false}>
+      <Svg width={20} height={20} viewBox="0 0 20 20" style={styles.ring}>
+        <Circle cx={10} cy={10} r={8} stroke={alpha(color, 0.25)} strokeWidth={2} fill="none" />
+        <AnimatedRing cx={10} cy={10} r={8} stroke={color} strokeWidth={2} strokeLinecap="round" fill="none" strokeDasharray={[COUNT_LEN, COUNT_LEN]} animatedProps={ring} />
+      </Svg>
+      <Text allowFontScaling={false} style={[styles.countText, font.family ? { fontFamily: font.family } : null, { color }]}>
+        {left}
+      </Text>
+    </View>
+  );
+}
+
+/** The card filling up behind its text. Fades once there is nothing left to load. */
+function Fill({ value, color }: { value: number | undefined; color: string }) {
+  const x = useSharedValue(value ?? 0);
+  const on = useSharedValue(1);
+  useEffect(() => {
+    x.set(withTiming(value === undefined ? 1 : Math.max(0, Math.min(1, value)), { duration: 260, easing: Easing.out(Easing.quad), reduceMotion: KEEP }));
+    on.set(withTiming(value === undefined ? 0 : 1, { duration: 420, reduceMotion: KEEP }));
+  }, [value, x, on]);
+  const fill = useAnimatedStyle(() => ({ opacity: on.get(), transform: [{ scaleX: x.get() }] }));
+  return <Animated.View style={[StyleSheet.absoluteFill, styles.fill, { backgroundColor: color }, fill]} />;
 }
 
 // ─── Island ───────────────────────────────────────────────────────────────────
@@ -974,7 +1029,6 @@ function IslandToaster({ store, toasts, duration, offset, haptics, reduceMotion,
                 <Animated.View style={[styles.islandClip, cornerStyle]}>
                   <Animated.View style={[styles.islandPlace, { width: openW }, placeStyle]}>
                     <Animated.View style={contentStyle} onLayout={(e) => setContentH(Math.round(e.nativeEvent.layout.height))}>
-                      {typed && shown.icon !== false ? <Glow color={tone} strength={0.3} x={33} y={32} /> : null}
                       <Pressable
                         onPress={() => setExpanded((x) => !x)}
                         onPressIn={() => setPressing(true)}
@@ -1088,8 +1142,6 @@ interface Look {
   title: string;
   desc: string;
   icon: string;
-  glowColor: string;
-  glow: number;
   bar: string;
   actionBg: string;
   actionFg: string;
@@ -1104,8 +1156,6 @@ function theme(variant: Exclude<ToasterVariant, 'island'>, type: ToastType, c: C
       title: c.background,
       desc: alpha(c.background, 0.7),
       icon: type === 'default' || type === 'loading' ? c.background : tone,
-      glowColor: tone,
-      glow: 0,
       bar: 'transparent',
       actionBg: alpha(c.background, 0.16),
       actionFg: c.background,
@@ -1120,8 +1170,6 @@ function theme(variant: Exclude<ToasterVariant, 'island'>, type: ToastType, c: C
       title: fg,
       desc: alpha(fg, 0.78),
       icon: fg,
-      glowColor: tone,
-      glow: 0,
       bar: alpha(fg, 0.5),
       actionBg: alpha(fg, 0.18),
       actionFg: fg,
@@ -1133,31 +1181,10 @@ function theme(variant: Exclude<ToasterVariant, 'island'>, type: ToastType, c: C
     title: c.foreground,
     desc: c.mutedForeground,
     icon: tone,
-    glowColor: tone,
-    glow: dark ? 0.18 : 0.12,
     bar: type === 'default' || type === 'loading' ? alpha(c.foreground, 0.22) : alpha(tone, 0.6),
     actionBg: c.primary,
     actionFg: c.primaryForeground,
   };
-}
-
-/** Light leak: a radial tone glow centred on (x, y) that spills across the top-left of the surface. */
-function Glow({ color, strength, x, y }: { color: string; strength: number; x: number; y: number }) {
-  const id = 'gl' + useId().replace(/[^a-zA-Z0-9]/g, '');
-  const W = 320;
-  const H = 200;
-  return (
-    <Svg pointerEvents="none" width={W} height={H} style={{ position: 'absolute', left: x - W / 2, top: y - H / 2 }}>
-      <Defs>
-        <RadialGradient id={id} cx="50%" cy="50%" rx="50%" ry="50%">
-          <Stop offset="0" stopColor={color} stopOpacity={strength} />
-          <Stop offset="0.35" stopColor={color} stopOpacity={strength * 0.45} />
-          <Stop offset="1" stopColor={color} stopOpacity={0} />
-        </RadialGradient>
-      </Defs>
-      <Rect width={W} height={H} fill={`url(#${id})`} />
-    </Svg>
-  );
 }
 
 // ─── Living icon ──────────────────────────────────────────────────────────────
@@ -1166,8 +1193,6 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 const ICON = 20;
-const HALO = 30;
-const HALO_OUT = 38;
 const RING = 2 * Math.PI * 9; // r = 9
 const TRIANGLE = 57; // perimeter of the rounded warning triangle
 const ARC = 0.28; // spinner arc as a fraction of the ring
@@ -1203,23 +1228,17 @@ function DrawDot({ cy, color, draw }: { cy: number; color: string; draw: SharedV
 function LivingIcon({
   type,
   color,
-  halo = true,
   reduceMotion = false,
 }: {
   type: ToastType;
   color: string;
-  halo?: boolean | undefined;
-
   reduceMotion?: boolean | undefined;
-
 }) {
-  const { radius } = useKit();
   const outline = useSharedValue(0);
   const draw = useSharedValue(0);
   const pop = useSharedValue(0.5);
   const spin = useSharedValue(0);
   const spinning = useSharedValue(false);
-  const ripple = useSharedValue(1);
   const prev = useRef<ToastType | null>(null);
 
   useEffect(() => {
@@ -1263,42 +1282,25 @@ function LivingIcon({
         (finished) => {
           if (!finished) return;
           stopSpin();
-          ripple.set(0);
           draw.set(withTiming(1, { duration: 280, easing: Easing.out(Easing.cubic), reduceMotion: KEEP }));
           pop.set(withSpring(1, BOUNCY));
-          ripple.set(withTiming(1, { duration: 700, easing: Easing.out(Easing.quad), reduceMotion: KEEP }));
         },
       ),
     );
-  }, [type, reduceMotion, outline, draw, pop, spin, spinning, ripple]);
+  }, [type, reduceMotion, outline, draw, pop, spin, spinning]);
 
   useEffect(() => () => cancelAnimation(spin), [spin]);
 
   const stroke: IconStroke = { stroke: color, strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' };
   const triangle = type === 'warning';
   const per = triangle ? TRIANGLE : RING;
-  const box = halo ? HALO_OUT : ICON;
-  const inset = (box - ICON) / 2;
-  const circle = (d: number) => ({ width: d, height: d, borderRadius: radius.full, left: (box - d) / 2, top: (box - d) / 2 });
-
   const outlineProps = useAnimatedProps(() => ({ strokeDashoffset: per * (1 - outline.get()) }));
-  const rippleStyle = useAnimatedStyle(() => ({
-    opacity: 0.9 * (1 - ripple.get()),
-    transform: [{ scale: 0.8 + 0.75 * ripple.get() }],
-  }));
   const spinStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.get() * 360}deg` }] }));
   const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: pop.get() }] }));
 
   return (
-    <View style={{ width: box, height: box }} importantForAccessibility="no-hide-descendants">
-      {halo ? (
-        <>
-          <View style={[styles.abs, circle(HALO_OUT), { backgroundColor: alpha(color, 0.08) }]} />
-          <View style={[styles.abs, circle(HALO), { backgroundColor: alpha(color, 0.14) }]} />
-          <Animated.View style={[styles.abs, circle(HALO_OUT), { borderWidth: 1.5, borderColor: alpha(color, 0.35) }, rippleStyle]} />
-        </>
-      ) : null}
-      <Animated.View style={[styles.abs, { left: inset, top: inset }, spinStyle]}>
+    <View style={{ width: ICON, height: ICON }} importantForAccessibility="no-hide-descendants">
+      <Animated.View style={[styles.abs, spinStyle]}>
         <Svg width={ICON} height={ICON} viewBox="0 0 24 24">
           {triangle ? (
             <AnimatedPath d={TRIANGLE_D} {...stroke} strokeDasharray={[per, per]} animatedProps={outlineProps} />
@@ -1320,7 +1322,7 @@ function LivingIcon({
         </Svg>
       </Animated.View>
       {type !== 'loading' ? (
-        <Animated.View style={[styles.abs, { left: inset, top: inset }, popStyle]}>
+        <Animated.View style={[styles.abs, popStyle]}>
           <Svg width={ICON} height={ICON} viewBox="0 0 24 24">
             {type === 'success' ? <DrawPath d="M8 12.4l2.7 2.7L16.2 9.4" len={12} draw={draw} stroke={stroke} /> : null}
             {type === 'error' ? (
@@ -1349,6 +1351,12 @@ function LivingIcon({
 }
 
 const styles = StyleSheet.create({
+  fill: { transformOrigin: 'left center' },
+  percent: { fontSize: 14, lineHeight: 20, fontVariant: ['tabular-nums'] },
+  actionCount: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 7 },
+  count: { width: 20, height: 20, alignItems: 'center', justifyContent: 'center' },
+  ring: { position: 'absolute', transform: [{ rotate: '-90deg' }] },
+  countText: { fontSize: 10, lineHeight: 12, fontVariant: ['tabular-nums'] },
   host: { zIndex: 1000, elevation: 1000 },
   lane: { position: 'absolute', left: 0, right: 0, alignItems: 'center', paddingHorizontal: 16 },
   cardFull: { width: '100%', maxWidth: 420 },

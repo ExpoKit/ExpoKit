@@ -63,7 +63,6 @@ export interface StatefulButtonProps {
   textStyle?: StyleProp<TextStyle>;
   /** Tailwind classes on the root (NativeWind / Uniwind). */
   className?: string | undefined;
-
 }
 
 const SIZES: Record<StatefulButtonSize, { h: number; px: number; font: number; icon: number; gap: number }> = {
@@ -84,8 +83,6 @@ const isThenable = (v: unknown): v is PromiseLike<unknown> =>
   typeof v === 'object' && v !== null && typeof (v as { then?: unknown }).then === 'function';
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-/** A firm spring (~4% overshoot), sampled so it runs on the native driver. */
-const settle = (t: number) => 1 - Math.exp(-7 * t) * Math.cos(7 * t);
 
 /** Maps a ms clock onto `from → to` over [start, start + dur] through `ease` (pre-sampled for the native driver). */
 function track(clock: Animated.Value, start: number, dur: number, from: number, to: number, ease: (t: number) => number, steps = 14) {
@@ -117,7 +114,15 @@ function useReduceMotion() {
 
 const split = (text: string) => (CONNECTED.test(text) ? [text] : Array.from(text));
 
-type Anim = { opacity: Animated.AnimatedInterpolation<number>; translateY: Animated.AnimatedInterpolation<number> | number };
+/** How many leading letters two labels share: "Save" → "Saving" is 3, so S, a and v can stay put. */
+export function sharedStart(a: string, b: string) {
+  const [x, y] = [split(a), split(b)];
+  let n = 0;
+  while (n < x.length && x[n] === y[n]) n++;
+  return n;
+}
+
+type Anim = { opacity: Animated.AnimatedInterpolation<number> | number; translateY: Animated.AnimatedInterpolation<number> | number };
 
 interface LettersProps {
   text: string;
@@ -160,8 +165,11 @@ interface Roll {
   clock: Animated.Value;
 }
 
-/** Label whose letters roll up and out while the next label rolls in from below (crossfade with reduced motion). */
-function RollLabel({ text, color, style, lh, space, reduce }: { text: string; color: string; style: StyleProp<TextStyle>; lh: number; space: number; reduce: boolean }) {
+/**
+ * Label whose letters roll up and out while the next label rolls in from below (crossfade with reduced
+ * motion). `anchored`: both labels start at the same edge, so the letters they share stay still.
+ */
+function RollLabel({ text, color, style, lh, space, reduce, anchored }: { text: string; color: string; style: StyleProp<TextStyle>; lh: number; space: number; reduce: boolean; anchored: boolean }) {
   const [width, setWidth] = useState(0);
   const [roll, setRoll] = useState<Roll>(() => ({ text, color, prev: null, id: 0, clock: new Animated.Value(END) }));
   if (roll.text !== text) {
@@ -189,26 +197,31 @@ function RollLabel({ text, color, style, lh, space, reduce }: { text: string; co
 
   const n = split(roll.text).length;
   const m = roll.prev ? split(roll.prev.text).length : 0;
+  const keep = anchored && roll.prev ? sharedStart(roll.prev.text, roll.text) : 0;
   const enter = useMemo<Anim[]>(
     () =>
       Array.from({ length: n }, (_, i) =>
-        reduce
+        i < keep
+          ? { opacity: 1, translateY: 0 }
+          : reduce
           ? { opacity: track(clock, 60, 220, 0, 1, easeOut), translateY: 0 }
-          : { opacity: track(clock, i * STAGGER + 60, 200, 0, 1, easeOut), translateY: track(clock, i * STAGGER + 60, 520, lh, 0, settle, 18) },
+          : { opacity: track(clock, (i - keep) * STAGGER + 60, 200, 0, 1, easeOut), translateY: track(clock, (i - keep) * STAGGER + 60, 520, lh, 0, easeOut, 18) },
       ),
-    [n, clock, lh, reduce],
+    [n, keep, clock, lh, reduce],
   );
-  const exitStagger = Math.min(STAGGER, 120 / Math.max(m, 1));
+  const exitStagger = Math.min(STAGGER, 120 / Math.max(m - keep, 1));
   const exit = useMemo<Anim[]>(
     () =>
       Array.from({ length: m }, (_, i) =>
-        reduce
+        i < keep
+          ? { opacity: 0, translateY: 0 }
+          : reduce
           ? { opacity: track(clock, 0, 180, 1, 0, easeOut), translateY: 0 }
           : // The button narrows as soon as the label changes, so the old label clears out fast (≤ 120ms of
             // stagger whatever its length) instead of trailing letters past the shrinking edge.
-            { opacity: track(clock, i * exitStagger, 110, 1, 0, easeOut), translateY: track(clock, i * exitStagger, 300, 0, -lh, easeInOut) },
+            { opacity: track(clock, (i - keep) * exitStagger, 110, 1, 0, easeOut), translateY: track(clock, (i - keep) * exitStagger, 300, 0, -lh, easeInOut) },
       ),
-    [m, clock, lh, reduce, exitStagger],
+    [m, keep, clock, lh, reduce, exitStagger],
   );
 
   const pw = roll.prev?.width ?? 0;
@@ -223,7 +236,7 @@ function RollLabel({ text, color, style, lh, space, reduce }: { text: string; co
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       />
       {roll.prev ? (
-        <View pointerEvents="none" style={[styles.prev, pw > 0 ? { left: '50%', marginLeft: -pw / 2, width: pw } : { left: 0 }]}>
+        <View pointerEvents="none" style={[styles.prev, anchored ? { start: 0 } : pw > 0 ? { left: '50%', marginLeft: -pw / 2, width: pw } : { left: 0 }]}>
           <Letters text={roll.prev.text} style={[style, { color: roll.prev.color }]} lh={lh} space={space} anims={exit} />
         </View>
       ) : null}
@@ -232,9 +245,9 @@ function RollLabel({ text, color, style, lh, space, reduce }: { text: string; co
 }
 
 /**
- * Button that walks through idle → loading → success / error. The label rolls letter by letter to
- * the next text, the width springs to fit it, and a spinner, self-drawing check or shaking cross
- * grows in beside it. Controlled with `state`, or self-driving when `onPress` returns a Promise.
+ * Button that walks through idle → loading → success / error. Letters the two labels share stay put
+ * while the rest roll, the width springs to fit, and a spinner, self-drawing check or cross grows in
+ * beside it. Success keeps the button's own look; only an error changes its colour. Controlled with `state`, or self-driving when `onPress` returns a Promise.
  */
 export function StatefulButton({
   children,
@@ -255,7 +268,7 @@ export function StatefulButton({
   haptics = true,
   accessibilityLabel,
   style,
-    className,
+  className,
   textStyle,
 }: StatefulButtonProps) {
   const { colors, radius, dark, font, labels: kitLabels } = useKit();
@@ -289,34 +302,30 @@ export function StatefulButton({
   };
   const label = labels[current];
 
-  // Looks: idle (also used while loading), success and error. Transparent fills keep their hue so fades stay clean.
-  const ok = colors.success;
+  // [normal, error]. Success keeps the normal look: the check says it. Transparent fills keep their hue so fades stay clean.
   const bad = colors.danger;
   const soft = dark ? 0.2 : 0.14;
-  const looks: Record<StatefulButtonVariant, [{ bg: string; fg: string; border: string }, { bg: string; fg: string; border: string }, { bg: string; fg: string; border: string }]> = {
+  type Look = { bg: string; fg: string; border: string };
+  const looks: Record<StatefulButtonVariant, [Look, Look]> = {
     primary: [
       { bg: color ?? colors.primary, fg: color ? readableOn(color) : colors.primaryForeground, border: alpha(color ?? colors.primary, 0) },
-      { bg: ok, fg: readableOn(ok), border: alpha(ok, 0) },
       { bg: bad, fg: colors.dangerForeground, border: alpha(bad, 0) },
     ],
     secondary: [
       { bg: color ? alpha(color, soft) : colors.secondary, fg: color ?? colors.secondaryForeground, border: alpha(colors.secondary, 0) },
-      { bg: alpha(ok, soft), fg: ok, border: alpha(ok, 0) },
       { bg: alpha(bad, soft), fg: bad, border: alpha(bad, 0) },
     ],
     outline: [
       { bg: alpha(color ?? colors.foreground, 0), fg: color ?? colors.foreground, border: color ? alpha(color, 0.5) : colors.border },
-      { bg: alpha(ok, 0), fg: ok, border: alpha(ok, 0.6) },
       { bg: alpha(bad, 0), fg: bad, border: alpha(bad, 0.6) },
     ],
     ghost: [
       { bg: alpha(color ?? colors.foreground, 0), fg: color ?? colors.foreground, border: alpha(color ?? colors.foreground, 0) },
-      { bg: alpha(ok, 0), fg: ok, border: alpha(ok, 0) },
       { bg: alpha(bad, 0), fg: bad, border: alpha(bad, 0) },
     ],
   };
   const look = looks[variant];
-  const toneIndex = current === 'success' ? 1 : current === 'error' ? 2 : 0;
+  const toneIndex = current === 'error' ? 1 : 0;
   const fg = look[toneIndex].fg;
   const bw = variant === 'outline' ? StyleSheet.hairlineWidth * 2 : 0;
 
@@ -325,7 +334,7 @@ export function StatefulButton({
   const [slot] = useState(() => new Animated.Value(current === 'idle' ? 0 : s.icon + s.gap));
   const [draw] = useState(() => new Animated.Value(1));
   // Native driver — transforms and opacity on their own wrappers.
-  const [press] = useState(() => new Animated.Value(1));
+  const [press] = useState(() => new Animated.Value(0)); // 1 while held down
   const [shake] = useState(() => new Animated.Value(0));
   const [pop] = useState(() => new Animated.Value(current === 'idle' ? 0 : 1));
   const [spin] = useState(() => new Animated.Value(0));
@@ -368,7 +377,7 @@ export function StatefulButton({
 
     if (still) slot.setValue(slotTo);
     else Animated.spring(slot, { toValue: slotTo, useNativeDriver: false, ...motion.snappy }).start();
-    Animated.timing(tone, { toValue: current === 'success' ? 1 : current === 'error' ? 2 : 0, duration: 220, useNativeDriver: false }).start();
+    Animated.timing(tone, { toValue: current === 'error' ? 1 : 0, duration: 220, useNativeDriver: false }).start();
 
     if (current === 'idle') {
       Animated.timing(pop, { toValue: 0, duration: 140, useNativeDriver: true }).start();
@@ -396,7 +405,7 @@ export function StatefulButton({
     }
     if (current === 'error' && !still) {
       shake.setValue(0);
-      Animated.sequence([10, -8, 6, -4, 2, 0].map((x) => Animated.timing(shake, { toValue: x, duration: 50, useNativeDriver: true }))).start();
+      Animated.sequence([5, -4, 3, -2, 0].map((x) => Animated.timing(shake, { toValue: x, duration: 50, useNativeDriver: true }))).start();
     }
   }, [current, slot, tone, pop, spin, draw, shake]);
 
@@ -443,13 +452,17 @@ export function StatefulButton({
   };
 
   const textBase: StyleProp<TextStyle> = [styles.label, { fontSize: s.font, fontFamily: font.family }, textStyle, { lineHeight }];
-  // Press feedback: a light wash on dark fills, a faint shade on light or transparent ones.
-  const wash = variant === 'primary' && readableOn(look[0].bg) === '#ffffff' ? alpha('#ffffff', 0.14) : alpha(colors.foreground, 0.07);
+  const hold = (down: boolean) => {
+    if (reduce) return press.setValue(down ? 1 : 0);
+    Animated.spring(press, { toValue: down ? 1 : 0, useNativeDriver: true, ...motion.snappy }).start();
+  };
+  // Growing from a fixed edge keeps shared letters still; a block button or one at its minimum width stays centred.
+  const anchored = !block && target !== undefined && target > s.h;
   const corner = pill ? radius.capsule(s.h) : radius.md;
   const hit = Math.max(0, (44 - s.h) / 2);
 
   return (
-    <Animated.View {...cnProps(className)} style={[{ transform: [{ translateX: shake }, { scale: press }] }, block ? styles.block : styles.inline, style]}>
+    <Animated.View {...cnProps(className)} style={[{ transform: [{ translateX: shake }, { scale: press.interpolate({ inputRange: [0, 1], outputRange: [1, reduce ? 1 : 0.97] }) }] }, block ? styles.block : styles.inline, style]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel ?? label}
@@ -457,71 +470,73 @@ export function StatefulButton({
         disabled={isDisabled}
         hitSlop={hit ? { top: hit, bottom: hit } : undefined}
         onPress={run}
-        onPressIn={() => Animated.spring(press, { toValue: 0.96, useNativeDriver: true, ...motion.bouncy }).start()}
-        onPressOut={() => Animated.spring(press, { toValue: 1, useNativeDriver: true, ...motion.bouncy }).start()}
+        onPressIn={() => hold(true)}
+        onPressOut={() => hold(false)}
       >
-        {({ pressed }) => (
-          <Animated.View
-            style={[
-              styles.surface,
-              {
-                minHeight: s.h,
-                minWidth: s.h,
-                paddingHorizontal: s.px,
-                borderRadius: corner,
-                borderWidth: bw,
-                borderColor: tone.interpolate({ inputRange: [0, 1, 2], outputRange: [look[0].border, look[1].border, look[2].border] }),
-                backgroundColor: tone.interpolate({ inputRange: [0, 1, 2], outputRange: [look[0].bg, look[1].bg, look[2].bg] }),
-                opacity: disabled ? 0.5 : 1,
-              },
-              !block && width ? { width } : null,
-            ]}
-          >
-            {pressed ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: wash }]} /> : null}
-            <Animated.View style={[styles.slot, { width: slot, height: s.icon }]}>
-              <Animated.View
-                style={[
-                  styles.icon,
-                  {
-                    width: s.icon,
-                    height: s.icon,
-                    opacity: pop.interpolate({ inputRange: [0, 0.6], outputRange: [0, 1], extrapolate: 'clamp' }),
-                    transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }) }],
-                  },
-                ]}
-              >
-                {icon === 'loading' ? (
-                  <Animated.View style={{ transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }}>
-                    <Svg width={s.icon} height={s.icon} viewBox="0 0 24 24">
-                      <Circle cx={12} cy={12} r={9} stroke={alpha(fg, 0.25)} strokeWidth={2.75} fill="none" />
-                      <Circle cx={12} cy={12} r={9} stroke={fg} strokeWidth={2.75} strokeLinecap="round" strokeDasharray="15 60" fill="none" />
-                    </Svg>
-                  </Animated.View>
-                ) : (
+        <Animated.View
+          style={[
+            styles.surface,
+            {
+              minHeight: s.h,
+              minWidth: s.h,
+              paddingHorizontal: s.px,
+              borderRadius: corner,
+              borderWidth: bw,
+              borderColor: tone.interpolate({ inputRange: [0, 1], outputRange: [look[0].border, look[1].border] }),
+              backgroundColor: tone.interpolate({ inputRange: [0, 1], outputRange: [look[0].bg, look[1].bg] }),
+              opacity: disabled ? 0.5 : 1,
+            },
+            !block && width ? { width } : null,
+          ]}
+        >
+          {/* Pressed wash: the text colour, so it lightens dark fills and shades light ones. */}
+            <Animated.View
+              pointerEvents="none"
+              style={[StyleSheet.absoluteFill, { backgroundColor: fg, opacity: press.interpolate({ inputRange: [0, 1], outputRange: [0, 0.1] }) }]}
+            />
+          <Animated.View style={[styles.slot, { width: slot, height: s.icon }]}>
+            <Animated.View
+              style={[
+                styles.icon,
+                {
+                  width: s.icon,
+                  height: s.icon,
+                  opacity: pop.interpolate({ inputRange: [0, 0.6], outputRange: [0, 1], extrapolate: 'clamp' }),
+                  transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }) }],
+                },
+              ]}
+            >
+              {icon === 'loading' ? (
+                <Animated.View style={{ transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }}>
                   <Svg width={s.icon} height={s.icon} viewBox="0 0 24 24">
-                    <AnimatedPath
-                      d={icon === 'error' ? CROSS : CHECK}
-                      stroke={fg}
-                      strokeWidth={3}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      fill="none"
-                      strokeDasharray={icon === 'error' ? CROSS_LEN : CHECK_LEN}
-                      strokeDashoffset={
-                        draw.interpolate({
-                          inputRange: [0, 1],
-                          outputRange: [icon === 'error' ? CROSS_LEN : CHECK_LEN, 0],
-                          extrapolate: 'clamp',
-                        }) as unknown as number
-                      }
-                    />
+                    <Circle cx={12} cy={12} r={9} stroke={alpha(fg, 0.25)} strokeWidth={2.25} fill="none" />
+                    <Circle cx={12} cy={12} r={9} stroke={fg} strokeWidth={2.25} strokeLinecap="round" strokeDasharray="15 60" fill="none" />
                   </Svg>
-                )}
-              </Animated.View>
+                </Animated.View>
+              ) : (
+                <Svg width={s.icon} height={s.icon} viewBox="0 0 24 24">
+                  <AnimatedPath
+                    d={icon === 'error' ? CROSS : CHECK}
+                    stroke={fg}
+                    strokeWidth={2.25}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    fill="none"
+                    strokeDasharray={icon === 'error' ? CROSS_LEN : CHECK_LEN}
+                    strokeDashoffset={
+                      draw.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [icon === 'error' ? CROSS_LEN : CHECK_LEN, 0],
+                        extrapolate: 'clamp',
+                      }) as unknown as number
+                    }
+                  />
+                </Svg>
+              )}
             </Animated.View>
-            <RollLabel text={label} color={fg} style={textBase} lh={lh} space={space} reduce={reduce} />
           </Animated.View>
-        )}
+          <RollLabel text={label} color={fg} style={textBase} lh={lh} space={space} reduce={reduce} anchored={anchored} />
+        </Animated.View>
       </Pressable>
 
       {/* Hidden copies of each label, laid out exactly like the visible one, to know every width up front. */}
@@ -542,10 +557,11 @@ const styles = StyleSheet.create({
   inline: { alignSelf: 'flex-start' },
   block: { alignSelf: 'stretch' },
   surface: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  anchored: { justifyContent: 'flex-start' },
   slot: { justifyContent: 'center' },
   icon: { position: 'absolute', left: 0 },
   letters: { flexDirection: 'row', alignItems: 'flex-start' },
-  label: { fontWeight: '400', letterSpacing: -0.1, includeFontPadding: false },
+  label: { fontWeight: '500', letterSpacing: -0.2, includeFontPadding: false },
   prev: { position: 'absolute', top: 0 },
   measure: { position: 'absolute', top: 0, left: 0, width: 0, height: 0, overflow: 'hidden', opacity: 0 },
   measureRow: { width: 4000, flexDirection: 'column', alignItems: 'flex-start' },

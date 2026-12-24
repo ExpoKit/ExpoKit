@@ -1,113 +1,65 @@
 import React, { useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { StatefulButton, type StatefulButtonState } from '@/components/ui/stateful-button';
+import { ChipGroup } from '@/components/ui/chip-group';
+import { SegmentedControl } from '@/components/ui/segmented-control';
+import { StatefulButton, type StatefulButtonState, type StatefulButtonVariant } from '@/components/ui/stateful-button';
 import { useKit } from '@/lib/kit';
-
-/** Controls stop at iOS's largest standard text size; content text stays uncapped. */
-const FONT_CAP = 1.35;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** Return a promise and it drives itself. */
 export function SaveChanges() {
   return (
-    <StatefulButton loadingText="Saving…" successText="Saved" onPress={() => sleep(1200)}>
+    <StatefulButton size="lg" style={{ alignSelf: 'center' }} loadingText="Saving…" successText="Saved" onPress={() => sleep(1200)}>
       Save changes
     </StatefulButton>
   );
 }
 
+/** A rejected promise shows the error, then the button is ready to try again. */
 export function PaymentRetry() {
-  const { colors } = useKit();
+  const { colors, font } = useKit();
   const attempts = useRef(0);
-  const [note, setNote] = useState('First attempt is declined, the retry goes through.');
+  const [note, setNote] = useState('Visa ending 4242');
+  const text = { fontFamily: font.family, color: colors.foreground };
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ width: '100%', maxWidth: 440, alignSelf: 'center', gap: 20 }}>
+      <View style={{ gap: 4 }}>
+        <Text style={[text, { fontSize: 15, color: colors.mutedForeground }]}>Total</Text>
+        <Text style={[text, { fontSize: 34, letterSpacing: -1, fontVariant: ['tabular-nums'] }]}>$90.00</Text>
+        <Text accessibilityLiveRegion="polite" style={[text, { fontSize: 15, color: colors.mutedForeground }]}>{note}</Text>
+      </View>
       <StatefulButton
         block
         size="lg"
-        loadingText="Processing…"
-        successText="Paid ₹1,299"
+        loadingText="Paying"
+        successText="Paid"
         errorText="Card declined"
         onPress={async () => {
           attempts.current += 1;
           await sleep(1300);
           if (attempts.current % 2 === 1) {
-            setNote('Declined by the bank. Tap again to retry.');
+            setNote('Declined by your bank. Try again.');
             throw new Error('declined');
           }
-          setNote('Payment received.');
+          setNote('Receipt sent to your email');
         }}
       >
-        Pay ₹1,299
+        Pay $90.00
       </StatefulButton>
-      <Text style={{ fontSize: 13, color: colors.mutedForeground }}>{note}</Text>
-    </View>
-  );
-}
-
-const ORDER: StatefulButtonState[] = ['idle', 'loading', 'success', 'error'];
-
-export function Controlled() {
-  const { colors, radius } = useKit();
-  const [state, setState] = useState<StatefulButtonState>('idle');
-  return (
-    <View style={{ gap: 14 }}>
-      <StatefulButton state={state} loadingText="Uploading" successText="Uploaded" errorText="Retry upload">
-        Upload
-      </StatefulButton>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {ORDER.map((s) => (
-          <Text
-            key={s}
-            maxFontSizeMultiplier={FONT_CAP}
-            accessibilityRole="button"
-            accessibilityState={{ selected: s === state }}
-            onPress={() => setState(s)}
-            style={{
-              paddingHorizontal: 12,
-              paddingVertical: 8,
-              borderRadius: radius.capsule(34),
-              overflow: 'hidden',
-              fontSize: 13,
-              color: s === state ? colors.accentForeground : colors.foreground,
-              backgroundColor: s === state ? colors.accent : colors.muted,
-            }}
-          >
-            {s}
-          </Text>
-        ))}
-      </View>
-    </View>
-  );
-}
-
-export function VariantsAndSizes() {
-  return (
-    <View style={{ gap: 12 }}>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-        <StatefulButton onPress={() => sleep(1000)}>Publish</StatefulButton>
-        <StatefulButton variant="secondary" onPress={() => sleep(1000)}>Sync</StatefulButton>
-        <StatefulButton variant="outline" onPress={() => sleep(1000)}>Export</StatefulButton>
-        <StatefulButton variant="ghost" onPress={() => sleep(1000)}>Archive</StatefulButton>
-      </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-        <StatefulButton size="sm" pill onPress={() => sleep(1000)}>Small</StatefulButton>
-        <StatefulButton size="md" pill onPress={() => sleep(1000)}>Medium</StatefulButton>
-        <StatefulButton size="lg" pill onPress={() => sleep(1000)}>Large</StatefulButton>
-      </View>
     </View>
   );
 }
 
 export function FollowToggle() {
-  const { colors } = useKit();
+  const { colors, font } = useKit();
   const [following, setFollowing] = useState(false);
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, width: '100%', maxWidth: 440, alignSelf: 'center' }}>
       <View style={{ flexShrink: 1 }}>
-        <Text style={{ fontSize: 16, fontWeight: '600', color: colors.foreground }}>Expo</Text>
-        <Text style={{ fontSize: 13, color: colors.mutedForeground }}>@expo · 214K followers</Text>
+        <Text style={{ fontFamily: font.family, fontSize: 16, color: colors.foreground }}>Expo</Text>
+        <Text style={{ fontFamily: font.family, fontSize: 14, color: colors.mutedForeground }}>@expo · 214K followers</Text>
       </View>
       <StatefulButton
         pill
@@ -122,6 +74,45 @@ export function FollowToggle() {
       >
         {following ? 'Following' : 'Follow'}
       </StatefulButton>
+    </View>
+  );
+}
+
+const VARIANTS: { value: StatefulButtonVariant; label: string }[] = [
+  { value: 'primary', label: 'Primary' },
+  { value: 'secondary', label: 'Secondary' },
+  { value: 'outline', label: 'Outline' },
+  { value: 'ghost', label: 'Ghost' },
+];
+const STATES: { value: StatefulButtonState; label: string }[] = [
+  { value: 'idle', label: 'Idle' },
+  { value: 'loading', label: 'Loading' },
+  { value: 'success', label: 'Success' },
+  { value: 'error', label: 'Error' },
+];
+
+/** Drive it yourself with `state`, in any look. */
+export function Playground() {
+  const [variant, setVariant] = useState<StatefulButtonVariant>('primary');
+  const [state, setState] = useState<StatefulButtonState>('idle');
+  return (
+    <View style={{ width: '100%', maxWidth: 440, alignSelf: 'center', gap: 20 }}>
+      <View style={{ height: 150, alignItems: 'center', justifyContent: 'center' }}>
+        <StatefulButton
+          size="lg"
+          variant={variant}
+          state={state}
+          loadingText="Uploading"
+          successText="Uploaded"
+          errorText="Upload failed"
+          style={{ alignSelf: 'center' }}
+          onPress={() => setState('loading')}
+        >
+          Upload
+        </StatefulButton>
+      </View>
+      <SegmentedControl fullWidth options={STATES} value={state} onValueChange={(next) => setState(next as StatefulButtonState)} />
+      <ChipGroup size="sm" options={VARIANTS} value={[variant]} onValueChange={([next]) => next && setVariant(next as StatefulButtonVariant)} />
     </View>
   );
 }

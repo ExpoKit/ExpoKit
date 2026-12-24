@@ -3,8 +3,8 @@
   "title": "Stepper",
   "tier": "free",
   "category": "Inputs",
-  "description": "Quantity control whose number rolls — each changed digit slides out as the new one slides in, up or down with the change. Airbnb-style outline, an iOS-style filled capsule, a compact row control, and a DoorDash-style cart button that springs open from a single + into − 1 + (with a trash can at 1). Buttons spring on press, hold to repeat with acceleration, and pushing past a limit gives a little bump.",
-  "summary": "A quantity stepper whose digits roll up or down as the number changes.",
+  "description": "Quantity control whose number rolls — each changed digit slides out as the new one slides in, up or down with the change. Airbnb-style outline, an iOS-style filled capsule, a compact row control, and a DoorDash-style cart button that springs open from a single + into − 1 + (with a trash can at 1). Buttons spring on press, hold to repeat with acceleration, and pushing past a limit gives a little bump. The pull variant puts the number on a knob: pull it aside to count, faster the further you pull, and it swings back when you let go.",
+  "summary": "A quantity stepper with rolling digits, or a knob you pull aside to count.",
   "aliases": [
     "quantity-selector",
     "quantity-stepper",
@@ -14,7 +14,7 @@
   "behavior": [
     [
       "Touch",
-      "Hold a button to keep stepping, speeding up as you hold. The cart variant opens from a single + into − 1 +, with a trash can at 1."
+      "Hold a button to keep stepping, speeding up as you hold. The cart variant opens from a single + into − 1 +, with a trash can at 1. The pull variant counts while the knob is held to one side; a tap on either side steps by one."
     ],
     [
       "Motion",
@@ -58,9 +58,9 @@
     ],
     [
       "variant",
-      "\"outline\" | \"filled\" | \"cart\" | \"compact\"",
+      "\"outline\" | \"filled\" | \"cart\" | \"compact\" | \"pull\"",
       "\"outline\"",
-      "Round outlined buttons, one tinted capsule, an accent cart button that collapses to + at 0, or small tinted buttons. Old names still work: default → outline, pill / segmented → filled, vertical → filled + vertical."
+      "Round outlined buttons, one tinted capsule, an accent cart button that collapses to + at 0, small tinted buttons, or a knob you pull aside. Old names still work: default → outline, pill / segmented → filled, vertical → filled + vertical."
     ],
     [
       "size",

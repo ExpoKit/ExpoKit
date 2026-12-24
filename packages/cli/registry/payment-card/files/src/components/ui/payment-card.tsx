@@ -32,7 +32,7 @@ export interface PaymentCardProps {
   bank?: string | undefined;
   /** Small label top-right, e.g. "Debit", "World Elite". */
   label?: string | undefined;
-  /** Card art — a photo or texture (`require('./card.jpg')` or `{ uri }`). Or any element drawn as the art, e.g. `<GrainGradient palette=\"ocean\" style={{ flex: 1 }} />`. Default: brushed graphite. */
+  /** Card art — a photo or texture (`require('./card.jpg')` or `{ uri }`). Or any element drawn as the art. Default: brushed graphite. */
   image?: ImageSourcePropType | React.ReactElement | undefined;
   /** `light` text for dark art (default), `dark` text for pale art. */
   tone?: 'light' | 'dark' | undefined;

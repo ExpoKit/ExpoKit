@@ -3,7 +3,6 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { editorialPhotoUri } from '../../_photos/editorial';
 
-import { Avatar } from '@/components/ui/avatar';
 import { Timeline } from '@/components/ui/timeline';
 import { alpha, useKit } from '@/lib/kit';
 
@@ -123,44 +122,6 @@ export function Activity() {
   );
 }
 
-export function Release() {
-  const { colors, radius, dark } = useKit();
-  return (
-    <Timeline
-      variant="card"
-      items={[
-        { title: 'v3.0 — Widgets', time: 'Next week', description: 'Home-screen widgets for iOS and Android.', icon: 'rocket', status: 'upcoming' },
-        {
-          title: 'v2.4 — Offline mode',
-          time: 'Oct 8',
-          description: 'Edit notes without a connection; changes sync when you are back online.',
-          icon: 'star',
-          status: 'current',
-          content: (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-              {['New', 'Sync', 'iOS', 'Android'].map((t) => (
-                <View
-                  key={t}
-                  style={{
-                    paddingHorizontal: 9,
-                    paddingVertical: 3,
-                    borderRadius: radius.capsule(22),
-                    backgroundColor: alpha(colors.accent, dark ? 0.2 : 0.1),
-                  }}
-                >
-                  <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 12, color: colors.accent }}>{t}</Text>
-                </View>
-              ))}
-            </View>
-          ),
-        },
-        { title: 'v2.3.2 — Fixes', time: 'Sep 29', description: 'Fixed a crash when sharing large PDFs.', icon: 'bug' },
-        { title: 'v2.3 — Shared folders', time: 'Sep 12', description: 'Invite people to a folder and edit together.', icon: 'user' },
-      ]}
-    />
-  );
-}
-
 export function Compact() {
   return (
     <Timeline
@@ -173,28 +134,6 @@ export function Compact() {
         { title: 'Invite your team', status: 'upcoming' },
       ]}
     />
-  );
-}
-
-export function Support() {
-  const { colors } = useKit();
-  return (
-    <View style={{ gap: 14 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Avatar size="sm" name="Support" status="online" />
-        <Text style={{ flexShrink: 1, fontSize: 15, color: colors.foreground }}>Refund request #RF-2207</Text>
-      </View>
-      <Timeline
-        variant="compact"
-        accent={colors.success}
-        items={[
-          { title: 'Request received', time: 'Oct 9' },
-          { title: 'Return label sent', time: 'Oct 9' },
-          { title: 'Card refund declined', time: 'Oct 12', status: 'error' },
-          { title: 'Refund to store credit', time: 'Now', status: 'current' },
-        ]}
-      />
-    </View>
   );
 }
 
@@ -227,4 +166,3 @@ export function Journey({ screen }: DemoProps) {
     />
   );
 }
-

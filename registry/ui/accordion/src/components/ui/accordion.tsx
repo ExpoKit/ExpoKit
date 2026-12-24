@@ -14,7 +14,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { cnProps, alpha, isTextNode, motion, useKit } from '@/lib/kit';
 
-export type AccordionVariant = 'default' | 'bordered' | 'separated';
+export type AccordionVariant = 'default' | 'bordered' | 'separated' | 'split';
 
 export interface AccordionProps {
   children: React.ReactNode;
@@ -43,7 +43,7 @@ interface Ctx {
   reduce: boolean;
 }
 const AccordionContext = createContext<Ctx | null>(null);
-const PositionContext = createContext({ first: true, last: true });
+const PositionContext = createContext({ first: true, last: true, prevOpen: false, nextOpen: false });
 
 /** Expanding sections with measured-height spring motion and a rotating chevron. */
 export function Accordion({
@@ -86,6 +86,7 @@ export function Accordion({
     [open, toggle, variant, accent, colors.accent, reduce]
   );
   const items = React.Children.toArray(children);
+  const isOpen = (child: React.ReactNode) => React.isValidElement<AccordionItemProps>(child) && open.includes(child.props.value);
 
   return (
     <AccordionContext.Provider value={ctx}>
@@ -103,7 +104,7 @@ export function Accordion({
         ]}
       >
         {items.map((child, i) => (
-          <PositionContext.Provider key={(child as React.ReactElement).key ?? i} value={{ first: i === 0, last: i === items.length - 1 }}>
+          <PositionContext.Provider key={(child as React.ReactElement).key ?? i} value={{ first: i === 0, last: i === items.length - 1, prevOpen: isOpen(items[i - 1]), nextOpen: isOpen(items[i + 1]) }}>
             {child}
           </PositionContext.Provider>
         ))}
@@ -130,7 +131,7 @@ export function AccordionItem({ value, title, subtitle, icon, children, disabled
   const ctx = useContext(AccordionContext);
   if (!ctx) throw new Error('AccordionItem must be used inside <Accordion>');
   const { open: openValues, toggle, variant, tint, reduce } = ctx;
-  const { last } = useContext(PositionContext);
+  const { first, last, prevOpen, nextOpen } = useContext(PositionContext);
   const { colors, radius, dark, font } = useKit();
   const ff = font.family ? { fontFamily: font.family } : null;
   const open = openValues.includes(value);
@@ -151,6 +152,20 @@ export function AccordionItem({ value, title, subtitle, icon, children, disabled
     Animated.spring(turn, { toValue: open ? 1 : 0, useNativeDriver: true, ...motion.snappy }).start();
   }, [open, progress, turn, reduce]);
 
+  // `split`: the open item breaks out of the list, and the edges it leaves behind round off.
+  const split = variant === 'split';
+  const topCut = first || open || prevOpen;
+  const bottomCut = last || open || nextOpen;
+  const [top] = useState(() => new Animated.Value(topCut ? 1 : 0));
+  const [bottom] = useState(() => new Animated.Value(bottomCut ? 1 : 0));
+  useEffect(() => {
+    if (!split) return;
+    const to = (v: Animated.Value, on: boolean) =>
+      reduce ? v.setValue(on ? 1 : 0) : Animated.spring(v, { toValue: on ? 1 : 0, useNativeDriver: false, ...motion.gentle, overshootClamping: true }).start();
+    to(top, topCut);
+    to(bottom, bottomCut);
+  }, [split, reduce, top, bottom, topCut, bottomCut]);
+
   const onLayout = (e: LayoutChangeEvent) => {
     const h = Math.ceil(e.nativeEvent.layout.height);
     if (h !== height) setHeight(h);
@@ -166,12 +181,26 @@ export function AccordionItem({ value, title, subtitle, icon, children, disabled
           borderColor: open ? alpha(tint, dark ? 0.45 : 0.35) : colors.border,
           overflow: 'hidden',
         }
-      : variant === 'default' || !last
+      : split
+        ? { backgroundColor: dark ? colors.card : colors.muted, overflow: 'hidden' }
+        : variant === 'default' || !last
         ? { borderBottomWidth: StyleSheet.hairlineWidth * 2, borderBottomColor: colors.border }
         : {};
 
   return (
-    <View style={[container, style]}>
+    <Animated.View
+      style={[
+        container,
+        split && {
+          marginTop: first ? 0 : top.interpolate({ inputRange: [0, 1], outputRange: [1, 10] }),
+          borderTopLeftRadius: Animated.multiply(top, radius.lg),
+          borderTopRightRadius: Animated.multiply(top, radius.lg),
+          borderBottomLeftRadius: Animated.multiply(bottom, radius.lg),
+          borderBottomRightRadius: Animated.multiply(bottom, radius.lg),
+        },
+        style,
+      ]}
+    >
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open, disabled: !!disabled }}
@@ -180,7 +209,7 @@ export function AccordionItem({ value, title, subtitle, icon, children, disabled
         style={({ pressed }) => [
           styles.header,
           { paddingHorizontal: pad, opacity: disabled ? 0.45 : 1 },
-          pressed && variant !== 'default' && { backgroundColor: colors.muted },
+          pressed && variant !== 'default' && { backgroundColor: split ? alpha(colors.foreground, 0.05) : colors.muted },
           pressed && variant === 'default' && { opacity: 0.6 },
         ]}
       >
@@ -234,7 +263,7 @@ export function AccordionItem({ value, title, subtitle, icon, children, disabled
           )}
         </Animated.View>
       </Animated.View>
-    </View>
+    </Animated.View>
   );
 }
 

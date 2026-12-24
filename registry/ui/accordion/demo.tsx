@@ -1,11 +1,6 @@
-import React, { useState } from 'react';
-import { Text, View } from 'react-native';
+import React from 'react';
 
 import { Accordion, AccordionItem } from '@/components/ui/accordion';
-import { useKit } from '@/lib/kit';
-
-/** Controls stop at iOS's largest standard text size; content text stays uncapped. */
-const FONT_CAP = 1.35;
 
 export function Default() {
   return (
@@ -39,40 +34,22 @@ export function Bordered() {
   );
 }
 
-export function SeparatedCards() {
+/** The open row breaks out of the list, and its neighbours round off around it. */
+export function Split() {
   return (
-    <Accordion variant="separated">
-      {[
-        ['🔒', 'Is my data encrypted?', 'Everything is encrypted in transit with TLS 1.3 and at rest with AES-256. Keys rotate every 90 days.'],
-        ['💳', 'Do you offer refunds?', 'If ExpoKit is not for you, email us within 14 days of purchase and we will refund you in full.'],
-        ['🌍', 'Which regions do you host in?', 'Frankfurt, Virginia and Singapore. Pick a region when you create a project.'],
-      ].map(([icon, q, a]) => (
-        <AccordionItem key={q} value={q} title={q} icon={<Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 18 }}>{icon}</Text>}>
-          {a}
-        </AccordionItem>
-      ))}
+    <Accordion variant="split" defaultValue={['transit']}>
+      <AccordionItem value="transit" title="In transit" subtitle="Today, 9:45">
+        Left the Leipzig hub and is on the way to your local depot. Arrives by 6 PM.
+      </AccordionItem>
+      <AccordionItem value="shipped" title="Shipped" subtitle="2 April, 15:00">
+        Handed to the carrier. One parcel, 1.2 kg.
+      </AccordionItem>
+      <AccordionItem value="packed" title="Packed" subtitle="1 April, 12:30">
+        Double-boxed with paper padding at the warehouse.
+      </AccordionItem>
+      <AccordionItem value="ordered" title="Ordered" subtitle="31 March, 10:15">
+        Paid with Visa ending 4242. The receipt is in your email.
+      </AccordionItem>
     </Accordion>
-  );
-}
-
-export function Controlled() {
-  const { colors } = useKit();
-  const [open, setOpen] = useState<string[]>([]);
-  return (
-    <View style={{ gap: 10 }}>
-      <Text style={{ fontSize: 13, color: colors.mutedForeground }}>Open: {open.length ? open.join(', ') : 'none'}</Text>
-      <Accordion variant="bordered" type="multiple" value={open} onValueChange={setOpen}>
-        <AccordionItem value="Ingredients" title="Ingredients">
-          <View style={{ gap: 6 }}>
-            {['200 g spaghetti', '2 egg yolks + 1 whole egg', '60 g pecorino romano', '120 g guanciale', 'Black pepper'].map((x) => (
-              <Text key={x} style={{ fontSize: 14.5, color: colors.mutedForeground }}>• {x}</Text>
-            ))}
-          </View>
-        </AccordionItem>
-        <AccordionItem value="Method" title="Method">
-          Crisp the guanciale, toss with hot pasta off the heat, then stir in the egg and cheese with a splash of pasta water until glossy.
-        </AccordionItem>
-      </Accordion>
-    </View>
   );
 }

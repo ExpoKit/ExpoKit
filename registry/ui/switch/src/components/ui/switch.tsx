@@ -1,11 +1,11 @@
 import * as Haptics from 'expo-haptics';
-import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { cnProps, alpha, motion, readableOn, useKit, usePanResponder } from '@/lib/kit';
 
-export type SwitchVariant = 'ios' | 'material' | 'icon';
+export type SwitchVariant = 'ios' | 'material' | 'icon' | 'status';
 export type SwitchSize = 'sm' | 'md' | 'lg';
 
 export interface SwitchProps {
@@ -21,6 +21,11 @@ export interface SwitchProps {
   /** Turns the switch into a settings row: label (and description) on the left, switch on the right. */
   label?: string;
   description?: string;
+  /** Words inside the track for `variant="status"`, e.g. "Online" and "Offline". */
+  onLabel?: string | undefined;
+  offLabel?: string | undefined;
+  /** Track width for `variant="status"` (default 148). */
+  width?: number | undefined;
   /** Track colour when on (default: theme accent). */
   accent?: string;
   disabled?: boolean;
@@ -48,7 +53,7 @@ const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
 /**
  * Toggle switch with a spring thumb that stretches toward its destination while pressed
- * (squash & stretch), can be dragged across, and throws a soft halo when it flips.
+ * (squash & stretch), can be dragged across.
  * The track cross-fades. iOS, Material 3 and icon looks.
  */
 export function Switch({
@@ -58,6 +63,9 @@ export function Switch({
   variant = 'ios',
   size = 'md',
   icon = 'theme',
+  onLabel = 'On',
+  offLabel = 'Off',
+  width = 148,
   label,
   description,
   accent,
@@ -69,7 +77,6 @@ export function Switch({
 }: SwitchProps) {
   const { colors, dark, font } = useKit();
   const ff = font.family ? { fontFamily: font.family } : null;
-  const gid = 'sw' + useId().replace(/[^a-zA-Z0-9]/g, '');
   const reduce = useReduceMotion();
   const tint = accent ?? colors.accent;
   const [inner, setInner] = useState(defaultValue);
@@ -77,22 +84,22 @@ export function Switch({
 
   const s = SIZES[size];
   const material = variant === 'material';
-  const W = s.w;
-  const H = s.h;
+  const status = variant === 'status';
+  const W = status ? width : s.w;
+  const H = status ? s.h + 17 : s.h;
   const border = material ? 2 : 0;
   const innerW = W - border * 2;
   const innerH = H - border * 2;
-  const pad = 2;
+  const pad = status ? 4 : 2;
   const dOn = innerH - pad * 2; // thumb diameter when on (and always, except Material)
   const dOff = material ? Math.round(innerH * 0.5) : dOn;
   const stretchW = material ? 6 : Math.round(dOn * 0.32);
   const growH = material ? 4 : 0;
 
-  // pos + stretch drive layout and colours (JS driver). glyph drives the icons, halo the glow (native driver).
+  // pos + stretch drive layout and colours (JS driver). glyph drives the icons (native driver).
   const [pos] = useState(() => new Animated.Value(on ? 1 : 0));
   const [stretch] = useState(() => new Animated.Value(0));
   const [glyph] = useState(() => new Animated.Value(on ? 1 : 0));
-  const [halo] = useState(() => new Animated.Value(0));
   // Reduce Motion: the thumb jumps, so the colours follow this instead and still fade (JS driver).
   const [tone] = useState(() => new Animated.Value(on ? 1 : 0));
 
@@ -127,16 +134,10 @@ export function Switch({
     live.current = { on, toggle, travel: c1 - c0, reduce };
   });
 
-  // Halo: 0 hidden · 1 held (glow around the thumb) · 2 released (expands and fades out).
-  // Reduce Motion: no squash & stretch, and the halo only fades (its scale is pinned below).
+  // Reduce Motion: no squash & stretch.
   const press = (to: number) => {
     const still = live.current.reduce;
     if (!still) Animated.spring(stretch, { toValue: to, useNativeDriver: false, ...(to ? motion.snappy : motion.bouncy) }).start();
-    if (to) Animated.spring(halo, { toValue: 1, useNativeDriver: true, ...motion.snappy }).start();
-    else
-      Animated.timing(halo, { toValue: 2, duration: still ? 150 : 420, useNativeDriver: true }).start(
-        ({ finished }) => finished && halo.setValue(0)
-      );
   };
   const settle = (to: number) => {
     if (live.current.reduce) pos.setValue(to);
@@ -192,13 +193,14 @@ export function Switch({
   const onFg = readableOn(tint);
   const thumbBg = material
     ? paint.interpolate({ inputRange: [0, 1], outputRange: [colors.mutedForeground, onFg], extrapolate: 'clamp' })
-    : '#ffffff';
+    : // A white knob would vanish on a near-white track (the default accent in dark mode).
+      /^#[ef][0-9a-f][ef][0-9a-f][ef][0-9a-f]$/i.test(tint)
+      ? paint.interpolate({ inputRange: [0, 1], outputRange: ['#ffffff', onFg], extrapolate: 'clamp' })
+      : '#ffffff';
 
   const iconSize = dOn * 0.62;
   const sunColor = colors.warning;
   const offIcon = icon === 'theme' ? sunColor : colors.mutedForeground;
-
-  const haloSize = Math.round(dOn * 1.75);
 
   const control = (
     <Animated.View
@@ -210,17 +212,9 @@ export function Switch({
       ]}
     >
       {material ? null : (
-        // Depth: a soft sheen over the top half, a touch of shade at the bottom, and a hairline edge.
+        // A hairline edge.
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           <Svg width={W} height={H}>
-            <Defs>
-              <LinearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor="#ffffff" stopOpacity={dark ? 0.12 : 0.24} />
-                <Stop offset="0.55" stopColor="#ffffff" stopOpacity={0} />
-                <Stop offset="1" stopColor="#000000" stopOpacity={0.07} />
-              </LinearGradient>
-            </Defs>
-            <Rect width={W} height={H} rx={H / 2} fill={`url(#${gid})`} />
             <Rect
               x={0.5}
               y={0.5}
@@ -234,20 +228,29 @@ export function Switch({
           </Svg>
         </View>
       )}
+      {status
+        ? [offLabel, onLabel].map((word, i) => (
+            <Animated.Text
+              key={i}
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.2}
+              style={[
+                styles.word,
+                ff,
+                // Each word sits in the space the thumb leaves free.
+                i ? { left: 8, right: dOn + pad + 4 } : { left: dOn + pad + 4, right: 8 },
+                {
+                  color: i ? onFg : colors.foreground,
+                  opacity: paint.interpolate({ inputRange: [0, 0.35, 0.65, 1], outputRange: i ? [0, 0, 0.3, 1] : [1, 0.3, 0, 0], extrapolate: 'clamp' }),
+                  transform: [{ translateX: pos.interpolate({ inputRange: [0, 1], outputRange: i ? [-14, 0] : [0, 14], extrapolate: 'clamp' }) }],
+                },
+              ]}
+            >
+              {word}
+            </Animated.Text>
+          ))
+        : null}
       <Animated.View pointerEvents="none" style={[styles.thumb, { width: thumbW, height: thumbH, left, top }]}>
-        <Animated.View
-          style={[
-            styles.halo,
-            {
-              width: haloSize,
-              height: haloSize,
-              borderRadius: haloSize / 2,
-              backgroundColor: alpha(on ? tint : colors.mutedForeground, 0.2),
-              opacity: halo.interpolate({ inputRange: [0, 1, 2], outputRange: [0, 1, 0] }),
-              transform: [{ scale: halo.interpolate({ inputRange: [0, 1, 2], outputRange: reduce ? [1, 1, 1] : [0.5, 1, 1.45] }) }],
-            },
-          ]}
-        />
         <Animated.View style={[StyleSheet.absoluteFill, !material && styles.shadow, { borderRadius: H, backgroundColor: thumbBg }]} />
         {material ? (
           <Animated.View
@@ -261,6 +264,13 @@ export function Switch({
           >
             <Svg width={dOn * 0.6} height={dOn * 0.6} viewBox="0 0 24 24" fill="none">
               <Path d={CHECK} stroke={tint} strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" />
+            </Svg>
+          </Animated.View>
+        ) : null}
+        {status ? (
+          <Animated.View style={[styles.glyph, { transform: [{ rotate: glyph.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] }) }] }]}>
+            <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+              <Path d="M6 6l6 6-6 6M13 6l6 6-6 6" stroke="#18181b" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
             </Svg>
           </Animated.View>
         ) : null}
@@ -318,7 +328,7 @@ export function Switch({
   const a11y = {
     accessibilityRole: 'switch' as const,
     accessibilityState: { checked: on, disabled: !!disabled },
-    accessibilityLabel: accessibilityLabel ?? label,
+    accessibilityLabel: accessibilityLabel ?? label ?? (status ? onLabel : undefined),
     disabled,
     onPress: () => {
       if (Date.now() - drag.current.endedAt > 400) toggle();
@@ -369,7 +379,6 @@ const styles = StyleSheet.create({
   description: { fontSize: 13, lineHeight: 18, marginTop: 2 },
   track: { justifyContent: 'center' },
   thumb: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
-  halo: { position: 'absolute' },
   shadow: {
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(0,0,0,0.06)',
@@ -377,4 +386,5 @@ const styles = StyleSheet.create({
     boxShadow: '0px 2px 8px rgba(0,0,0,0.22)',
   },
   glyph: { position: 'absolute' },
+  word: { position: 'absolute', userSelect: 'none', textAlign: 'center', fontSize: 15.5, fontWeight: '400', letterSpacing: -0.1 },
 });

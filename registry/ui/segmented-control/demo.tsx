@@ -1,11 +1,16 @@
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { useKit } from '@/lib/kit';
 
-/** Controls stop at iOS's largest standard text size; content text stays uncapped. */
-const FONT_CAP = 1.35;
+/** 20pt line icons, drawn in the segment's own text colour. */
+const PATHS = {
+  list: 'M4 6.5h16M4 12h16M4 17.5h16',
+  grid: 'M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z',
+  saved: 'M7 4h10a1.5 1.5 0 0 1 1.5 1.5V20L12 15.5 5.5 20V5.5A1.5 1.5 0 0 1 7 4z',
+  map: 'M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+};
 
 export function Pill() {
   return <SegmentedControl options={['Day', 'Week', 'Month', 'Year']} defaultValue="Week" />;
@@ -28,44 +33,40 @@ export function Underline() {
   );
 }
 
-export function Outline() {
-  return <SegmentedControl variant="outline" options={['Monthly', 'Yearly · save 20%']} defaultValue="Yearly · save 20%" />;
-}
+const glyph = (name: keyof typeof PATHS) => ({ color }: { color: string }) => (
+  <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+    <Path d={PATHS[name]} stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+);
 
-export function WithIcons() {
-  const glyph = (g: string) => ({ color }: { color: string }) => <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 15, color }}>{g}</Text>;
-  return (
-    <SegmentedControl
-      defaultValue="grid"
-      options={[
-        { value: 'list', label: 'List', icon: glyph('☰') },
-        { value: 'grid', label: 'Grid', icon: glyph('▦') },
-        { value: 'map', label: 'Map', icon: glyph('◎') },
-      ]}
-    />
-  );
-}
-
-export function Accent() {
+/** Icons only; the chosen one opens to show its name. */
+export function Expand() {
   const { colors } = useKit();
   return (
     <SegmentedControl
+      variant="expand"
+      size="lg"
       accent={colors.accent}
+      defaultValue="grid"
+      style={{ alignSelf: 'center' }}
       options={[
-        { value: 'buy', label: 'Buy' },
-        { value: 'rent', label: 'Rent' },
-        { value: 'sold', label: 'Sold' },
+        { value: 'list', label: 'List', icon: glyph('list') },
+        { value: 'grid', label: 'Gallery', icon: glyph('grid') },
+        { value: 'map', label: 'On the map', icon: glyph('map') },
+        { value: 'saved', label: 'Saved', icon: glyph('saved') },
       ]}
     />
   );
 }
 
-export function Sizes() {
+export function Billing() {
   return (
-    <View style={{ gap: 12 }}>
-      <SegmentedControl size="sm" options={['XS', 'S', 'M', 'L', 'XL']} defaultValue="M" />
-      <SegmentedControl size="md" options={['Small', 'Medium', 'Large']} defaultValue="Medium" />
-      <SegmentedControl size="lg" options={['Pickup', 'Delivery']} />
-    </View>
+    <SegmentedControl
+      defaultValue="yearly"
+      options={[
+        { value: 'monthly', label: 'Monthly', description: '₹499 a month' },
+        { value: 'yearly', label: 'Yearly', description: '₹399 a month' },
+      ]}
+    />
   );
 }

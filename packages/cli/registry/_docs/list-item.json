@@ -216,11 +216,6 @@
       "name": "Picker",
       "title": "Picker",
       "code": "import React, { useState } from 'react';\nimport { ListGroup, ListItem, ListSection } from '@/components/ui/list-item';\n\nexport default function Picker() {\n  const [lang, setLang] = useState('English');\n  return (\n    <ListGroup header=\"Language\" footer=\"Apps and websites will use the first language they support.\">\n      {['English', 'Español', 'Deutsch', '日本語'].map((l) => (\n        <ListItem key={l} size=\"sm\" title={l} checked={lang === l} onPress={() => setLang(l)} />\n      ))}\n    </ListGroup>\n  );\n}\n"
-    },
-    {
-      "name": "Tinted",
-      "title": "Tinted",
-      "code": "import { ListGroup, ListItem, ListSection } from '@/components/ui/list-item';\n\nexport default function Tinted() {\n  return (\n    <ListGroup>\n      <ListItem icon=\"wifi\" iconVariant=\"tinted\" iconColor=\"#0ea5e9\" title=\"Wi-Fi\" value=\"Home-5G\" onPress={() => {}} />\n      <ListItem icon=\"card\" iconVariant=\"tinted\" iconColor=\"#f59e0b\" title=\"Payment methods\" description=\"Visa ending 4432 · Apple Pay\" onPress={() => {}} />\n      <ListItem icon=\"star\" iconVariant=\"tinted\" title=\"Upgrade to Pro\" badge=\"New\" onPress={() => {}} />\n      <ListItem icon=\"trash\" iconVariant=\"tinted\" title=\"Delete account\" destructive disabled onPress={() => {}} />\n    </ListGroup>\n  );\n}\n"
     }
   ]
 }

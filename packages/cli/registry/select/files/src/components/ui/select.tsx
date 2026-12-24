@@ -22,7 +22,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { cnProps, alpha, motion, readableOn, useKit, useLayout, usePanResponder } from '@/lib/kit';
 
-export type SelectPresentation = 'dropdown' | 'sheet';
+export type SelectPresentation = 'dropdown' | 'sheet' | 'inline';
 /** @deprecated Use `SelectPresentation`. */
 export type SelectVariant = SelectPresentation;
 export type SelectSize = 'sm' | 'md' | 'lg';
@@ -61,7 +61,8 @@ export interface SelectProps<T extends string | number = string> {
   placeholder?: string;
   /**
    * 'dropdown' (default) anchors a menu right under the field (above it when there's no room) ·
-   * 'sheet' slides up from the bottom (a centred dialog on wide screens).
+   * 'sheet' slides up from the bottom (a centred dialog on wide screens) ·
+   * 'inline' has no menu: the field itself unfolds around the picked row, in place. Single choice only.
    */
   presentation?: SelectPresentation;
   /** @deprecated Use `presentation`. */
@@ -94,7 +95,7 @@ export interface SelectProps<T extends string | number = string> {
    * The trigger box: background, border width / colour, radius, height, padding. Applied after the
    * computed style, so it wins. A `borderColor` replaces the resting border only — the open
    * (accent) and error colours still take over. A numeric `height` / `borderRadius` also
-   * re-centres the label and resizes the focus halo.
+   * re-centres the label and reshapes the border.
    */
   fieldStyle?: StyleProp<ViewStyle>;
   /** The selected value / placeholder text in the trigger. */
@@ -150,12 +151,108 @@ const isWeb = Platform.OS === 'web';
  * A form field that opens a list of options. By default it's a dropdown anchored right under
  * the field (flipping above when there's no room, scrolling inside when long) that fades and
  * scales out of the field's edge; `presentation="sheet"` slides up a drag-to-dismiss sheet
- * (a centred dialog on wide screens). The label floats like FloatingInput, a focus halo glows
+ * (a centred dialog on wide screens). The label floats like FloatingInput, the border lights up
  * while open and the chevron turns. Rows take icons, descriptions, groups and disabled states;
  * `searchable` filters with highlighted matches, `multiple` switches to checkboxes with chips in
  * the field. On web: arrow keys move the highlight, Enter picks, Escape closes.
  */
-export function Select<T extends string | number = string>({
+export function Select<T extends string | number = string>(props: SelectProps<T>) {
+  return (props.presentation ?? props.variant) === 'inline' && !props.multiple ? <InlineSelect {...props} /> : <MenuSelect {...props} />;
+}
+
+/**
+ * All rows are always laid out; closed, the card is a window over the picked one. Opening grows the
+ * window both ways, so the row you picked never leaves its place in the list.
+ */
+function InlineSelect<T extends string | number>({ options, value, defaultValue = null, onValueChange, label, placeholder, error, helper, disabled, accent, surface, size = 'md', style, className, fieldStyle, labelStyle, messageStyle, iconColor, optionStyle, optionTextStyle }: SelectProps<T>) {
+  const { colors, radius, font, labels } = useKit();
+  const ff = font.family ? { fontFamily: font.family } : null;
+  const reduce = useReduceMotion();
+  const tint = accent ?? colors.accent;
+  const items = useMemo(() => options.map(normalize), [options]);
+  const [inner, setInner] = useState<T | null>(defaultValue);
+  const selected = value !== undefined ? value : inner;
+  const at = items.findIndex((o) => o.value === selected);
+  const [open, setOpen] = useState(false);
+  const [boxes, setBoxes] = useState<Record<number, { y: number; h: number }>>({});
+  const last = boxes[items.length - 1];
+  const full = last ? last.y + last.h + 6 : 0;
+  const rest = boxes[Math.max(0, at)] ?? { y: 6, h: SIZES[size].h };
+  const [unfold] = useState(() => new Animated.Value(0)); // JS: height and offset together
+  useEffect(() => {
+    if (reduce) unfold.setValue(open ? 1 : 0);
+    else Animated.spring(unfold, { toValue: open ? 1 : 0, useNativeDriver: false, damping: 31, stiffness: 260, mass: 0.9 }).start();
+  }, [open, unfold, reduce]);
+  const r = radius.scale(14);
+  return (
+    <View {...cnProps(className)} style={[disabled && { opacity: 0.5 }, style]}>
+      <Text style={[styles.topLabel, ff, { fontSize: LABEL_ABOVE_FONT[size], color: error ? colors.danger : colors.foreground }, labelStyle]}>{label}</Text>
+      <Animated.View
+        style={[
+          styles.inline,
+          { borderRadius: r, backgroundColor: surface ?? colors.background, borderColor: error ? colors.danger : colors.input },
+          fieldStyle,
+          { height: unfold.interpolate({ inputRange: [0, 1], outputRange: [rest.h + 15, Math.max(full, rest.h) + 9] }) },
+        ]}
+      >
+        <Animated.View
+          accessibilityElementsHidden={!open}
+          importantForAccessibility={open ? 'auto' : 'no-hide-descendants'}
+          style={[styles.inlineList, { transform: [{ translateY: unfold.interpolate({ inputRange: [0, 1], outputRange: [6 - rest.y, 0] }) }] }]}
+        >
+          {items.map((o, i) => (
+            <Animated.View
+              key={String(o.value)}
+              onLayout={(e) => {
+                const { y, height: h } = e.nativeEvent.layout;
+                setBoxes((b) => (b[i]?.y === y && b[i]?.h === h ? b : { ...b, [i]: { y, h } }));
+              }}
+              style={i === at ? null : { opacity: unfold.interpolate({ inputRange: [0, 0.7], outputRange: [0, 1], extrapolate: 'clamp' }) }}
+            >
+              <OptionRow
+                option={o}
+                selected={open && i === at}
+                highlighted={false}
+                multiple={false}
+                dense={size === 'sm'}
+                rowRadius={Math.max(0, r - 6)}
+                query=""
+                tint={tint}
+                reduce={reduce}
+                rowStyle={optionStyle}
+                textStyle={optionTextStyle}
+                onPress={() => {
+                  setOpen(false);
+                  if (value === undefined) setInner(o.value);
+                  onValueChange?.(o.value, o);
+                }}
+                onHover={() => {}}
+                onLayout={() => {}}
+              />
+            </Animated.View>
+          ))}
+        </Animated.View>
+        {open ? null : (
+          <Pressable
+            onPress={() => setOpen(true)}
+            disabled={disabled}
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            accessibilityValue={{ text: items[at]?.label ?? labels.notSet }}
+            accessibilityState={{ expanded: false, disabled: !!disabled }}
+            style={[StyleSheet.absoluteFill, styles.inlineHit]}
+          >
+            {at < 0 ? <Text style={[ff, { fontSize: SIZES[size].font, color: colors.mutedForeground }]}>{placeholder ?? labels.selectPlaceholder}</Text> : null}
+            <Chevron open={false} reduce={reduce} color={iconColor ?? colors.mutedForeground} size={SIZES[size].icon} right={14} />
+          </Pressable>
+        )}
+      </Animated.View>
+      {error || helper ? <FieldMessage key={error ?? 'helper'} text={(error ?? helper)!} error={!!error} reduce={reduce} style={messageStyle} /> : null}
+    </View>
+  );
+}
+
+function MenuSelect<T extends string | number = string>({
   options,
   value,
   defaultValue = null,
@@ -241,7 +338,6 @@ export function Select<T extends string | number = string>({
   const floating = open || picked.length > 0;
   const [float] = useState(() => new Animated.Value(floating ? 1 : 0)); // native
   const [focus] = useState(() => new Animated.Value(0)); // JS: colours
-  const [halo] = useState(() => new Animated.Value(0)); // native: focus halo
   const [show] = useState(() => new Animated.Value(0)); // native: backdrop + sheet/dropdown
   const [drag] = useState(() => new Animated.Value(0)); // native: sheet drag offset
   const [shake] = useState(() => new Animated.Value(0)); // native
@@ -261,10 +357,7 @@ export function Select<T extends string | number = string>({
 
   useEffect(() => {
     Animated.timing(focus, { toValue: open ? 1 : 0, duration: 160, easing: Easing.out(Easing.quad), useNativeDriver: false }).start();
-    // Reduce Motion: the halo only fades (its scale is pinned below).
-    if (reduce) Animated.timing(halo, { toValue: open ? 1 : 0, duration: 150, useNativeDriver: true }).start();
-    else Animated.spring(halo, { toValue: open ? 1 : 0, useNativeDriver: true, ...motion.snappy }).start();
-  }, [open, focus, halo, reduce]);
+  }, [open, focus]);
 
   useEffect(() => {
     if (!error || reduce) return;
@@ -712,18 +805,6 @@ export function Select<T extends string | number = string>({
         {({ hovered }: { pressed: boolean; hovered?: boolean }) => (
           <>
             <Animated.View
-              pointerEvents="none"
-              style={[
-                styles.halo,
-                {
-                  borderRadius: fieldRadius + 4,
-                  borderColor: alpha(active, 0.2),
-                  opacity: halo,
-                  transform: [{ scale: halo.interpolate({ inputRange: [0, 1], outputRange: [reduce ? 1 : 0.97, 1] }) }],
-                },
-              ]}
-            />
-            <Animated.View
               style={[
                 styles.field,
                 { minHeight: HEIGHT, borderRadius: fieldRadius, backgroundColor: bg },
@@ -836,14 +917,16 @@ export function Select<T extends string | number = string>({
                     },
                   ]}
                 >
-                  {/* The notch: the label paints the surface over the border, so it matches the rendered width. */}
+                  <View style={styles.notched}>
+                    <View style={[styles.notch, { backgroundColor: bg }]} />
                   <Animated.Text
                     numberOfLines={1}
                     maxFontSizeMultiplier={FONT_CAP}
-                    style={[styles.label, ff, { fontSize: sz.font, backgroundColor: bg }, labelStyle, { color: labelColor }]}
+                    style={[styles.label, ff, { fontSize: sz.font }, labelStyle, { color: labelColor }]}
                   >
                     {label}
                   </Animated.Text>
+                  </View>
                 </Animated.View>
               ) : null}
               <Chevron open={open} reduce={reduce} size={sz.icon} right={sz.pad - 4} color={open ? active : (iconColor ?? colors.mutedForeground)} />
@@ -1386,8 +1469,10 @@ function useReduceMotion() {
 }
 
 const styles = StyleSheet.create({
+  inline: { borderWidth: 1.5, overflow: 'hidden' },
+  inlineList: { position: 'absolute', left: 6, right: 6, top: 0, paddingTop: 6 },
+  inlineHit: { justifyContent: 'center', paddingHorizontal: 16 },
   field: { borderWidth: 1.5, justifyContent: 'center' },
-  halo: { position: 'absolute', top: -5, left: -5, right: -5, bottom: -5, borderWidth: 3.5 },
   icon: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' },
   chips: { flexDirection: 'row', alignItems: 'center', overflow: 'hidden' },
   chipSlot: { flexDirection: 'row', flexShrink: 1, minWidth: 0 },
@@ -1403,8 +1488,11 @@ const styles = StyleSheet.create({
   badgeText: { fontSize: 12.5, fontWeight: '400' },
   badgeSuffix: { marginLeft: 3 },
   chipX: { alignItems: 'center', justifyContent: 'center' },
+  /** Only a sliver behind the label hides the border, so the notch works on any background. */
+  notch: { position: 'absolute', left: 0, right: 0, top: '50%', height: 5, marginTop: -2.5 },
+  notched: { maxWidth: '100%', marginLeft: -5 },
   labelWrap: { position: 'absolute', top: 0, justifyContent: 'center', alignItems: 'flex-start', transformOrigin: 'left center' },
-  label: { fontWeight: '400', paddingHorizontal: 5, marginLeft: -5 },
+  label: { fontWeight: '400', paddingHorizontal: 5 },
   topLabel: { fontWeight: '400', marginBottom: 7, marginHorizontal: 1, letterSpacing: 0.01 },
   message: { flexDirection: 'row', alignItems: 'flex-start', gap: 5, marginTop: 7, marginLeft: 2 },
   helper: { flex: 1, fontSize: 12.5, lineHeight: 17 },

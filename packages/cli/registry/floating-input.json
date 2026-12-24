@@ -2,7 +2,7 @@
   "name": "floating-input",
   "type": "component",
   "title": "Floating Input",
-  "description": "The label starts as the placeholder and glides onto the border when you focus — a soft accent halo blooms around the field, errors shake in with an icon, valid values pop a spring check. Prefix/suffix, clear button, counter and three variants whose indicator grows from the centre.",
+  "description": "The label starts as the placeholder and glides onto the border when you focus, while the border draws itself round the field. Errors shake in with an icon, valid values pop a spring check. Prefix/suffix, clear button, counter and three boxed variants, plus a large centred amount whose digits roll in.",
   "tier": "free",
   "aliases": [
     "text-input",

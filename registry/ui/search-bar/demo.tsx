@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native';
+import { Text, View, type ViewProps } from 'react-native';
 
 import { SearchBar, type SearchSuggestion } from '@/components/ui/search-bar';
 import { alpha, useKit } from '@/lib/kit';
@@ -10,18 +10,12 @@ const FONT_CAP = 1.35;
 /** From the Expo Go viewer: `screen` = this IS the phone screen, so no mock frame; `bottomInset` = home indicator. */
 type DemoProps = { screen?: boolean; bottomInset?: number };
 
-/** Demo card that follows the kit theme, so the docs radius / accent picker reshapes it too. */
+/** Plain padding round a demo; in the Expo Go viewer it is the whole screen. */
 function Card({ screen, style, ...rest }: ViewProps & { screen?: boolean }) {
-  const { colors, radius } = useKit();
+  const { colors } = useKit();
   return (
     <View
-      style={[
-        { padding: 16, gap: 12 },
-        screen
-          ? { flex: 1, backgroundColor: colors.background }
-          : { borderRadius: radius.xl, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, backgroundColor: colors.card },
-        style,
-      ]}
+      style={[{ padding: 16, gap: 12 }, screen && { flex: 1, backgroundColor: colors.background }, style]}
       {...rest}
     />
   );
@@ -46,7 +40,7 @@ export function WithSuggestions({ screen }: DemoProps) {
       <SearchBar
         value={query}
         onChangeText={setQuery}
-        placeholder="Search products"
+        placeholders={['Search headphones', 'Search running shoes', 'Search standing desks', 'Search coffee grinders']}
         suggestions={SUGGESTIONS}
         maxSuggestions={5}
         onSelectSuggestion={(item) => setPicked(item.label)}
@@ -110,51 +104,44 @@ export function Minimal({ screen }: DemoProps) {
   );
 }
 
-function FilterButton({ count, onPress }: { count: number; onPress: () => void }) {
-  const { colors, radius } = useKit();
-  return (
-    <Pressable
-      onPress={onPress}
-      hitSlop={8}
-      accessibilityRole="button"
-      accessibilityLabel={`Filters, ${count} active`}
-      style={{ minHeight: 32, paddingHorizontal: 10, borderRadius: radius.capsule(32), backgroundColor: count ? colors.accent : colors.muted, flexDirection: 'row', alignItems: 'center', gap: 6 }}
-    >
-      <View style={{ gap: 3, alignItems: 'center' }}>
-        {[14, 10, 6].map((w) => (
-          <View key={w} style={{ width: w, height: 2, borderRadius: 1, backgroundColor: count ? colors.accentForeground : colors.mutedForeground }} />
-        ))}
-      </View>
-      {count ? <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 12.5, fontWeight: '400', color: colors.accentForeground }}>{count}</Text> : null}
-    </Pressable>
-  );
-}
+const PLACES = [
+  { name: 'Riverside tennis courts', kind: 'tennis', far: '0.8 km' },
+  { name: 'Hillcrest loop', kind: 'cycling', far: '1.2 km' },
+  { name: 'Lido open-air pool', kind: 'swim', far: '1.9 km' },
+  { name: 'Baseline club', kind: 'tennis', far: '2.4 km' },
+  { name: 'Canal path', kind: 'cycling', far: '3.1 km' },
+];
 
-export function WithFilter() {
+export function Scopes({ screen }: DemoProps) {
   const { colors } = useKit();
-  const [count, setCount] = useState(2);
+  const [query, setQuery] = useState('');
+  const [kind, setKind] = useState('all');
+  const q = query.trim().toLowerCase();
+  const found = PLACES.filter((p) => p.name.toLowerCase().includes(q));
+  const count = (k: string) => found.filter((p) => k === 'all' || p.kind === k).length;
   return (
-    <View style={{ gap: 10 }}>
+    <Card screen={screen} style={{ minHeight: 330 }}>
       <SearchBar
-        placeholder="Stays in Goa"
-        showCancel={false}
-        trailing={<FilterButton count={count} onPress={() => setCount((c) => (c + 1) % 4)} />}
+        value={query}
+        onChangeText={setQuery}
+        placeholder="Places to play"
+        scope={kind}
+        onScopeChange={setKind}
+        scopes={[
+          { key: 'all', label: 'All', count: count('all') },
+          { key: 'tennis', label: 'Tennis', count: count('tennis') },
+          { key: 'cycling', label: 'Cycling', count: count('cycling') },
+          { key: 'swim', label: 'Swimming', count: count('swim') },
+        ]}
       />
-      <Text style={{ fontSize: 13, color: colors.mutedForeground }}>{count ? `${count} filters · Pool, Under ₹8,000` : 'No filters applied'}</Text>
-    </View>
-  );
-}
-
-export function Sizes() {
-  const { colors } = useKit();
-  return (
-    <View style={{ gap: 14 }}>
-      {(['sm', 'md', 'lg'] as const).map((size, i) => (
-        <View key={size} style={{ gap: 6 }}>
-          <Text style={{ fontSize: 12, fontWeight: '400', color: colors.mutedForeground }}>{['Small', 'Medium', 'Large'][i]}</Text>
-          <SearchBar size={size} variant={i === 1 ? 'default' : 'filled'} defaultValue="Coffee near me" showCancel={false} />
-        </View>
-      ))}
-    </View>
+      {found
+        .filter((p) => kind === 'all' || p.kind === kind)
+        .map((p) => (
+          <View key={p.name} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 6 }}>
+            <Text style={{ flexShrink: 1, fontSize: 15, color: colors.foreground }}>{p.name}</Text>
+            <Text style={{ fontSize: 14, color: colors.mutedForeground }}>{p.far}</Text>
+          </View>
+        ))}
+    </Card>
   );
 }

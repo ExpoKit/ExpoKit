@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ListItem, ListSection } from '@/components/ui/list-item';
 import { ThemeToggle, ThemeTransition, useThemeTransition } from '@/components/ui/theme-transition';
 import { KitProvider, alpha, useKit } from '@/lib/kit';
+import { PreviewStatusBar, STATUS_H } from '../../_photos/status-bar';
 
 /** From the Expo Go viewer: `screen` = this IS the phone screen, so no mock frame. */
 type DemoProps = { screen?: boolean };
@@ -51,7 +52,8 @@ function Screen({ screen }: DemoProps) {
     >
       <ThemeTransition dark={dark} onChange={setDark}>
         <KitProvider scheme={dark ? 'dark' : 'light'} radius={radius.md}>
-          <Appearance top={screen ? insets.top : 8} />
+          <Appearance top={screen ? insets.top : STATUS_H - 4} />
+          {screen ? null : <PreviewStatusBar color={dark ? '#ffffff' : '#000000'} />}
         </KitProvider>
       </ThemeTransition>
     </View>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native';
+import { Pressable, Text, View, type ViewProps } from 'react-native';
 
 import { OtpInput } from '@/components/ui/otp-input';
 import { useKit } from '@/lib/kit';
@@ -7,18 +7,12 @@ import { useKit } from '@/lib/kit';
 /** From the Expo Go viewer: `screen` = this IS the phone screen, so no mock frame; `bottomInset` = home indicator. */
 type DemoProps = { screen?: boolean; bottomInset?: number };
 
-/** Demo card that follows the kit theme, so the docs radius / accent picker reshapes it too. */
+/** Plain padding round a demo; in the Expo Go viewer it is the whole screen. */
 function Card({ style, screen, ...rest }: ViewProps & { screen?: boolean }) {
-  const { colors, radius } = useKit();
+  const { colors } = useKit();
   return (
     <View
-      style={[
-        { padding: 16, gap: 12 },
-        screen
-          ? { flex: 1, backgroundColor: colors.background }
-          : { borderRadius: radius.xl, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, backgroundColor: colors.card },
-        style,
-      ]}
+      style={[{ padding: 16, gap: 12 }, screen && { flex: 1, backgroundColor: colors.background }, style]}
       {...rest}
     />
   );
@@ -70,6 +64,16 @@ export function VerifyPhone({ screen }: DemoProps) {
   );
 }
 
+export function Flip({ screen }: DemoProps) {
+  const [code, setCode] = useState('4');
+  return (
+    <Card screen={screen}>
+      <Header title="Boarding code" body="Printed under the barcode on your ticket" />
+      <OtpInput variant="flip" value={code} onChangeText={setCode} success={code.length === 6} successText="You're checked in" />
+    </Card>
+  );
+}
+
 export function Pin({ screen }: DemoProps) {
   const [pin, setPin] = useState('');
   return (
@@ -83,7 +87,7 @@ export function Pin({ screen }: DemoProps) {
 export function Underline({ screen }: DemoProps) {
   return (
     <Card screen={screen}>
-      <Header title="Check your inbox" body="We emailed a 6-digit code to karan@…" />
+      <Header title="Check your inbox" body="We emailed a 6-digit code to m•••@studio.io" />
       <OtpInput variant="underline" helperText="Code expires in 10 minutes" />
     </Card>
   );
@@ -93,17 +97,7 @@ export function WithSeparator({ screen }: DemoProps) {
   return (
     <Card screen={screen}>
       <Header title="Two-factor authentication" body="Open your authenticator app" />
-      <OtpInput separatorAfter={3} maxCellSize={46} />
+      <OtpInput variant="joined" separatorAfter={3} maxCellSize={46} />
     </Card>
-  );
-}
-
-export function States() {
-  return (
-    <View style={{ gap: 18 }}>
-      <OtpInput length={4} value="4821" success successText="Verified" />
-      <OtpInput length={4} value="1093" error errorText="Incorrect code" />
-      <OtpInput length={4} value="72" disabled helperText="Too many attempts — try again in 5 min" />
-    </View>
   );
 }

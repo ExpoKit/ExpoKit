@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native';
+import { Animated, Image, Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native';
+
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -9,18 +11,20 @@ import {
   DrawerIcon,
   DrawerItem,
   DrawerProfile,
+  DrawerReveal,
   DrawerSection,
   useDrawer,
   type DrawerIconName,
 } from '@/components/ui/drawer';
 import { alpha, useKit } from '@/lib/kit';
 
+import { editorialPhoto } from '../../_photos/editorial';
+import { PreviewStatusBar, STATUS_H } from '../../_photos/status-bar';
+
 /** Demo control text (buttons, chips, labels on fixed shapes) stops at iOS's largest standard text size. */
 const FONT_CAP = 1.35;
 
 /* Shared phone chrome --------------------------------------------------------------------------- */
-
-const STATUS_H = 40;
 
 /** From the Expo Go viewer: `screen` = this IS the phone screen, so no mock frame; `bottomInset` = home indicator. */
 type DemoProps = { screen?: boolean; bottomInset?: number };
@@ -36,36 +40,12 @@ function Frame({ style, screen = false, ...rest }: ViewProps & { screen?: boolea
       <View
         style={[
           { backgroundColor: colors.background, overflow: 'hidden' },
-          screen ? { flex: 1 } : { height: 600, borderRadius: radius.scale(28), borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+          screen ? { flex: 1 } : { height: 640, borderRadius: radius.scale(36), borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
           style,
         ]}
         {...rest}
       />
     </ScreenMode.Provider>
-  );
-}
-
-/** Fake status bar: time, signal and battery, drawn with Views. */
-function StatusBar() {
-  const { colors, radius } = useKit();
-  const ink = colors.foreground;
-  return (
-    <View style={{ height: STATUS_H, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24 }}>
-      <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 15, color: ink, fontVariant: ['tabular-nums'] }}>9:41</Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 2 }}>
-          {[4, 6, 8, 10].map((h) => (
-            <View key={h} style={{ width: 3, height: h, borderRadius: radius.capsule(3), backgroundColor: ink }} />
-          ))}
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 1 }}>
-          <View style={{ width: 22, height: 11, padding: 1.5, borderRadius: radius.scale(3.5), borderWidth: 1, borderColor: alpha(ink, 0.4) }}>
-            <View style={{ width: '72%', flex: 1, borderRadius: radius.scale(2), backgroundColor: ink }} />
-          </View>
-          <View style={{ width: 1.5, height: 4, borderRadius: 1, backgroundColor: alpha(ink, 0.4) }} />
-        </View>
-      </View>
-    </View>
   );
 }
 
@@ -75,7 +55,7 @@ function Phone({ children }: { children: React.ReactNode }) {
   const screen = React.useContext(ScreenMode);
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      {screen ? null : <StatusBar />}
+      {screen ? null : <View style={{ height: STATUS_H }}><PreviewStatusBar color={colors.foreground} /></View>}
       {children}
     </View>
   );
@@ -201,6 +181,189 @@ function MailRow({ from, service, subject, snippet, time, unread }: (typeof MAIL
   );
 }
 
+const topOf = (screen?: boolean) => (screen ? 62 : STATUS_H);
+
+/** A round button that sits on a photo or a flat colour. */
+function RoundButton({ icon, label, onPress, badge }: { icon: DrawerIconName; label: string; onPress: () => void; badge?: number }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={badge ? `${label}, ${badge}` : label}
+      onPress={onPress}
+      style={({ pressed }) => ({ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: '#ffffff', transform: [{ scale: pressed ? 0.94 : 1 }] })}
+    >
+      <DrawerIcon name={icon} size={22} color="#0b0b0d" />
+      {badge ? (
+        <View style={{ position: 'absolute', top: -3, right: -3, minWidth: 21, height: 21, paddingHorizontal: 5, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0b0b0d' }}>
+          <Text allowFontScaling={false} style={{ color: '#ffffff', fontSize: 12, fontWeight: '700' }}>{badge}</Text>
+        </View>
+      ) : null}
+    </Pressable>
+  );
+}
+
+/** Opens the surrounding drawer. */
+function OpenMenu() {
+  const { setOpen } = useDrawer();
+  return <RoundButton icon="menu" label="Open navigation" onPress={() => setOpen(true)} />;
+}
+
+/** Large words instead of rows: a menu short enough to read at a glance. */
+function BigLinks({ links, value, onChange, ink }: { links: readonly (readonly [name: string, count?: string])[]; value: string; onChange: (link: string) => void; ink: string }) {
+  const { font } = useKit();
+  const { close } = useDrawer();
+  return links.map(([link, count]) => (
+    <DrawerReveal key={link}>
+      <Pressable
+        accessibilityRole="menuitem"
+        accessibilityLabel={count ? `${link}, ${count}` : link}
+        accessibilityState={{ selected: link === value }}
+        onPress={() => {
+          onChange(link);
+          close();
+        }}
+        style={({ pressed }) => ({ minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, opacity: pressed ? 0.5 : link === value ? 1 : 0.6 })}
+      >
+        <Text maxFontSizeMultiplier={1.1} numberOfLines={1} style={{ color: ink, fontFamily: font.family, fontSize: 40, lineHeight: 46, fontWeight: '700', letterSpacing: -1.8 }}>{link}</Text>
+        {count ? <Text maxFontSizeMultiplier={1.1} style={{ alignSelf: 'flex-start', marginTop: 9, color: ink, fontFamily: font.family, fontSize: 14, fontWeight: '600' }}>{count}</Text> : null}
+      </Pressable>
+    </DrawerReveal>
+  ));
+}
+
+const TRIPS = {
+  Explore: ['manarola', 'Manarola', 'Five villages, one train line'],
+  Trips: ['alpine-lake', 'Lago di Braies', 'You leave in 12 days'],
+  Saved: ['pink-villa', 'Casa Rosa', 'Saved with Leo and Ana'],
+  Journal: ['ferris-wheel', 'The day we stayed late', '42 photos from June'],
+} as const;
+type Trip = keyof typeof TRIPS;
+
+/** Travel: the screen swings back like a door. */
+export function Tilt({ screen, bottomInset }: DemoProps) {
+  const { font } = useKit();
+  const id = React.useId().replace(/[^a-zA-Z0-9]/g, '');
+  const [page, setPage] = useState<Trip>('Explore');
+  const [photo, title, note] = TRIPS[page];
+  const ink = { color: '#1c0a04', fontFamily: font.family } as const;
+  return (
+    <Frame screen={screen} style={{ borderWidth: 0 }}>
+      <Drawer
+        variant="tilt"
+        color="#ff5a36"
+        width="68%"
+        topInset={topOf(screen) + 8}
+        bottomInset={(bottomInset ?? 0) + 12}
+        header={
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12 }}>
+            <Image alt="" source={editorialPhoto('camera-portrait', 160, 160)} resizeMode="cover" style={{ width: 46, height: 46, borderRadius: 23 }} />
+            <View style={{ flex: 1 }}>
+              <Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} style={[ink, { fontSize: 17, lineHeight: 22, fontWeight: '700' }]}>Maya Patel</Text>
+              <Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} style={[ink, { fontSize: 14, lineHeight: 18 }]}>31 trips, 9 countries</Text>
+            </View>
+          </View>
+        }
+        content={<BigLinks links={[['Explore'], ['Trips', '3'], ['Saved', '18'], ['Journal']]} value={page} onChange={(link) => setPage(link as Trip)} ink={ink.color} />}
+      >
+        <View style={{ flex: 1, backgroundColor: '#0b0b0d', paddingTop: topOf(screen) + 6, paddingHorizontal: 18, paddingBottom: 26 + (bottomInset ?? 0) }}>
+          <Image alt="" key={photo} source={editorialPhoto(photo, 800, 1300)} resizeMode="cover" style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} />
+          <Svg pointerEvents="none" style={StyleSheet.absoluteFill} width="100%" height="100%">
+            <Defs>
+              <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor="#000000" stopOpacity={0.35} />
+                <Stop offset="0.18" stopColor="#000000" stopOpacity={0} />
+                <Stop offset="0.55" stopColor="#000000" stopOpacity={0} />
+                <Stop offset="1" stopColor="#000000" stopOpacity={0.75} />
+              </LinearGradient>
+            </Defs>
+            <Rect width="100%" height="100%" fill={`url(#${id})`} />
+          </Svg>
+          <OpenMenu />
+          <View style={{ marginTop: 'auto', gap: 6 }}>
+            <Text maxFontSizeMultiplier={1.1} style={{ color: '#ffffff', fontFamily: font.family, fontSize: 46, lineHeight: 48, fontWeight: '700', letterSpacing: -2 }}>{title}</Text>
+            <Text maxFontSizeMultiplier={FONT_CAP} style={{ color: '#ffffffd9', fontFamily: font.family, fontSize: 17, lineHeight: 23 }}>{note}</Text>
+          </View>
+        </View>
+      </Drawer>
+      {screen ? null : <PreviewStatusBar color="#ffffff" />}
+    </Frame>
+  );
+}
+
+const POPS = {
+  Mango: { image: 'pop-mango', color: '#1f4bff', ink: '#ffffff' },
+  Berry: { image: 'pop-berry', color: '#ffd21f', ink: '#17150f' },
+} as const;
+type Pop = keyof typeof POPS;
+
+/** Drops in and settles at an angle. Give it a new `key` to play again. */
+function DropIn({ children }: { children: React.ReactNode }) {
+  const [v] = useState(() => new Animated.Value(0));
+  React.useEffect(() => {
+    Animated.spring(v, { toValue: 1, damping: 22, stiffness: 120, mass: 1, useNativeDriver: true }).start();
+  }, [v]);
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        StyleSheet.absoluteFill,
+        { alignItems: 'center', justifyContent: 'center', opacity: v.interpolate({ inputRange: [0, 0.3], outputRange: [0, 1], extrapolate: 'clamp' }), transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [-120, 0] }) }, { rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['-14deg', '9deg'] }) }] },
+      ]}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
+/** Ice pops: drag from the left edge and the panel pours in after the finger. */
+export function Liquid({ screen, bottomInset }: DemoProps) {
+  const { font } = useKit();
+  const [page, setPage] = useState<Pop>('Mango');
+  const [open, setOpen] = useState(false);
+  const [bag, setBag] = useState(0);
+  const pop = POPS[page];
+  const cocoa = '#2a1206';
+  return (
+    <Frame screen={screen} style={{ borderWidth: 0 }}>
+      <Drawer
+        variant="liquid"
+        color="#fff1da"
+        width="68%"
+        edgeWidth={40}
+        open={open}
+        onOpenChange={setOpen}
+        topInset={topOf(screen) + 18}
+        bottomInset={(bottomInset ?? 0) + 14}
+        content={<BigLinks links={[['Mango'], ['Berry', 'New']]} value={page} onChange={(link) => setPage(link as Pop)} ink={cocoa} />}
+        footer={
+          <View style={{ paddingHorizontal: 12, gap: 2 }}>
+            <Text maxFontSizeMultiplier={FONT_CAP} style={{ color: cocoa, fontFamily: font.family, fontSize: 17, lineHeight: 22, fontWeight: '700' }}>{bag ? `${bag} in your bag, $${(bag * 4.5).toFixed(2)}` : 'Your bag is empty'}</Text>
+            <Text maxFontSizeMultiplier={FONT_CAP} style={{ color: cocoa, fontFamily: font.family, fontSize: 15, lineHeight: 20 }}>Delivered on dry ice, today</Text>
+          </View>
+        }
+      >
+        <View style={{ flex: 1, backgroundColor: pop.color, paddingTop: topOf(screen) + 6, paddingHorizontal: 18, paddingBottom: 24 + (bottomInset ?? 0) }}>
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
+            <Text allowFontScaling={false} aria-hidden numberOfLines={1} style={{ width: 640, maxWidth: 640, textAlign: 'center', color: pop.ink, fontFamily: font.family, fontSize: 100, lineHeight: 112, fontWeight: '900', letterSpacing: -6, textTransform: 'uppercase', transform: [{ scaleY: 2.3 }] }}>{page}</Text>
+          </View>
+          <DropIn key={page}>
+            <Image alt="" source={editorialPhoto(pop.image)} resizeMode="contain" style={{ width: 230, height: 430 }} />
+          </DropIn>
+          <OpenMenu />
+          <View style={{ marginTop: 'auto', flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+            <View pointerEvents="none">
+              <Text maxFontSizeMultiplier={FONT_CAP} style={{ color: pop.ink, fontFamily: font.family, fontSize: 24, lineHeight: 29, fontWeight: '700', letterSpacing: -0.7 }}>Real fruit pop</Text>
+              <Text maxFontSizeMultiplier={FONT_CAP} style={{ color: pop.ink, fontFamily: font.family, fontSize: 18, lineHeight: 24, fontWeight: '500' }}>$4.50</Text>
+            </View>
+            <RoundButton icon="plus" label="Add to bag" badge={bag} onPress={() => setBag((n) => n + 1)} />
+          </View>
+        </View>
+      </Drawer>
+      {screen ? null : <PreviewStatusBar color={open ? cocoa : pop.ink} icons={open ? '#ffffff' : pop.ink} />}
+    </Frame>
+  );
+}
+
 /** Mail app with the push look: the inbox shrinks into a card and slides aside. */
 export function AppNavigation({ screen, bottomInset }: DemoProps) {
   const { colors, radius, dark } = useKit();
@@ -277,190 +440,6 @@ export function AppNavigation({ screen, bottomInset }: DemoProps) {
           >
             <DrawerIcon name="plus" size={20} color={colors.accentForeground} strokeWidth={2} />
             <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 15, color: colors.accentForeground }}>Compose</Text>
-          </View>
-        </Phone>
-      </Drawer>
-    </Frame>
-  );
-}
-
-/* Workspace ------------------------------------------------------------------------------------- */
-
-const WORKSPACES = [
-  { name: 'Northwind', detail: 'northwind.app · 24 members' },
-  { name: 'Side Quests', detail: 'Personal · 1 member' },
-  { name: 'Acme Studio', detail: 'acme.studio · 8 members' },
-];
-
-type TaskState = 'In progress' | 'In review' | 'Todo';
-
-const TASKS: { id: string; title: string; state: TaskState; due: string; done: number; total: number; people: string[] }[] = [
-  { id: 'MOB-212', title: 'Sheet snap points jitter on Android 14', state: 'In progress', due: 'Today', done: 3, total: 5, people: ['Maya Patel', 'Omar Haddad'] },
-  { id: 'MOB-208', title: 'Offline drafts for the editor', state: 'In review', due: 'Thu', done: 6, total: 6, people: ['Lena Fischer'] },
-  { id: 'MOB-199', title: 'Rewrite the push permission prompt', state: 'Todo', due: 'Mon', done: 0, total: 3, people: ['Priya Nair', 'Maya Patel'] },
-  { id: 'MOB-187', title: 'Haptics on tab change', state: 'Todo', due: 'Oct 28', done: 1, total: 2, people: ['Jonas Weber'] },
-];
-
-function StatePill({ state }: { state: TaskState }) {
-  const { colors, radius } = useKit();
-  const tone = state === 'In progress' ? colors.accent : state === 'In review' ? colors.warning : colors.mutedForeground;
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 24, paddingHorizontal: 9, borderRadius: radius.capsule(24), backgroundColor: alpha(tone, 0.13) }}>
-      <Dot color={tone} size={7} />
-      <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 12, color: colors.foreground }}>{state}</Text>
-    </View>
-  );
-}
-
-function TaskCard({ id, title, state, due, done, total, people }: (typeof TASKS)[number]) {
-  const { colors, radius, dark } = useKit();
-  return (
-    <View
-      style={{
-        padding: 14,
-        gap: 10,
-        borderRadius: radius.scale(16),
-        backgroundColor: colors.card,
-        borderWidth: StyleSheet.hairlineWidth,
-        borderColor: colors.border,
-        shadowColor: dark ? colors.background : colors.foreground,
-        shadowOpacity: dark ? 0.4 : 0.05,
-        shadowRadius: 10,
-        shadowOffset: { width: 0, height: 3 },
-        elevation: 1,
-      }}
-    >
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <StatePill state={state} />
-        <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 12, color: colors.mutedForeground, fontVariant: ['tabular-nums'] }}>{id}</Text>
-      </View>
-      <Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} style={{ fontSize: 15.5, letterSpacing: -0.2, color: colors.foreground }}>
-        {title}
-      </Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-          <DrawerIcon name="calendar" size={14} color={due === 'Today' ? colors.danger : colors.mutedForeground} />
-          <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 12.5, color: due === 'Today' ? colors.danger : colors.mutedForeground }}>{due}</Text>
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-          <DrawerIcon name="check" size={14} color={colors.mutedForeground} />
-          <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 12.5, color: colors.mutedForeground, fontVariant: ['tabular-nums'] }}>
-            {done}/{total}
-          </Text>
-        </View>
-        <View style={{ flex: 1 }} />
-        <View style={{ flexDirection: 'row' }}>
-          {people.map((p, i) => (
-            <View key={p} style={{ marginLeft: i ? -8 : 0 }}>
-              <Initials name={p} size={26} ring={colors.card} />
-            </View>
-          ))}
-        </View>
-      </View>
-    </View>
-  );
-}
-
-/** Project tracker with an overlay drawer whose header switches workspace in place. */
-export function WorkspaceSwitcher({ screen, bottomInset }: DemoProps) {
-  const { colors, radius } = useKit();
-  const [workspace, setWorkspace] = useState(WORKSPACES[0]);
-  const [picking, setPicking] = useState(false);
-  const [page, setPage] = useState('My issues');
-  const [filter, setFilter] = useState('Active');
-  return (
-    <Frame screen={screen}>
-      <Drawer
-        topInset={screen ? undefined : STATUS_H}
-        bottomInset={bottomInset}
-        header={<DrawerProfile name={workspace.name} email={workspace.detail} onPress={() => setPicking((v) => !v)} accessibilityHint="Switch workspace" />}
-        content={
-          picking ? (
-            <>
-              <DrawerSection title="Workspaces" divider={false} />
-              {WORKSPACES.map((w) => (
-                <DrawerItem
-                  key={w.name}
-                  label={w.name}
-                  icon={w.name === workspace.name ? 'check' : 'layers'}
-                  active={w.name === workspace.name}
-                  closeOnPress={false}
-                  onPress={() => {
-                    setWorkspace(w);
-                    setPicking(false);
-                  }}
-                />
-              ))}
-              <DrawerItem icon="plus" label="Create workspace" closeOnPress={false} />
-            </>
-          ) : (
-            <>
-              {(
-                [
-                  ['inbox', 'Inbox', 5, 'accent'],
-                  ['target', 'My issues', 14],
-                  ['search', 'Search'],
-                ] as [DrawerIconName, string, number?, 'accent'?][]
-              ).map(([icon, label, badge, badgeTone]) => (
-                <DrawerItem key={label} icon={icon} label={label} badge={badge} badgeTone={badgeTone} active={page === label} onPress={() => setPage(label)} />
-              ))}
-              <DrawerSection title="Teams" trailing={<IconButton icon="plus" label="New team" color={colors.mutedForeground} />} />
-              {(
-                [
-                  ['layers', 'Mobile', 8],
-                  ['layers', 'Platform', 3],
-                  ['users', 'Design'],
-                ] as [DrawerIconName, string, number?][]
-              ).map(([icon, label, badge]) => (
-                <DrawerItem key={label} icon={icon} label={label} badge={badge} active={page === label} onPress={() => setPage(label)} />
-              ))}
-            </>
-          )
-        }
-        footer={
-          <>
-            <DrawerItem icon="settings" label="Settings" active={page === 'Settings'} onPress={() => setPage('Settings')} />
-            <DrawerItem icon="logout" label="Log out" tone="danger" />
-          </>
-        }
-      >
-        <Phone>
-          <TopBar title={page} subtitle={`${workspace.name} · Mobile team`} right={<IconButton icon="plus" label="New issue" />} />
-          <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 2, paddingBottom: 12 }}>
-            {[
-              ['Active', '4'],
-              ['Backlog', '9'],
-              ['Done', '23'],
-            ].map(([label, n]) => {
-              const on = filter === label;
-              return (
-                <Pressable
-                  key={label}
-                  onPress={() => setFilter(label)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: on }}
-                  style={{
-                    minHeight: 32,
-                    paddingHorizontal: 12,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 6,
-                    borderRadius: radius.capsule(32),
-                    backgroundColor: on ? alpha(colors.accent, 0.13) : 'transparent',
-                    borderWidth: StyleSheet.hairlineWidth,
-                    borderColor: on ? alpha(colors.accent, 0.3) : colors.border,
-                  }}
-                >
-                  <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 13.5, color: on ? colors.accent : colors.foreground }}>{label}</Text>
-                  <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 12.5, color: on ? colors.accent : colors.mutedForeground }}>{n}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-          <View style={{ paddingHorizontal: 16, gap: 10 }}>
-            {TASKS.map((t) => (
-              <TaskCard key={t.id} {...t} />
-            ))}
           </View>
         </Phone>
       </Drawer>

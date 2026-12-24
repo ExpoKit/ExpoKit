@@ -5,6 +5,7 @@ import {
   Easing,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -15,7 +16,7 @@ import {
 } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { cnProps, alpha, motion, useKit } from '@/lib/kit';
+import { cnProps, alpha, motion, readableOn, useKit } from '@/lib/kit';
 
 export type SearchBarVariant = 'default' | 'filled' | 'minimal';
 export type SearchBarSize = 'sm' | 'md' | 'lg';
@@ -29,11 +30,20 @@ export interface SearchSuggestion {
   icon?: 'recent' | 'trending' | 'search';
 }
 
+export interface SearchScope {
+  key: string;
+  label: string;
+  /** Shown after the label, e.g. how many results it holds. */
+  count?: number;
+}
+
 export interface SearchBarProps extends Omit<TextInputProps, 'style'> {
   /** 'default' outlined pill · 'filled' iOS-style grey field · 'minimal' icon that expands into a field. */
   variant?: SearchBarVariant;
   /** 'sm' 36pt · 'md' 44pt · 'lg' 52pt. */
   size?: SearchBarSize;
+  /** Ideas that roll through the empty field until it is focused, e.g. `['Search “ramen”', 'Search “biryani”']`. */
+  placeholders?: string[] | undefined;
   /** Swaps the magnifier for a spinning arc (e.g. while results load). */
   loading?: boolean;
   /** Slide a Cancel button in from the right while searching (default: true, except 'minimal'). */
@@ -55,6 +65,11 @@ export interface SearchBarProps extends Omit<TextInputProps, 'style'> {
   filterSuggestions?: boolean;
   /** Most suggestions to show (default 6). */
   maxSuggestions?: number;
+  /** Filters that spring out of the bar one by one while searching. */
+  scopes?: SearchScope[];
+  /** Picked scope key. Uncontrolled: the first one starts picked. */
+  scope?: string;
+  onScopeChange?: (key: string) => void;
   /** Rendered inside the field on the right, e.g. a mic or filter button. */
   trailing?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -74,11 +89,11 @@ const SIZES: Record<SearchBarSize, { h: number; font: number; icon: number; slot
   lg: { h: 56, font: 19, icon: 22, slot: 52, r: 16, clear: 24, end: 12 },
 };
 
-/** react-native-web draws the browser focus outline; our border + halo is the focus indicator. */
+/** react-native-web draws the browser focus outline; our border is the focus indicator. */
 const webNoOutline = Platform.OS === 'web' ? ({ outlineStyle: 'none', outlineWidth: 0 } as object) : null;
 
 /**
- * Search field with a focus halo: the magnifier pops on focus, Cancel slides in as the field
+ * Search field that suggests what to look for: `placeholders` roll by until you tap, the magnifier pops on focus, Cancel slides in as the field
  * springs narrower, a clear button scales in, a spinning arc shows loading and a suggestion
  * panel drops down while focused. The 'minimal' variant rests as a round icon and expands
  * into a full field when tapped.
@@ -98,6 +113,9 @@ export const SearchBar = forwardRef<ComponentRef<typeof TextInput>, SearchBarPro
     onSelectSuggestion,
     filterSuggestions = true,
     maxSuggestions = 6,
+    scopes,
+    scope,
+    onScopeChange,
     trailing,
     style,
     value,
@@ -106,6 +124,7 @@ export const SearchBar = forwardRef<ComponentRef<typeof TextInput>, SearchBarPro
     onFocus,
     onBlur,
     placeholder: placeholderProp,
+    placeholders,
     editable = true,
     autoFocus,
     className,
@@ -116,7 +135,7 @@ export const SearchBar = forwardRef<ComponentRef<typeof TextInput>, SearchBarPro
 ) {
   const { colors, radius, font, labels } = useKit();
   const cancelLabel = cancelLabelProp ?? labels.cancel;
-  const placeholder = placeholderProp ?? labels.search;
+  const placeholder = placeholderProp ?? placeholders?.[0] ?? labels.search;
   const reduce = useReduceMotion();
   const ff = font.family ? { fontFamily: font.family } : null;
   const s = SIZES[size];
@@ -135,6 +154,7 @@ export const SearchBar = forwardRef<ComponentRef<typeof TextInput>, SearchBarPro
   const [cancelW, setCancelW] = useState(0);
 
   const open = !minimal || expanded;
+  const rolling = placeholders && placeholders.length > 1 ? placeholders : undefined;
   const cancelShown = cancelEnabled && (focused || text.length > 0);
 
   // JS driver: layout (widths) and colours.
@@ -142,7 +162,6 @@ export const SearchBar = forwardRef<ComponentRef<typeof TextInput>, SearchBarPro
   const [cancelJS] = useState(() => new Animated.Value(0));
   const [openJS] = useState(() => new Animated.Value(open ? 1 : 0));
   // Native driver: opacity and transforms, on different views.
-  const [halo] = useState(() => new Animated.Value(0));
   const [cancelN] = useState(() => new Animated.Value(0));
   const [openN] = useState(() => new Animated.Value(open ? 1 : 0));
   const [icon] = useState(() => new Animated.Value(1));
@@ -153,17 +172,11 @@ export const SearchBar = forwardRef<ComponentRef<typeof TextInput>, SearchBarPro
   useEffect(() => {
     const to = focused ? 1 : 0;
     Animated.timing(focusJS, { toValue: to, duration: motion.fast, easing: Easing.out(Easing.quad), useNativeDriver: false }).start();
-    // Reduce Motion: the halo only fades (its scale is pinned below) and the magnifier doesn't pop.
-    if (reduce) {
-      Animated.timing(halo, { toValue: to, duration: 150, useNativeDriver: true }).start();
-      return;
-    }
-    Animated.spring(halo, { toValue: to, useNativeDriver: true, ...motion.snappy }).start();
-    if (focused) {
+    if (focused && !reduce) {
       icon.setValue(0.6);
       Animated.spring(icon, { toValue: 1, useNativeDriver: true, ...motion.bouncy }).start();
     }
-  }, [focused, focusJS, halo, icon, reduce]);
+  }, [focused, focusJS, icon, reduce]);
 
   useEffect(() => {
     const to = cancelShown ? 1 : 0;
@@ -264,18 +277,6 @@ export const SearchBar = forwardRef<ComponentRef<typeof TextInput>, SearchBarPro
         style={[styles.row, minimal && { justifyContent: align === 'right' ? 'flex-end' : 'flex-start' }]}
       >
         <Animated.View style={minimal ? { width: fieldW, minHeight: s.h } : [styles.flex, { minHeight: s.h }]}>
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              styles.halo,
-              {
-                borderRadius: r + 4,
-                backgroundColor: alpha(tint, 0.18),
-                opacity: halo,
-                transform: [{ scale: halo.interpolate({ inputRange: [0, 1], outputRange: [reduce ? 1 : 0.96, 1] }) }],
-              },
-            ]}
-          />
           <Animated.View style={[styles.field, { borderRadius: r, backgroundColor: bg, borderColor }]}>
             <View style={[styles.slot, { width: slot }]}>
               <Animated.View
@@ -303,6 +304,9 @@ export const SearchBar = forwardRef<ComponentRef<typeof TextInput>, SearchBarPro
               </Animated.View>
             </View>
             <Animated.View style={[styles.flex, { opacity: openN }]} pointerEvents={open ? 'auto' : 'none'}>
+              {rolling && !text ? (
+                <RollingPlaceholder items={rolling} paused={focused || !open} height={s.h - 3} fontSize={s.font} reduce={reduce} />
+              ) : null}
               <TextInput
                 ref={inputRef}
                 returnKeyType="search"
@@ -315,7 +319,7 @@ export const SearchBar = forwardRef<ComponentRef<typeof TextInput>, SearchBarPro
                 editable={editable}
                 value={text}
                 onChangeText={setText}
-                placeholder={placeholder}
+                placeholder={rolling ? '' : placeholder}
                 placeholderTextColor={colors.mutedForeground}
                 selectionColor={tint}
                 cursorColor={tint}
@@ -378,7 +382,7 @@ export const SearchBar = forwardRef<ComponentRef<typeof TextInput>, SearchBarPro
             <Text
               maxFontSizeMultiplier={FONT_CAP}
               pointerEvents="none"
-              onLayout={(e) => setCancelW(Math.ceil(e.nativeEvent.layout.width) + 14)}
+              onLayout={(e) => setCancelW(Math.ceil(e.nativeEvent.layout.width) + 16)}
               style={[styles.cancelText, styles.measure, ff, { fontSize: s.font }]}
             >
               {cancelLabel}
@@ -412,6 +416,7 @@ export const SearchBar = forwardRef<ComponentRef<typeof TextInput>, SearchBarPro
         ) : null}
       </View>
 
+      {scopes ? <Scopes open={open && (focused || text.length > 0)} items={scopes} picked={scope} onPick={onScopeChange} tint={tint} reduce={reduce} /> : null}
       {suggestions ? (
         <SuggestionPanel
           open={panelOpen && open && visible.length > 0}
@@ -425,6 +430,109 @@ export const SearchBar = forwardRef<ComponentRef<typeof TextInput>, SearchBarPro
     </View>
   );
 });
+
+function Scopes({ open, items, picked, onPick, tint, reduce }: { open: boolean; items: SearchScope[]; picked: string | undefined; onPick: ((key: string) => void) | undefined; tint: string; reduce: boolean }) {
+  const [inner, setInner] = useState(items[0]?.key);
+  const [show] = useState(() => new Animated.Value(open ? 1 : 0)); // JS: height
+  useEffect(() => {
+    if (reduce) show.setValue(open ? 1 : 0);
+    else Animated.spring(show, { toValue: open ? 1 : 0, useNativeDriver: false, ...motion.snappy }).start();
+  }, [open, show, reduce]);
+  return (
+    <Animated.View pointerEvents={open ? 'auto' : 'none'} style={{ height: show.interpolate({ inputRange: [0, 1], outputRange: [0, 48], extrapolateLeft: 'clamp' }) }}>
+      <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scopes}>
+        {items.map((item, i) => (
+          <Scope
+            key={item.key}
+            item={item}
+            index={i}
+            open={open}
+            on={item.key === (picked ?? inner)}
+            tint={tint}
+            reduce={reduce}
+            onPress={() => {
+              setInner(item.key);
+              onPick?.(item.key);
+            }}
+          />
+        ))}
+      </ScrollView>
+    </Animated.View>
+  );
+}
+
+function Scope({ item, index, open, on, tint, reduce, onPress }: { item: SearchScope; index: number; open: boolean; on: boolean; tint: string; reduce: boolean; onPress: () => void }) {
+  const { colors, radius, font } = useKit();
+  const [enter] = useState(() => new Animated.Value(open ? 1 : 0)); // native
+  useEffect(() => {
+    if (reduce || !open) Animated.timing(enter, { toValue: open ? 1 : 0, duration: 130, useNativeDriver: true }).start();
+    else Animated.sequence([Animated.delay(index * 40), Animated.spring(enter, { toValue: 1, useNativeDriver: true, ...motion.snappy })]).start();
+  }, [open, index, enter, reduce]);
+  const ink = on ? readableOn(tint) : colors.foreground;
+  return (
+    <Animated.View
+      style={{
+        opacity: enter.interpolate({ inputRange: [0, 0.6], outputRange: [0, 1], extrapolate: 'clamp' }),
+        transform: reduce ? [] : [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [-26, 0] }) }, { scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }],
+      }}
+    >
+      <Pressable
+        onPress={onPress}
+        // Web: keep the field focused, or the row would close under the tap.
+        {...(Platform.OS === 'web' ? ({ onMouseDown: (e: { preventDefault: () => void }) => e.preventDefault() } as object) : null)}
+        accessibilityRole="button"
+        accessibilityState={{ selected: on }}
+        hitSlop={{ top: 5, bottom: 5 }}
+        style={[styles.scope, { borderRadius: radius.capsule(34), backgroundColor: on ? tint : colors.muted }]}
+      >
+        <Text maxFontSizeMultiplier={FONT_CAP} style={[styles.scopeText, font.family ? { fontFamily: font.family } : null, { color: ink }]}>{item.label}</Text>
+        {item.count !== undefined ? <Text maxFontSizeMultiplier={FONT_CAP} style={[styles.scopeText, { color: ink, opacity: 0.6 }]}>{item.count}</Text> : null}
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+/** Cycles `items` like a departures board: the old line slides up and out as the next one slides in. */
+function RollingPlaceholder({ items, paused, height, fontSize, reduce }: { items: string[]; paused: boolean; height: number; fontSize: number; reduce: boolean }) {
+  const { colors, font } = useKit();
+  const [at, setAt] = useState(0);
+  const [t] = useState(() => new Animated.Value(1)); // native
+  const still = paused || reduce;
+  useEffect(() => {
+    if (still) return;
+    const id = setInterval(() => {
+      t.setValue(0);
+      setAt((i) => i + 1);
+      Animated.spring(t, { toValue: 1, useNativeDriver: true, ...motion.gentle }).start();
+    }, 2600);
+    return () => clearInterval(id);
+  }, [still, t]);
+  const line = (i: number, from: number, to: number, fade: [number, number]) => (
+    <Animated.Text
+      numberOfLines={1}
+      maxFontSizeMultiplier={FONT_CAP}
+      style={[
+        styles.rollLine,
+        font.family ? { fontFamily: font.family } : null,
+        {
+          color: colors.mutedForeground,
+          fontSize,
+          opacity: t.interpolate({ inputRange: [0, 1], outputRange: fade, extrapolate: 'clamp' }),
+          transform: [{ translateY: t.interpolate({ inputRange: [0, 1], outputRange: [from, to] }) }],
+        },
+      ]}
+    >
+      {items[i % items.length]}
+    </Animated.Text>
+  );
+  return (
+    // The input carries the label, so the moving text stays out of screen readers.
+    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden style={[styles.roll, { height }]}>
+      {at > 0 ? line(at - 1, 0, -height * 0.6, [1, 0]) : null}
+      {line(at, at > 0 ? height * 0.6 : 0, 0, [at > 0 ? 0 : 1, 1])}
+    </View>
+  );
+}
 
 /** Dropdown list under the bar: drops in (fades with Reduce Motion), rows show an icon, bolded match and a hint. */
 function SuggestionPanel({
@@ -482,9 +590,13 @@ function SuggestionPanel({
         },
       ]}
     >
-      {shownItems.map((item) => (
-        <Pressable
+      {shownItems.map((item, i) => (
+        // Rows follow the panel in one after another.
+        <Animated.View
           key={item.key}
+          style={{ transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [reduce ? 0 : -8 - i * 7, 0] }) }] }}
+        >
+        <Pressable
           accessibilityRole="button"
           accessibilityLabel={item.hint ? `${item.label}, ${item.hint}` : item.label}
           onPress={() => onSelect(item)}
@@ -502,6 +614,7 @@ function SuggestionPanel({
             </Text>
           ) : null}
         </Pressable>
+        </Animated.View>
       ))}
     </Animated.View>
   );
@@ -567,10 +680,14 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.5 },
   row: { flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },
-  halo: { position: 'absolute', top: -4, left: -4, right: -4, bottom: -4 },
+  scopes: { gap: 8, paddingTop: 12, paddingHorizontal: 2 },
+  scope: { minHeight: 34, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  scopeText: { fontSize: 14, fontVariant: ['tabular-nums'] },
   field: { flex: 1, flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, overflow: 'hidden' },
   slot: { height: '100%', alignItems: 'center', justifyContent: 'center' },
   center: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
+  roll: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, justifyContent: 'center', overflow: 'hidden' },
+  rollLine: { position: 'absolute', left: 0, right: 0 },
   input: { paddingVertical: 0, paddingLeft: 0, paddingRight: 4 },
   clear: { alignItems: 'center', justifyContent: 'center' },
   clearDot: { alignItems: 'center', justifyContent: 'center' },

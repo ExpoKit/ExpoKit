@@ -19,7 +19,7 @@ import { cnProps, alpha, motion, useKit } from '@/lib/kit';
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const CHECK_LEN = 16;
 
-export type OtpInputVariant = 'box' | 'underline' | 'pill';
+export type OtpInputVariant = 'box' | 'underline' | 'pill' | 'joined' | 'flip';
 
 export interface OtpInputProps {
   /** Number of cells (default 6). */
@@ -57,7 +57,7 @@ export interface OtpInputProps {
   /** Active cell colour (default: theme accent). */
   accent?: string | undefined;
 
-  /** 'box' cells, 'underline' bars, or round 'pill' cells. */
+  /** 'box' cells, 'underline' bars, round 'pill' cells, one 'joined' bar whose digits roll in, or 'flip' cards that turn over like a departures board. */
   variant?: OtpInputVariant | undefined;
 
   /** Draws a dash after this many cells, e.g. 3 → `123 – 456`. */
@@ -79,13 +79,13 @@ const GAP = 8;
 // Controls stop growing at iOS's largest standard text size (xxxL ≈ 1.35×) so they keep their shape;
 // content text scales all the way. A capped digit (1.35 × 0.46w, line 1.2×) still fits the shortest cell (pill, 1w).
 const FONT_CAP = 1.35;
-/** react-native-web draws the browser focus outline; our border + halo is the focus indicator. */
+/** react-native-web draws the browser focus outline; our frame is the focus indicator. */
 const webNoOutline = Platform.OS === 'web' ? ({ outlineStyle: 'none', outlineWidth: 0 } as object) : null;
 const SEP = 22;
 
 /**
- * One-time-code field. Cells size themselves to the available width, the active cell glows
- * with a focus halo and a blinking caret, digits pop in, a pasted code fills every cell,
+ * One-time-code field. Cells size themselves to the available width, one focus
+ * frame slides from cell to cell with a blinking caret, digits pop in, a pasted code fills every cell,
  * errors shake the row and success pulses across the cells.
  */
 export function OtpInput({
@@ -136,14 +136,19 @@ export function OtpInput({
   };
 
   const sep = separatorAfter && separatorAfter > 0 && separatorAfter < length ? separatorAfter : 0;
-  // 4pt each side leaves room for the focus halo.
-  const free = width - 8 - GAP * (length - 1) - (sep ? SEP : 0);
+  // The row has 4pt of padding on each side.
+  const joined = variant === 'joined';
+  const free = width - 8 - (joined ? 0 : GAP * (length - 1)) - (sep ? SEP : 0);
   const cell = width ? Math.max(24, Math.min(maxCellSize, Math.floor(free / length))) : maxCellSize;
-  const cellH = variant === 'pill' ? cell : variant === 'underline' ? Math.round(cell * 1.04) : Math.round(cell * 1.16);
+  const cellH = variant === 'flip' ? Math.round(cell * 1.4) : variant === 'pill' ? cell : variant === 'underline' ? Math.round(cell * 1.04) : Math.round(cell * 1.16);
 
   const state: CellState = error ? 'error' : success ? 'success' : 'idle';
   const tone = error ? colors.danger : success ? colors.success : accent ?? colors.accent;
   const activeIndex = Math.min(code.length, length - 1);
+  const gap = joined ? 0 : GAP;
+  const sepW = sep ? SEP - GAP + gap : 0;
+  const rowStart = (width - (cell * length + gap * (length - 1) + sepW)) / 2;
+  const frameX = rowStart + activeIndex * (cell + gap) + (sep && activeIndex >= sep ? sepW : 0);
   const a11yLabel = `One-time code, ${length} digits`;
   const message = error ? errorText : success ? successText : helperText;
 
@@ -160,7 +165,7 @@ export function OtpInput({
           accessibilityState={{ disabled: !!disabled }}
           disabled={disabled}
           onPress={() => input.current?.focus()}
-          style={styles.row}
+          style={[styles.row, joined && styles.joined]}
         >
           {Array.from({ length }, (_, i) => (
             <React.Fragment key={i}>
@@ -171,6 +176,8 @@ export function OtpInput({
               ) : null}
               <Cell
                 index={i}
+                first={i === 0 || (sep > 0 && i === sep)}
+                last={i === length - 1 || (sep > 0 && i === sep - 1)}
                 char={code[i]}
                 secure={secure}
                 active={focused && i === activeIndex}
@@ -183,6 +190,19 @@ export function OtpInput({
               />
             </React.Fragment>
           ))}
+          {width ? (
+            <FocusFrame
+              x={frameX}
+              w={cell}
+              h={cellH}
+              on={focused && state === 'idle'}
+              tone={tone}
+              variant={variant}
+              first={activeIndex === 0 || (sep > 0 && activeIndex === sep)}
+              last={activeIndex === length - 1 || (sep > 0 && activeIndex === sep - 1)}
+              reduce={reduce}
+            />
+          ) : null}
         </Pressable>
       </Animated.View>
       <TextInput
@@ -209,8 +229,66 @@ export function OtpInput({
   );
 }
 
+/** The focus frame. Its leading edge springs ahead and the other one catches up, so it stretches between cells. */
+function FocusFrame({ x, w, h, on, tone, variant, first, last, reduce }: {
+  x: number;
+  w: number;
+  h: number;
+  on: boolean;
+  tone: string;
+  variant: OtpInputVariant;
+  first: boolean;
+  last: boolean;
+  reduce: boolean;
+}) {
+  const { radius } = useKit();
+  const [left] = useState(() => new Animated.Value(x));
+  const [right] = useState(() => new Animated.Value(x + w));
+  const [show] = useState(() => new Animated.Value(0));
+  const at = useRef(x);
+
+  useEffect(() => {
+    const forward = x >= at.current;
+    const moved = x !== at.current;
+    at.current = x;
+    if (reduce || !on || !moved) {
+      left.setValue(x);
+      right.setValue(x + w);
+      return;
+    }
+    const trail = { damping: 25, stiffness: 190, mass: 0.8 };
+    Animated.parallel([
+      Animated.spring(left, { toValue: x, useNativeDriver: false, ...(forward ? trail : motion.snappy) }),
+      Animated.spring(right, { toValue: x + w, useNativeDriver: false, ...(forward ? motion.snappy : trail) }),
+    ]).start();
+  }, [x, w, on, reduce, left, right]);
+
+  useEffect(() => {
+    Animated.timing(show, { toValue: on ? 1 : 0, duration: motion.fast, useNativeDriver: false }).start();
+  }, [on, show]);
+
+  const joined = variant === 'joined';
+  const r = variant === 'pill' ? h / 2 : radius.md;
+  const l = !joined || first ? r : 0;
+  const e = !joined || last ? r : 0;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        styles.frame,
+        { left, width: Animated.subtract(right, left), height: h, opacity: show, borderColor: tone },
+        variant === 'underline'
+          ? { borderBottomWidth: 2.5 }
+          : { borderWidth: 2, borderTopLeftRadius: l, borderBottomLeftRadius: l, borderTopRightRadius: e, borderBottomRightRadius: e },
+      ]}
+    />
+  );
+}
+
 function Cell({
   index,
+  first,
+  last,
   char,
   secure,
   active,
@@ -222,6 +300,9 @@ function Cell({
   reduce,
 }: {
   index: number;
+  /** Ends of a run of joined cells: these keep their round corners. */
+  first: boolean;
+  last: boolean;
   char?: string | undefined;
 
   secure?: boolean | undefined;
@@ -237,13 +318,10 @@ function Cell({
   const { colors, radius, font: kitFont } = useKit();
   const ff = kitFont.family ? { fontFamily: kitFont.family } : null;
   const filled = !!char;
-  // Native driver: digit pop, caret blink, halo, success pulse.
+  // Native driver: digit pop, caret blink, success pulse.
   const [pop] = useState(() => new Animated.Value(filled ? 1 : 0));
   const [caret] = useState(() => new Animated.Value(0));
-  const [halo] = useState(() => new Animated.Value(0));
   const [pulse] = useState(() => new Animated.Value(0));
-  // JS driver: border / fill colours.
-  const [ring] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     if (char && reduce) {
@@ -258,11 +336,6 @@ function Cell({
   }, [char, pop, reduce]);
 
   useEffect(() => {
-    const to = active ? 1 : 0;
-    // Reduce Motion: the halo only fades (its scale is pinned below). The caret keeps blinking.
-    if (reduce) Animated.timing(halo, { toValue: to, duration: 150, useNativeDriver: true }).start();
-    else Animated.spring(halo, { toValue: to, useNativeDriver: true, ...motion.snappy }).start();
-    Animated.timing(ring, { toValue: to, duration: motion.fast, useNativeDriver: false }).start();
     if (!active) return;
     caret.setValue(1);
     const blink = Animated.loop(
@@ -275,7 +348,7 @@ function Cell({
     );
     blink.start();
     return () => blink.stop();
-  }, [active, halo, ring, caret, reduce]);
+  }, [active, caret]);
 
   useEffect(() => {
     if (state !== 'success' || reduce) return;
@@ -289,11 +362,12 @@ function Cell({
 
   const underline = variant === 'underline';
   const pill = variant === 'pill';
+  const joined = variant === 'joined';
+  const flip = variant === 'flip';
   // Box cells follow KitProvider radius; pill stays round; underline has no corners.
   const r = pill ? h / 2 : underline ? 0 : radius.md;
-  const rest = pill ? 'transparent' : filled ? alpha(colors.foreground, 0.32) : colors.input;
-  const borderColor =
-    state !== 'idle' ? tone : ring.interpolate({ inputRange: [0, 1], outputRange: [rest, tone] });
+  const rest = pill || flip ? 'transparent' : filled ? alpha(colors.foreground, 0.32) : colors.input;
+  const borderColor = state !== 'idle' ? tone : rest;
   const fill =
     state === 'success'
       ? alpha(colors.success, 0.12)
@@ -301,7 +375,7 @@ function Cell({
         ? alpha(colors.danger, 0.08)
         : underline
           ? 'transparent'
-          : pill
+          : pill || flip
             ? colors.muted
             : colors.card;
   const fg = state === 'idle' ? colors.foreground : tone;
@@ -319,27 +393,20 @@ function Cell({
       }}
     >
       <Animated.View
-        pointerEvents="none"
-        style={[
-          styles.halo,
-          {
-            borderRadius: underline ? 10 : r + 4,
-            backgroundColor: alpha(tone, 0.18),
-            opacity: halo,
-            transform: [{ scale: halo.interpolate({ inputRange: [0, 1], outputRange: [reduce ? 1 : 0.86, 1] }) }],
-          },
-        ]}
-      />
-      <Animated.View
         style={[
           styles.cell,
           underline
             ? { borderBottomWidth: 2.5, borderColor, backgroundColor: fill }
-            : { borderWidth: 1.5, borderRadius: r, borderColor, backgroundColor: fill },
+            : joined
+              ? { borderWidth: 1.5, borderLeftWidth: first ? 1.5 : 0, borderColor, backgroundColor: fill, borderTopLeftRadius: first ? r : 0, borderBottomLeftRadius: first ? r : 0, borderTopRightRadius: last ? r : 0, borderBottomRightRadius: last ? r : 0, overflow: 'hidden' }
+              : { borderWidth: 1.5, borderRadius: r, borderColor, backgroundColor: fill },
         ]}
       >
-        {filled ? (
-          <Animated.View style={{ opacity: pop, transform: [{ scale: pop }] }}>
+        {flip ? (
+          <FlipChar char={secure && char ? '•' : char ?? ''} w={w - 3} h={h - 3} bg={colors.muted} fg={fg} line={colors.background} r={Math.max(0, r - 1.5)} font={Math.round(w * 0.62)} reduce={reduce} />
+        ) : null}
+        {flip && filled ? null : filled ? (
+          <Animated.View style={{ opacity: pop, transform: joined ? [{ translateY: pop.interpolate({ inputRange: [0, 1], outputRange: [h * 0.8, 0] }) }] : [{ scale: pop }] }}>
             {secure ? (
               <View style={{ width: dot, height: dot, borderRadius: dot / 2, backgroundColor: fg }} />
             ) : (
@@ -351,6 +418,47 @@ function Cell({
         ) : null}
       </Animated.View>
     </Animated.View>
+  );
+}
+
+/** Two halves of a card: the top one falls showing the old digit, the bottom one lands showing the new one. */
+function FlipChar({ char, w, h, bg, fg, line, r, font, reduce }: { char: string; w: number; h: number; bg: string; fg: string; line: string; r: number; font: number; reduce: boolean }) {
+  const { font: kitFont } = useKit();
+  const [shown, setShown] = useState({ now: char, was: '' });
+  if (shown.now !== char) setShown({ now: char, was: shown.now });
+  const [turn] = useState(() => new Animated.Value(1)); // native
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current || reduce) {
+      first.current = false;
+      turn.setValue(1);
+      return;
+    }
+    turn.setValue(0);
+    Animated.timing(turn, { toValue: 1, duration: 340, easing: Easing.inOut(Easing.quad), useNativeDriver: true }).start();
+  }, [char, turn, reduce]);
+  const half = h / 2;
+  const face = (text: string, top: boolean) => (
+    <View style={[styles.flipHalf, { width: w, height: half, backgroundColor: bg }, top ? { borderTopLeftRadius: r, borderTopRightRadius: r } : { borderBottomLeftRadius: r, borderBottomRightRadius: r }]}>
+      <Text maxFontSizeMultiplier={1} style={[styles.char, kitFont.family ? { fontFamily: kitFont.family } : null, { color: fg, fontSize: font, height: h, lineHeight: h, width: w, marginTop: top ? 0 : -half }]}>{text}</Text>
+    </View>
+  );
+  const flap = (top: boolean) => ({
+    transformOrigin: top ? 'bottom' : 'top',
+    transform: [
+      { perspective: 400 },
+      { rotateX: turn.interpolate(top ? { inputRange: [0, 0.5, 1], outputRange: ['0deg', '-90deg', '-90deg'] } : { inputRange: [0, 0.5, 1], outputRange: ['90deg', '90deg', '0deg'] }) },
+    ],
+    opacity: turn.interpolate(top ? { inputRange: [0, 0.499, 0.5], outputRange: [1, 1, 0], extrapolate: 'clamp' } : { inputRange: [0.499, 0.5], outputRange: [0, 1], extrapolate: 'clamp' }),
+  });
+  return (
+    <View pointerEvents="none" style={styles.flip}>
+      {face(shown.now, true)}
+      {face(shown.was, false)}
+      <Animated.View style={[styles.flap, { top: 0 }, flap(true)]}>{face(shown.was, true)}</Animated.View>
+      <Animated.View style={[styles.flap, { top: half }, flap(false)]}>{face(shown.now, false)}</Animated.View>
+      <View style={[styles.hinge, { top: half - 0.75, backgroundColor: line }]} />
+    </View>
   );
 }
 
@@ -424,9 +532,14 @@ const styles = StyleSheet.create({
   root: { alignSelf: 'stretch' },
   disabled: { opacity: 0.5 },
   row: { flexDirection: 'row', gap: GAP, paddingHorizontal: 4, paddingVertical: 4, justifyContent: 'center', alignItems: 'center' },
-  halo: { position: 'absolute', top: -4, left: -4, right: -4, bottom: -4 },
+  joined: { gap: 0 },
+  frame: { position: 'absolute', top: 4 },
   cell: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   char: { fontWeight: '400', fontVariant: ['tabular-nums'], textAlign: 'center', includeFontPadding: false, textAlignVertical: 'center' },
+  flip: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
+  flipHalf: { overflow: 'hidden' },
+  flap: { position: 'absolute', left: 0 },
+  hinge: { position: 'absolute', left: 0, right: 0, height: 1.5 },
   caret: { width: 2, borderRadius: 1 },
   sep: { alignItems: 'center', justifyContent: 'center' },
   dash: { width: 10, height: 2, borderRadius: 1, opacity: 0.6 },

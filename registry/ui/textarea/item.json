@@ -3,7 +3,7 @@
   "title": "Textarea",
   "tier": "free",
   "category": "Inputs",
-  "description": "Multiline field that glides taller line by line between minRows and maxRows, with a floating label, a focus halo, animated error / success states, a counter that morphs into a progress ring (amber at 90%, red at the limit) and a toolbar slot for chat composers.",
+  "description": "Multiline field that glides taller line by line between minRows and maxRows, with a floating label, a border that draws itself on focus, animated error / success states, a counter that morphs into a progress ring (amber at 90%, red at the limit) and a toolbar slot for chat composers.",
   "summary": "A multiline field that glides taller line by line, with a ring-style counter.",
   "aliases": [
     "multiline-input",
@@ -14,7 +14,7 @@
   "behavior": [
     [
       "Motion",
-      "The box grows smoothly between minRows and maxRows as you type; the label floats up on focus and a halo glows around the field."
+      "The box grows smoothly between minRows and maxRows as you type; on focus the label floats up and the border draws round the field."
     ],
     [
       "Screen readers",
@@ -22,7 +22,7 @@
     ],
     [
       "Web",
-      "The browser focus outline is removed; the field draws its own focus halo."
+      "The browser focus outline is removed; the field draws its own focus border."
     ]
   ],
   "dependencies": [
@@ -46,9 +46,9 @@
     ],
     [
       "variant",
-      "\"outlined\" | \"filled\"",
+      "\"outlined\" | \"filled\" | \"lined\"",
       "\"outlined\"",
-      "Field style."
+      "Field style. lined is ruled paper: no box, a rule under every row, and a new rule draws itself as the text grows."
     ],
     [
       "size",

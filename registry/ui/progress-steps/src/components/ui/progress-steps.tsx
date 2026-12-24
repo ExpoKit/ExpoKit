@@ -3,7 +3,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   Animated,
-  Easing,
   Pressable,
   StyleSheet,
   Text,
@@ -61,7 +60,7 @@ const CHECK_LEN = 16;
 
 /**
  * Multi-step progress for checkout and onboarding flows. Completed steps fill and draw their
- * check, the current step glows with a pulsing ring, upcoming steps stay hollow. When `current`
+ * check, the current step gets an accent ring, upcoming steps stay hollow. When `current`
  * changes the finished node pops, the connector pours the accent into the next step and the new
  * step lights up, with a selection tick. Horizontal, vertical (with descriptions) and a compact bar.
  */
@@ -112,25 +111,6 @@ export function ProgressSteps({
     labelIn.setValue(0);
     Animated.spring(labelIn, { toValue: 1, useNativeDriver: true, ...motion.snappy }).start();
   }, [target, haptics, reduce, pNative, pJs, labelIn]);
-
-  // One shared heartbeat for the current step's ring.
-  const [pulse] = useState(() => new Animated.Value(0));
-  const pulsing = !reduce && target < n && target !== errorStep && variant !== 'bar';
-  useEffect(() => {
-    if (!pulsing) {
-      pulse.setValue(0);
-      return;
-    }
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulse, { toValue: 1, duration: 1500, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-        Animated.delay(250),
-      ]),
-      { iterations: -1, resetBeforeIteration: true }
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [pulsing, pulse]);
 
   const [width, setWidth] = useState(0);
 
@@ -219,7 +199,6 @@ export function ProgressSteps({
           vertical={vertical}
           pNative={pNative}
           pJs={pJs}
-          pulse={pulse}
           color={i === errorStep ? colors.danger : tint}
           lineColor={tint}
           track={track}
@@ -243,7 +222,6 @@ function Step({
   vertical,
   pNative,
   pJs,
-  pulse,
   color,
   lineColor,
   track,
@@ -257,7 +235,6 @@ function Step({
   vertical: boolean;
   pNative: Animated.Value;
   pJs: Animated.Value;
-  pulse: Animated.Value;
   color: string;
   lineColor: string;
   track: string;
@@ -278,7 +255,7 @@ function Step({
 
   const node = (
     <Animated.View style={{ transform: [{ scale: press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.86] }) }] }}>
-      <Node index={i} state={state} pNative={pNative} pJs={pJs} pulse={pulse} color={color} reduce={reduce} />
+      <Node index={i} state={state} pNative={pNative} pJs={pJs} color={color} reduce={reduce} />
     </Animated.View>
   );
 
@@ -342,7 +319,6 @@ function Node({
   state,
   pNative,
   pJs,
-  pulse,
   color,
   reduce,
 }: {
@@ -350,7 +326,6 @@ function Node({
   state: NodeState;
   pNative: Animated.Value;
   pJs: Animated.Value;
-  pulse: Animated.Value;
   color: string;
   reduce: boolean;
 }) {
@@ -366,7 +341,6 @@ function Node({
   if (state === 'error') {
     return (
       <View style={styles.nodeBox}>
-        <View style={[styles.halo, { borderRadius: radius.capsule(NODE + 8), backgroundColor: alpha(color, 0.16) }]} />
         <Disc color={color} corner={radius.capsule(NODE)}>
           <Path d="M12 7v6" stroke={ink} strokeWidth={2.6} strokeLinecap="round" />
           <Rect x={10.6} y={15.6} width={2.8} height={2.8} rx={1.4} fill={ink} />
@@ -386,29 +360,7 @@ function Node({
         </Text>
       </View>
 
-      {/* Current: soft halo, a ring that breathes outwards, accent ring with a tinted core. */}
-      <Animated.View
-        style={[
-          styles.halo,
-          { borderRadius: radius.capsule(NODE + 8), backgroundColor: alpha(color, dark ? 0.2 : 0.14), opacity: activeIn },
-        ]}
-      />
-      {state === 'active' && !reduce ? (
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            styles.node,
-            styles.layer,
-            round,
-            {
-              borderWidth: 1.5,
-              borderColor: color,
-              opacity: Animated.multiply(pulse.interpolate({ inputRange: [0, 1], outputRange: [0.5, 0] }), activeIn),
-              transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.8] }) }],
-            },
-          ]}
-        />
-      ) : null}
+      {/* Current: accent ring. */}
       <Animated.View
         style={[
           styles.node,
@@ -423,7 +375,6 @@ function Node({
           },
         ]}
       >
-        <View style={[StyleSheet.absoluteFill, round, { backgroundColor: alpha(color, 0.12) }]} />
         <Text maxFontSizeMultiplier={FONT_CAP} style={[styles.num, ff, { color }]}>
           {i + 1}
         </Text>
@@ -556,7 +507,6 @@ const styles = StyleSheet.create({
   nodeBox: { width: NODE, height: NODE },
   node: { width: NODE, height: NODE, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   layer: { position: 'absolute', left: 0, top: 0 },
-  halo: { position: 'absolute', left: -4, top: -4, width: NODE + 8, height: NODE + 8 },
   num: { fontSize: 12.5, fontWeight: '400', fontVariant: ['tabular-nums'], includeFontPadding: false, textAlignVertical: 'center' },
   vertical: { alignSelf: 'stretch' },
   vRow: { flexDirection: 'row', gap: 14, minHeight: 44, paddingLeft: 4 },

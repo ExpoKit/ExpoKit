@@ -11,18 +11,13 @@ const FONT_CAP = 1.35;
 type DemoProps = { screen?: boolean; bottomInset?: number };
 
 function Card({ title, subtitle, screen, children }: { title: string; subtitle?: string; screen?: boolean; children: React.ReactNode }) {
-  const { colors, radius } = useKit();
+  const { colors } = useKit();
   return (
     <View
-      style={[
-        { padding: 16, gap: 12 },
-        screen
-          ? { flex: 1, backgroundColor: colors.background }
-          : { borderRadius: radius.xl, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, backgroundColor: colors.card },
-      ]}
+      style={[{ padding: 16, gap: 12 }, screen && { flex: 1, backgroundColor: colors.background }]}
     >
-      <View style={{ gap: 2, marginBottom: 2 }}>
-        <Text style={{ fontSize: 16, fontWeight: '400', color: colors.foreground }}>{title}</Text>
+      <View style={{ gap: 3, marginBottom: 4 }}>
+        <Text style={{ fontSize: 20, letterSpacing: -0.4, fontWeight: '400', color: colors.foreground }}>{title}</Text>
         {subtitle ? <Text style={{ fontSize: 13, color: colors.mutedForeground }}>{subtitle}</Text> : null}
       </View>
       {children}
@@ -65,6 +60,39 @@ export function SignUp({ screen }: DemoProps) {
         Already have an account? <Text style={{ fontWeight: '400', color: colors.accent }}>Sign in</Text>
       </Text>
     </Card>
+  );
+}
+
+const QUICK = ['500', '2000', '10000'];
+
+export function Amount({ screen }: DemoProps) {
+  const { colors, radius } = useKit();
+  const [amount, setAmount] = useState('1250');
+  const over = Number(amount) > 24000;
+  return (
+    <View style={[{ paddingVertical: 28, paddingHorizontal: 16, gap: 24 }, screen && { flex: 1, justifyContent: 'center', backgroundColor: colors.background }]}>
+      <FloatingInput
+        variant="amount"
+        label="Send to Ananya"
+        prefix="₹"
+        value={amount}
+        onChangeText={setAmount}
+        error={over ? 'You have ₹24,000 available' : undefined}
+        helper="From HDFC ··4210"
+      />
+      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
+        {QUICK.map((q) => (
+          <Pressable
+            key={q}
+            onPress={() => setAmount(q)}
+            accessibilityRole="button"
+            style={{ minHeight: 40, paddingHorizontal: 16, justifyContent: 'center', borderRadius: radius.capsule(40), backgroundColor: colors.muted }}
+          >
+            <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 15, color: colors.foreground }}>{rupees(Number(q))}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
   );
 }
 
@@ -116,7 +144,7 @@ export function Payment({ screen }: DemoProps) {
   const expErr = expiryError(expiry);
   const ready = Number(amount) > 0 && card.length >= 18 && expErr === null && cvc.length === cvcLen;
   return (
-    <Card title="Add funds" subtitle="Charged securely — you can cancel anytime." screen={screen}>
+    <Card title="Add funds" subtitle="Charged securely. Cancel anytime." screen={screen}>
       <FloatingInput label="Amount" prefix="₹" suffix="INR" keyboardType="decimal-pad" value={amount} onChangeText={setAmount} />
       <FloatingInput
         label="Card number"
@@ -178,114 +206,10 @@ export function Payment({ screen }: DemoProps) {
 export function Variants() {
   return (
     <View style={{ gap: 18 }}>
-      <FloatingInput label="Outlined" defaultValue="Notch cuts the border" helper="Tap to see the focus halo" />
-      <FloatingInput variant="filled" label="Filled" defaultValue="Bar grows from the centre" />
-      <FloatingInput variant="underline" label="Underline" defaultValue="Minimal, for dense forms" />
+      <FloatingInput label="Full name" defaultValue="Ines Duarte" />
+      <FloatingInput variant="filled" label="City" defaultValue="Lisbon" />
+      <FloatingInput variant="underline" label="Company" defaultValue="Halden Studio" />
     </View>
   );
 }
 
-export function States() {
-  return (
-    <View style={{ gap: 16 }}>
-      <FloatingInput label="Username" defaultValue="admin" error="That username is already taken" />
-      <FloatingInput label="Username" defaultValue="priya.codes" success="Nice — it's available" />
-      <FloatingInput label="Workspace" defaultValue="Acme Inc." editable={false} helper="Only owners can rename the workspace" />
-    </View>
-  );
-}
-
-export function Website({ screen }: DemoProps) {
-  const [slug, setSlug] = useState('');
-  return (
-    <Card title="Your public page" screen={screen}>
-      <FloatingInput
-        label="Website"
-        prefix="https://"
-        keyboardType="url"
-        autoCapitalize="none"
-        autoCorrect={false}
-        clearable
-      />
-      <FloatingInput
-        label="Handle"
-        prefix="@"
-        suffix=".expo.page"
-        value={slug}
-        onChangeText={(v) => setSlug(v.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
-        autoCapitalize="none"
-        maxLength={20}
-        counter
-        helper="Letters, numbers and dashes"
-      />
-    </Card>
-  );
-}
-
-export function Sizes() {
-  return (
-    <View style={{ gap: 14 }}>
-      <FloatingInput size="sm" label="Small · 44pt" defaultValue="Compact filters and toolbars" clearable />
-      <FloatingInput size="md" label="Medium · 54pt" defaultValue="The default for forms" clearable />
-      <FloatingInput size="lg" label="Large · 64pt" defaultValue="Hero fields" clearable />
-    </View>
-  );
-}
-
-/** floatingLabel={false}: static labels above the fields, placeholders inside. */
-export function LabelAbove({ screen }: DemoProps) {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [bio, setBio] = useState('');
-  return (
-    <Card title="Edit profile" subtitle="This is how others will see you." screen={screen}>
-      <FloatingInput floatingLabel={false} label="Full name" placeholder="Priya Sharma" value={name} onChangeText={setName} autoComplete="name" clearable />
-      <FloatingInput
-        floatingLabel={false}
-        label="Email"
-        placeholder="you@example.com"
-        value={email}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoCorrect={false}
-        error={email.length > 0 && !isEmail(email) ? 'Enter a valid email address' : undefined}
-        helper="We'll never share it."
-      />
-      <FloatingInput
-        floatingLabel={false}
-        label="Bio"
-        placeholder="A line about you"
-        value={bio}
-        onChangeText={setBio}
-        maxLength={80}
-        counter
-      />
-    </Card>
-  );
-}
-
-/** Style slots: restyle the box, label, typed text and message without forking the component. */
-export function CustomStyles({ screen }: DemoProps) {
-  const { colors, radius } = useKit();
-  const [handle, setHandle] = useState('priya.codes');
-  return (
-    <Card title="Custom styles" subtitle="fieldStyle, labelStyle, inputStyle, messageStyle." screen={screen}>
-      <FloatingInput
-        label="Username"
-        prefix="@"
-        value={handle}
-        onChangeText={setHandle}
-        autoCapitalize="none"
-        autoCorrect={false}
-        helper="Letters, numbers and dots."
-        fieldStyle={{ borderWidth: 2, borderColor: colors.border, borderRadius: radius.lg, backgroundColor: colors.card }}
-        surface={colors.card}
-        labelStyle={{ fontSize: 15, fontWeight: '400', letterSpacing: 0.2 }}
-        inputStyle={{ fontSize: 17, fontWeight: '400', letterSpacing: 0.3 }}
-        prefixStyle={{ color: colors.accent, fontWeight: '400' }}
-        messageStyle={{ fontStyle: 'italic' }}
-      />
-    </Card>
-  );
-}

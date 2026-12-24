@@ -10,7 +10,7 @@
   "files": [
     "src/components/ui/alert.tsx"
   ],
-  "summary": "An inline banner whose icon draws itself inside a halo, with an optional draining timer.",
+  "summary": "An inline banner whose icon draws itself, with an optional draining timer.",
   "props": [
     [
       "variant",
@@ -40,19 +40,19 @@
       "action",
       "{ label, onPress } | ReactNode",
       "—",
-      "One action: a tone pill under the text, or an inline pill on the right in the compact layout."
+      "One action: a button under the text, or an inline pill on the right in the compact layout."
     ],
     [
       "actions",
       "{ primary: { label, onPress }, secondary?: { label, onPress } }",
       "—",
-      "Pill pair on the bottom row; primary is filled with the tone."
+      "Pill pair on the bottom row; primary is filled in the text colour."
     ],
     [
       "icon",
       "ReactNode | false",
       "living tone icon",
-      "Custom icon (shown in the halo) or none."
+      "Custom icon or none."
     ],
     [
       "dismissible",
@@ -112,7 +112,7 @@
   "behavior": [
     [
       "Motion",
-      "On appear the icon outline draws, the glyph springs in and the halo ripples once. Dismissing collapses the height so content below glides up."
+      "On appear the icon outline draws and the glyph springs in. Dismissing collapses the height so content below glides up."
     ],
     [
       "Touch",
@@ -120,7 +120,7 @@
     ],
     [
       "Reduced motion",
-      "The icon draw, glyph pop and halo ripple jump straight to their finished state."
+      "The icon draw and glyph pop jump straight to their finished state."
     ],
     [
       "Haptics",
@@ -156,11 +156,6 @@
       "name": "AutoDismiss",
       "title": "Auto Dismiss",
       "code": "import React, { useState } from 'react';\nimport { Text, View } from 'react-native';\nimport { Alert } from '@/components/ui/alert';\nimport { Button } from '@/components/ui/button';\nimport { useKit } from '@/lib/kit';\n\nexport default function AutoDismiss() {\n  const { colors } = useKit();\n  const [visible, setVisible] = useState(true);\n  return (\n    <View style={{ gap: 12 }}>\n      <Alert\n        variant=\"success\"\n        title=\"Changes saved\"\n        description=\"Your team can see the new pricing page.\"\n        duration={6000}\n        dismissible\n        visible={visible}\n        onDismiss={() => setVisible(false)}\n      />\n      <Text style={{ fontSize: 14, color: colors.mutedForeground }}>Closes in 6 s. Touch and hold to pause the timer.</Text>\n      <Button size=\"sm\" variant=\"outline\" style={{ alignSelf: 'flex-start' }} disabled={visible} onPress={() => setVisible(true)}>\n        Show again\n      </Button>\n    </View>\n  );\n}\n"
-    },
-    {
-      "name": "Dismissible",
-      "title": "Dismissible",
-      "code": "import React, { useState } from 'react';\nimport { Text, View } from 'react-native';\nimport { Alert } from '@/components/ui/alert';\nimport { Button } from '@/components/ui/button';\nimport { useKit } from '@/lib/kit';\n\nexport default function Dismissible() {\n  const { colors } = useKit();\n  const [visible, setVisible] = useState(true);\n  return (\n    <View style={{ gap: 12 }}>\n      <Alert\n        variant=\"success\"\n        title=\"Backup complete\"\n        description=\"2,184 photos were saved to iCloud.\"\n        dismissible\n        visible={visible}\n        onDismiss={() => setVisible(false)}\n      />\n      <Text style={{ fontSize: 14, color: colors.mutedForeground }}>Content below glides up when the alert collapses.</Text>\n      <Button size=\"sm\" variant=\"outline\" style={{ alignSelf: 'flex-start' }} disabled={visible} onPress={() => setVisible(true)}>\n        Show again\n      </Button>\n    </View>\n  );\n}\n"
     },
     {
       "name": "Compact",

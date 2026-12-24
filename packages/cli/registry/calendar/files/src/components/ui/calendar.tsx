@@ -3,6 +3,7 @@ import {
   AccessibilityInfo,
   Animated,
   Easing,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -47,8 +48,17 @@ export interface CalendarBaseProps {
   markedDates?: CalendarMarks | undefined;
   /** Fill whole days with a colour (birthdays, shifts, people…): `{ [toDateKey(date)]: '#f472b6' }`. */
   highlightedDates?: Record<string, string> | undefined;
-  /** `tiles` puts every day on a soft tile; `minimal` shows bare numbers. */
-  variant?: 'tiles' | 'minimal' | undefined;
+  /**
+   * `tiles` puts every day on a soft tile; `minimal` shows bare numbers; `dots` turns days into small
+   * dots that open up into the picked date — drag across them to scrub.
+   */
+  variant?: 'tiles' | 'minimal' | 'dots' | undefined;
+  /** Rest as one week strip; pull the handle (or tap it) to open the whole month. */
+  collapsible?: boolean | undefined;
+  /** With `collapsible`: start with the month open. */
+  defaultExpanded?: boolean | undefined;
+  /** `multiple` mode: consecutive days join into one solid run — streaks, shifts, leave. */
+  joined?: boolean | undefined;
   /** Weekday header: `narrow` (M T W) or `short` (Mon Tue Wed). */
   weekdayFormat?: 'narrow' | 'short' | undefined;
   /** Show a "Today" pill in the header while another month is on screen. */
@@ -115,6 +125,8 @@ type FlatProps = CalendarBaseProps & {
 // content text scales all the way.
 const FONT_CAP = 1.35;
 const CELL_H = 48;
+/** A week row: the cell plus its 1pt margins. */
+const ROW_H = CELL_H + 2;
 const CIRCLE = 38;
 const CIRCLE_TOP = 2;
 /** Day tile corner from the kit radius: square at 0, a full circle from radius 16 up. */
@@ -207,9 +219,12 @@ export function Calendar(props: CalendarProps) {
     markedDates,
     highlightedDates,
     variant = 'tiles',
+    collapsible = false,
+    defaultExpanded = false,
+    joined = false,
     weekdayFormat = 'narrow',
     showTodayButton = true,
-    showOutsideDays = false,
+    showOutsideDays: outsideDays = false,
     showToday = true,
     fixedWeeks = false,
     monthPicker = true,
@@ -223,6 +238,8 @@ export function Calendar(props: CalendarProps) {
   const tint = accent ?? colors.accent;
   const fmt = useFormatters(locale);
   const reduce = useReduceMotion();
+  const showOutsideDays = outsideDays || collapsible; // a week strip needs all seven days
+  const asDots = variant === 'dots';
 
   const [inner, setInner] = useState<CalendarValue>(defaultValue ?? null);
   const current = value !== undefined ? value : inner;
@@ -254,6 +271,44 @@ export function Calendar(props: CalendarProps) {
     [month, onMonthChange, minM, maxM]
   );
 
+  /* week strip */
+  const [strip, setStrip] = useState(collapsible && !defaultExpanded);
+  const [weekOf, setWeekOf] = useState<Date>(() => single ?? range?.start ?? many?.[0] ?? new Date());
+  const [fold] = useState(() => new Animated.Value(strip ? 1 : 0)); // JS: height
+  const foldFrom = useRef(0);
+  const pulled = useRef(false); // web still sends the handle a click after this gesture
+  const weeksShown = useMemo(() => buildWeeks(visible, weekStartsOn, fixedWeeks), [visible, weekStartsOn, fixedWeeks]);
+  const weekRow = Math.max(0, weeksShown.findIndex((w) => w.some((d) => isSameDay(d, weekOf))));
+  const foldTo = (closed: boolean) => {
+    // Closing on a month without the current week rests on its first row.
+    if (closed && !weeksShown.some((w) => w.some((d) => isSameDay(d, weekOf)))) setWeekOf(visible);
+    setStrip(closed);
+    if (reduce) fold.setValue(closed ? 1 : 0);
+    else Animated.spring(fold, { toValue: closed ? 1 : 0, useNativeDriver: false, ...motion.gentle }).start();
+  };
+  const foldPan = usePanResponder({
+    // Taken on touch down: the handle is small, and a mouse leaves it at once.
+    onStartShouldSetPanResponderCapture: () => true,
+    onPanResponderTerminationRequest: () => false,
+    onPanResponderGrant: () => {
+      fold.stopAnimation();
+      pulled.current = true;
+      foldFrom.current = strip ? 1 : 0;
+    },
+    onPanResponderMove: (_, g) => {
+      const travel = Math.max(1, (weeksShown.length - 1) * ROW_H);
+      fold.setValue(Math.min(1, Math.max(0, foldFrom.current - g.dy / travel)));
+    },
+    onPanResponderRelease: (_, g) => {
+      setTimeout(() => {
+        pulled.current = false;
+      }, 50);
+      if (Math.abs(g.dy) < 5) foldTo(!strip);
+      else foldTo(Math.abs(g.vy) > 0.4 ? g.vy < 0 : foldFrom.current - g.dy / Math.max(1, (weeksShown.length - 1) * ROW_H) > 0.5);
+    },
+    onPanResponderTerminate: () => foldTo(strip),
+  });
+
   /* month slide transition */
   const [width, setWidth] = useState(0);
   const [slide] = useState(() => new Animated.Value(1)); // native
@@ -268,7 +323,7 @@ export function Calendar(props: CalendarProps) {
     shownRef.current = visible;
     const dir = visibleKey > monthIndex(prev) ? 1 : -1;
     setSlideDir(dir);
-    setLeaving({ month: prev, dir });
+    if (!strip) setLeaving({ month: prev, dir }); // the strip has room for one week only
     slide.stopAnimation();
     slide.setValue(0);
     // Reduce Motion: a short cross-fade in place (the translate interpolations are flat).
@@ -280,6 +335,22 @@ export function Calendar(props: CalendarProps) {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visibleKey]);
+
+  /** Strip only: move by whole weeks, sliding sideways like the months do. */
+  const goWeek = (n: number) => {
+    const next = addDays(weekOf, n * 7);
+    const first = addDays(next, -((next.getDay() - weekStartsOn + 7) % 7));
+    if ((minDate && addDays(first, 6) < startOfDay(minDate)) || (maxDate && first > maxDate)) return;
+    setWeekOf(next);
+    if (monthIndex(next) !== monthIndex(visible)) {
+      goTo(next);
+      return;
+    }
+    setSlideDir(n);
+    slide.setValue(0);
+    if (reduce) Animated.timing(slide, { toValue: 1, duration: 150, useNativeDriver: true }).start();
+    else Animated.spring(slide, { toValue: 1, useNativeDriver: true, ...motion.gentle }).start();
+  };
 
   /* days / months / years view */
   const [view, setView] = useState<'days' | 'months' | 'years'>('days');
@@ -317,13 +388,69 @@ export function Calendar(props: CalendarProps) {
     }
     if (s.value === undefined) setInner(next);
     s.onChange?.(next);
+    setWeekOf(d);
     if (monthIndex(d) !== monthIndex(s.visible)) s.goTo(d);
   }, []);
 
+  // Range mode: press an end of the range (or a lone start) and drag it to another day.
+  const gridRef = useRef<React.ComponentRef<typeof View>>(null);
+  const box = useRef({ x: 0, y: 0, w: 0 });
+  const down = useRef({ x: 0, y: 0 });
+  const anchor = useRef<Date | null>(null); // the end that stays put
+  const dayAt = (pageX: number, pageY: number) => {
+    // Web reports touches in page coordinates but measures from the window.
+    const { scrollX = 0, scrollY = 0 } = Platform.OS === 'web' ? (globalThis as { scrollX?: number; scrollY?: number }) : {};
+    const col = Math.floor((pageX - scrollX - box.current.x) / (box.current.w / 7));
+    const row = Math.floor((pageY - scrollY - box.current.y) / ROW_H) + (strip ? weekRow : 0);
+    const d = buildWeeks(visible, weekStartsOn, fixedWeeks)[row]?.[col];
+    if (!d || d.getMonth() !== visible.getMonth()) return null;
+    const off = (minDate && d < startOfDay(minDate)) || (maxDate && d > maxDate) || isDateDisabled?.(d);
+    return off ? null : d;
+  };
   const pan = usePanResponder({
-    onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 14 && Math.abs(g.dx) > Math.abs(g.dy) * 1.4,
+    onStartShouldSetPanResponderCapture: (e) => {
+      down.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY };
+      if (mode === 'range' || asDots) gridRef.current?.measureInWindow((x, y, w) => { box.current = { x, y, w }; });
+      return false;
+    },
+    onMoveShouldSetPanResponder: (_, g) => {
+      if (asDots && mode === 'single') return Math.hypot(g.dx, g.dy) > 4;
+      if (range?.start && box.current.w && Math.hypot(g.dx, g.dy) > 6) {
+        const from = dayAt(down.current.x, down.current.y);
+        if (isSameDay(from, range.end)) anchor.current = range.start;
+        else if (isSameDay(from, range.start)) anchor.current = range.end ?? range.start;
+        if (anchor.current) return true;
+      }
+      return Math.abs(g.dx) > 14 && Math.abs(g.dx) > Math.abs(g.dy) * 1.4;
+    },
+    onPanResponderTerminationRequest: () => !anchor.current && !asDots,
+    onPanResponderMove: (_, g) => {
+      if (asDots && mode === 'single') {
+        const over = dayAt(g.moveX, g.moveY);
+        if (over && !isSameDay(over, single)) onDayPress(over);
+        return;
+      }
+      const a = anchor.current;
+      const d = a && dayAt(g.moveX, g.moveY);
+      if (!a || !d || isSameDay(a, d)) return;
+      const next = d < a ? { start: d, end: a } : { start: a, end: d };
+      if (range && isSameDay(next.start, range.start) && isSameDay(next.end, range.end)) return;
+      if (value === undefined) setInner(next);
+      onChange?.(next);
+    },
+    onPanResponderTerminate: () => { anchor.current = null; },
     onPanResponderRelease: (_, g) => {
+      if (anchor.current) {
+        anchor.current = null;
+        return;
+      }
+      if (asDots && mode === 'single') return;
       const s = stateRef.current;
+      if (strip) {
+        if (g.dx < -40 || g.vx < -0.5) goWeek(1);
+        else if (g.dx > 40 || g.vx > 0.5) goWeek(-1);
+        return;
+      }
       if (g.dx < -40 || g.vx < -0.5) s.goTo(addMonths(s.visible, 1));
       else if (g.dx > 40 || g.vx > 0.5) s.goTo(addMonths(s.visible, -1));
     },
@@ -348,6 +475,8 @@ export function Calendar(props: CalendarProps) {
     markedDates,
     highlightedDates,
     tiles: variant === 'tiles',
+    asDots,
+    joined,
     singleKey: single ? toDateKey(single) : undefined,
     rangeStart: range?.start ? startOfDay(range.start).getTime() : undefined,
     rangeEnd: range?.end ? startOfDay(range.end).getTime() : undefined,
@@ -361,12 +490,15 @@ export function Calendar(props: CalendarProps) {
   const W = width || 320;
   // Reduce Motion: months swap with a fade only, no sideways slide.
   const dir = reduce ? 0 : slideDir;
-  const prevDisabled = view === 'days' ? monthIndex(visible) - 1 < minM : view === 'months' ? pickYear * 12 - 1 < minM : false;
-  const nextDisabled = view === 'days' ? monthIndex(visible) + 1 > maxM : view === 'months' ? (pickYear + 1) * 12 > maxM : false;
+  const prevDisabled = view === 'days' ? !strip && monthIndex(visible) - 1 < minM : view === 'months' ? pickYear * 12 - 1 < minM : false;
+  const nextDisabled = view === 'days' ? !strip && monthIndex(visible) + 1 > maxM : view === 'months' ? (pickYear + 1) * 12 > maxM : false;
   const decadeStart = Math.floor(pickYear / 12) * 12;
 
   const step = (n: number) => {
-    if (view === 'days') goTo(addMonths(visible, n));
+    if (view === 'days') {
+      if (strip) goWeek(n);
+      else goTo(addMonths(visible, n));
+    }
     else if (view === 'months') setPickYear((y) => y + n);
     else setPickYear((y) => y + n * 12);
   };
@@ -410,7 +542,10 @@ export function Calendar(props: CalendarProps) {
         <View style={styles.navs}>
           {showJump ? (
             <Pressable
-              onPress={() => goTo(today)}
+              onPress={() => {
+                setWeekOf(today);
+                goTo(today);
+              }}
               accessibilityRole="button"
               accessibilityLabel={labels.goToToday}
               hitSlop={4}
@@ -440,7 +575,15 @@ export function Calendar(props: CalendarProps) {
               </Text>
             ))}
           </View>
-          <View {...pan} style={styles.gridClip} onLayout={(e) => setGridH(e.nativeEvent.layout.height)}>
+          <View {...pan} ref={gridRef} style={[styles.gridClip, (mode === 'range' || asDots) && styles.noSelect]} onLayout={(e) => setGridH(e.nativeEvent.layout.height)}>
+            <Animated.View
+              style={
+                collapsible && {
+                  height: fold.interpolate({ inputRange: [0, 1], outputRange: [weeksShown.length * ROW_H, ROW_H] }),
+                  transform: [{ translateY: fold.interpolate({ inputRange: [0, 1], outputRange: [0, -weekRow * ROW_H] }) }],
+                }
+              }
+            >
             {leaving ? (
               <Animated.View
                 pointerEvents="none"
@@ -463,7 +606,24 @@ export function Calendar(props: CalendarProps) {
             >
               <MonthGrid month={visible} {...gridProps} />
             </Animated.View>
+            </Animated.View>
           </View>
+          {collapsible ? (
+            <View {...foldPan} style={styles.noSelect}>
+              <Pressable
+                // Keyboard and screen readers; touches go to the gesture above.
+                onPress={() => {
+                  if (!pulled.current) foldTo(!strip);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={title}
+                accessibilityState={{ expanded: !strip }}
+                style={styles.handleHit}
+              >
+                <View style={[styles.handle, { backgroundColor: colors.border }]} />
+              </Pressable>
+            </View>
+          ) : null}
         </Animated.View>
       ) : (
         <Animated.View
@@ -542,6 +702,8 @@ interface MonthGridProps {
   markedDates?: CalendarMarks | undefined;
   highlightedDates?: Record<string, string> | undefined;
   tiles: boolean;
+  asDots: boolean;
+  joined: boolean;
   singleKey?: string | undefined;
   rangeStart?: number | undefined;
   rangeEnd?: number | undefined;
@@ -567,6 +729,8 @@ const MonthGrid = memo(function MonthGrid({
   markedDates,
   highlightedDates,
   tiles,
+  asDots,
+  joined,
   singleKey,
   rangeStart,
   rangeEnd,
@@ -597,7 +761,10 @@ const MonthGrid = memo(function MonthGrid({
             const isStart = rangeStart === t;
             const isEnd = rangeEnd === t;
             const selected = key === singleKey || isStart || isEnd || !!many?.has(key);
-            const inBand = hasEnd && t >= rangeStart! && t <= rangeEnd!;
+            const run = joined && !!many?.has(key);
+            const before = run && !!many?.has(toDateKey(addDays(d, -1)));
+            const after = run && !!many?.has(toDateKey(addDays(d, 1)));
+            const inBand = run || (hasEnd && t >= rangeStart! && t <= rangeEnd!);
             // A band edge is rounded at the start / end of a week row, or where hidden outside days begin.
             const firstVisible = c === 0 || (!showOutsideDays && d.getDate() === 1);
             const lastVisible = c === 6 || (!showOutsideDays && addDays(d, 1).getMonth() !== m);
@@ -614,7 +781,15 @@ const MonthGrid = memo(function MonthGrid({
                 band={
                   // No half-band off the edge of a row: a start in the last column, an end in the first
                   // column or a one-day range has nothing to connect to.
-                  !inBand || (isStart && isEnd) || (isStart && lastVisible) || (isEnd && firstVisible)
+                  run
+                    ? before && after
+                      ? 'mid'
+                      : after && !lastVisible
+                        ? 'start'
+                        : before && !firstVisible
+                          ? 'end'
+                          : 'none'
+                    : !inBand || (isStart && isEnd) || (isStart && lastVisible) || (isEnd && firstVisible)
                     ? 'none'
                     : isStart
                       ? 'start'
@@ -626,6 +801,8 @@ const MonthGrid = memo(function MonthGrid({
                 roundRight={lastVisible}
                 marks={markedDates?.[key]}
                 highlight={highlightedDates?.[key]}
+                solid={run}
+                dot={asDots}
                 tile={tiles && inMonth && !inBand}
                 tint={tint}
                 reduce={reduce}
@@ -653,6 +830,9 @@ interface DayCellProps {
   marks?: string | string[] | undefined;
   highlight?: string | undefined;
   tile: boolean;
+  /** Band in the full selection colour (joined runs). */
+  solid: boolean;
+  dot: boolean;
   tint: string;
   reduce: boolean;
   onPress: (d: Date) => void;
@@ -675,6 +855,8 @@ const DayCell = memo(function DayCell({
   marks,
   highlight,
   tile,
+  solid,
+  dot,
   tint,
   reduce,
   onPress,
@@ -715,7 +897,7 @@ const DayCell = memo(function DayCell({
               style={[
                 styles.band,
                 {
-                  backgroundColor: alpha(tint, 0.14),
+                  backgroundColor: solid ? tint : alpha(tint, 0.14),
                   opacity: bandIn,
                   left: band === 'start' ? '50%' : 0,
                   right: band === 'end' ? '50%' : 0,
@@ -740,9 +922,10 @@ const DayCell = memo(function DayCell({
                       : tile
                         ? colors.secondary
                         : colors.muted
-                    : highlight ?? (tile ? colors.muted : 'transparent'),
-                borderColor: today && !selected ? tint : 'transparent',
+                    : highlight ?? (dot ? (today ? tint : colors.border) : tile ? colors.muted : 'transparent'),
+                borderColor: today && !selected && !dot ? tint : 'transparent',
                 opacity: disabled ? 0.45 : 1,
+                transform: [{ scale: dot ? 0.3 : 1 }],
               },
             ]}
           />
@@ -755,11 +938,11 @@ const DayCell = memo(function DayCell({
                 borderRadius: r,
                 backgroundColor: tint,
                 opacity: pop.interpolate({ inputRange: [0, 0.4], outputRange: [0, 1], extrapolate: 'clamp' }),
-                transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [reduce ? 1 : 0.45, 1] }) }],
+                transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [reduce ? 1 : dot ? 0.3 : 0.45, 1] }) }],
               },
             ]}
           />
-          <View pointerEvents="none" style={styles.label}>
+          <View pointerEvents="none" style={[styles.label, dot && !selected && styles.hidden]}>
             <Text
               maxFontSizeMultiplier={FONT_CAP}
               style={[
@@ -860,6 +1043,7 @@ const styles = StyleSheet.create({
   weekRow: { flexDirection: 'row', marginBottom: 6 },
   weekday: { flex: 1, textAlign: 'center', fontSize: 13, fontWeight: '400', letterSpacing: 0.2 },
   gridClip: { overflow: 'hidden' },
+  noSelect: { overflow: 'hidden', userSelect: 'none' },
   leaving: { position: 'absolute', top: 0, left: 0, right: 0 },
   week: { flexDirection: 'row', marginVertical: 1 },
   cell: { flex: 1, height: CELL_H, alignItems: 'center' },
@@ -879,6 +1063,9 @@ const styles = StyleSheet.create({
   dayStrong: { fontWeight: '400' },
   outside: { opacity: 0.4 },
   disabledText: { opacity: 0.35 },
+  hidden: { opacity: 0 },
+  handleHit: { height: 28, alignItems: 'center', justifyContent: 'center' },
+  handle: { width: 36, height: 4, borderRadius: 2 },
   dots: { position: 'absolute', top: CIRCLE_TOP + CIRCLE + 3, flexDirection: 'row', gap: 2.5 },
   dot: { width: 5, height: 5, borderRadius: 2.5 },
   pickGrid: { flexDirection: 'row', flexWrap: 'wrap', alignContent: 'center', paddingTop: 4 },

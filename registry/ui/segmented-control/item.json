@@ -13,7 +13,7 @@
   "behavior": [
     [
       "Motion",
-      "The leading edge of the indicator springs ahead and the trailing edge catches up, so it stretches as it travels. Labels squish on press and bounce when selected."
+      "The leading edge of the indicator springs ahead and the trailing edge catches up, so it stretches as it travels. Labels squish on press and bounce when selected, and the indicator presses in while you hold or scrub it."
     ],
     [
       "Touch",
@@ -56,9 +56,9 @@
     ],
     [
       "variant",
-      "\"pill\" | \"underline\" | \"outline\"",
+      "\"pill\" | \"underline\" | \"outline\" | \"expand\"",
       "\"pill\"",
-      "Raised pill on a track, tab underline, or tinted outline."
+      "Raised pill on a track, tab underline, tinted outline, or icons where the chosen one opens to show its label."
     ],
     [
       "size",
@@ -89,6 +89,12 @@
       "boolean",
       "false",
       "Dims and blocks presses."
+    ],
+    [
+      "options[].description",
+      "string",
+      "—",
+      "Second line under the label, e.g. a price."
     ],
     [
       "style",

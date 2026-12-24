@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import React from 'react';
+import { Text, View } from 'react-native';
 
-import { BottomNavIcon } from '@/components/ui/bottom-nav';
 import { Tabs } from '@/components/ui/tabs';
 import { alpha, useKit } from '@/lib/kit';
 
@@ -17,6 +16,9 @@ function Panel({ title, body }: { title: string; body: string }) {
     </View>
   );
 }
+
+/** From the Expo Go viewer: `screen` = this IS the phone screen. */
+type DemoProps = { screen?: boolean };
 
 type Post = [who: string, text: string, meta: string];
 
@@ -65,20 +67,14 @@ function Grid() {
   );
 }
 
-export function Underline() {
-  return (
-    <Tabs
-      items={[
-        { value: 'overview', label: 'Overview', content: <Panel title="Revenue up 12%" body="Annual plans drove most of the growth this week. Churn held at 1.8%." /> },
-        { value: 'activity', label: 'Activity', badge: 3, content: <Panel title="3 new comments" body="Priya and Leo left notes on the Q4 roadmap since yesterday." /> },
-        { value: 'settings', label: 'Settings', content: <Panel title="Project settings" body="Notifications, members and integrations for Mobile app 2.0." /> },
-      ]}
-    />
-  );
+/** On a phone the tabs sit at the top of the screen, where an app puts them. */
+function Top({ screen, children }: DemoProps & { children: React.ReactNode }) {
+  return <View style={screen ? { flex: 1, paddingTop: 12 } : undefined}>{children}</View>;
 }
 
-export function Profile() {
+export function Profile({ screen }: DemoProps) {
   return (
+    <Top screen={screen}>
     <Tabs
       items={[
         {
@@ -114,12 +110,14 @@ export function Profile() {
         },
       ]}
     />
+    </Top>
   );
 }
 
-export function Scrollable() {
+export function Scrollable({ screen }: DemoProps) {
   const categories = ['For you', 'Trending', 'Design', 'Engineering', 'Product', 'Marketing', 'Finance', 'Remote'];
   return (
+    <Top screen={screen}>
     <Tabs
       items={categories.map((c, i) => ({
         value: c,
@@ -128,51 +126,22 @@ export function Scrollable() {
         content: <Panel title={c} body={`Hand-picked ${c.toLowerCase()} stories from people you follow, updated every hour.`} />,
       }))}
     />
+    </Top>
   );
 }
 
-export function WithIcons() {
-  const { colors } = useKit();
-  const [unread, setUnread] = useState(4);
-  const [mentions, setMentions] = useState(2);
-  const clear = (
-    <Pressable
-      accessibilityRole="button"
-      onPress={() => {
-        setUnread(0);
-        setMentions(0);
-      }}
-      hitSlop={10}
-      style={{ alignSelf: 'flex-start', marginTop: 12 }}
-    >
-      <Text style={{ fontSize: 14, fontWeight: '400', color: colors.accent }}>Mark all as read</Text>
-    </Pressable>
-  );
+/** The tabs are the page title: the open one is solid, the rest wait in grey. */
+export function Titles({ screen }: DemoProps) {
   return (
+    <Top screen={screen}>
     <Tabs
-      size="sm"
+      variant="title"
       items={[
-        {
-          value: 'inbox',
-          label: 'Inbox',
-          icon: ({ active, color }) => <BottomNavIcon name="inbox" color={color} size={17} active={active} />,
-          badge: unread || undefined,
-          content: (
-            <View>
-              <Feed posts={[['Priya Nair', 'Can you review the pricing page before 3pm?', '9:41']]} />
-              {clear}
-            </View>
-          ),
-        },
-        {
-          value: 'mentions',
-          label: 'Mentions',
-          icon: ({ active, color }) => <BottomNavIcon name="message" color={color} size={17} active={active} />,
-          badge: mentions || undefined,
-          content: <Feed posts={[['Leo Park', '@karan the offsite deck is ready for a look.', '9:12']]} />,
-        },
-        { value: 'activity', label: 'Activity', icon: ({ active, color }) => <BottomNavIcon name="activity" color={color} size={17} active={active} />, content: <Panel title="All quiet" body="Nothing new since you last checked." /> },
+        { value: 'following', label: 'Following', content: <Feed posts={[['Maya Chen', 'Shipped the new onboarding today. Three screens instead of seven.', '2h'], ['Leo Park', 'Offsite is booked: June 12 to 14 in Lisbon.', '3h']]} /> },
+        { value: 'explore', label: 'Explore', content: <Grid /> },
+        { value: 'saved', label: 'Saved', content: <Panel title="Nothing saved yet" body="Tap the bookmark on a post to keep it here." /> },
       ]}
     />
+    </Top>
   );
 }

@@ -6,8 +6,8 @@
   "screen": true,
   "previewHeight": 620,
   "isNew": true,
-  "description": "Side navigation drawer that springs in over a fading scrim — or, with variant=\"push\", shrinks the screen into a rounded 0.92 card and slides it aside like modern mail apps. Swipe in from the edge, drag closed from anywhere on the panel with velocity and rubber-banding, and build the panel from DrawerProfile (soft initials avatar, presence, account switcher), DrawerItems with a spring-in accent-tinted active pill and popping count badges, divided section headings and a DrawerFooter meter. Flat theme colours, hairline edges and soft shadows; haptics throughout.",
-  "summary": "A side drawer that follows your finger, or pushes the screen aside as a card.",
+  "description": "A side drawer in four styles. Overlay slides over the screen, Push turns the screen into a card, Tilt swings it back in 3D like a door, and Liquid pours in with an edge that bulges toward the finger. Swipe in from the edge, drag closed from anywhere, and build the panel from ready-made profile, row, section and footer parts.",
+  "summary": "A side drawer that follows the finger, tilts the screen in 3D or pours in like water.",
   "aliases": [
     "side-menu",
     "navigation-drawer",
@@ -22,11 +22,11 @@
     ],
     [
       "Motion",
-      "The panel springs in over a fading scrim; variant 'push' shrinks the screen into a rounded card and slides it aside. Active items spring in an accent pill and badges pop."
+      "The panel follows the finger and springs into place, and its rows slide in one after another. Active items spring in an accent pill and badges pop."
     ],
     [
       "Reduced motion",
-      "Opening and closing use a short timing instead of a spring, the push variant no longer scales the screen, and item and badge pops are skipped."
+      "Opening and closing use a short timing instead of a spring. The screen no longer scales or tilts, the liquid edge stays flat, and rows do not slide in."
     ],
     [
       "Haptics",
@@ -93,9 +93,15 @@
     ],
     [
       "variant",
-      "\"overlay\" | \"push\"",
+      "\"overlay\" | \"push\" | \"tilt\" | \"liquid\"",
       "\"overlay\"",
-      "Slide over a dimmed screen, or shrink the screen to a rounded 0.92 card and slide it aside (inline only)."
+      "Slide over a dimmed screen, shrink the screen to a card, swing it back in 3D, or pour in with a liquid edge. `push` and `tilt` need children."
+    ],
+    [
+      "color",
+      "string",
+      "theme",
+      "Panel colour, and the backdrop behind a pushed or tilted screen."
     ],
     [
       "edgeSwipe",
@@ -162,6 +168,12 @@
       "{ label, icon?, badge?, badgeTone?, active?, tone?, onPress?, closeOnPress?, accent?, haptics?, trailing?, disabled? }",
       "—",
       "Nav row with a spring-in accent-tinted active pill, popping icon and count badge (neutral plain count / accent tinted pill / danger solid pill); tone=\"danger\" for Log out."
+    ],
+    [
+      "DrawerReveal",
+      "{ children, style? }",
+      "—",
+      "Slides your own content in as the drawer opens. DrawerItem already does this."
     ],
     [
       "DrawerSection",

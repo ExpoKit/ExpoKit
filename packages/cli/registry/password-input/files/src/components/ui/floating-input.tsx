@@ -18,7 +18,8 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { cnProps, alpha, motion, useKit } from '@/lib/kit';
 
-export type FloatingInputVariant = 'outlined' | 'filled' | 'underline';
+/** `amount` has no box: the value is large and centred, and each digit rolls in as you type. */
+export type FloatingInputVariant = 'outlined' | 'filled' | 'underline' | 'amount';
 
 export interface FloatingInputProps extends Omit<TextInputProps, 'style' | 'placeholder'> {
   /** Sits inside the field like a placeholder, then floats onto the border when focused or filled. */
@@ -34,7 +35,7 @@ export interface FloatingInputProps extends Omit<TextInputProps, 'style' | 'plac
   success?: boolean | string | undefined;
   /** Hint under the field (replaced by the error / success message while one is shown). */
   helper?: string | undefined;
-  /** Colour of the focused border, halo and floating label (default: theme accent). */
+  /** Colour of the focused border and floating label (default: theme accent). */
   accent?: string | undefined;
   /** Background behind the field — the floating label cuts its notch with this colour. */
   surface?: string | undefined;
@@ -56,7 +57,7 @@ export interface FloatingInputProps extends Omit<TextInputProps, 'style' | 'plac
    * The bordered box: background, border width / colour, radius, height, padding. Applied after
    * the computed style, so it wins. A `borderColor` replaces the resting border only — focus
    * (accent), error and success colours still take over in those states. A numeric `height` /
-   * `borderRadius` also re-centres the label and resizes the focus halo.
+   * `borderRadius` also re-centres the label and reshapes the focus border.
    */
   fieldStyle?: StyleProp<ViewStyle> | undefined;
   /** The typed text — fontSize, fontWeight, color, letterSpacing, fontFamily… */
@@ -92,10 +93,9 @@ export const FLOATING_INPUT_SIZES = {
 // Controls stop growing at iOS's largest standard text size (xxxL ≈ 1.35×) so they keep their shape;
 // content text scales all the way.
 const FONT_CAP = 1.35;
-const HALO = 4;
 /** Font size of the static label used when `floatingLabel` is false. */
 const LABEL_ABOVE_FONT = { sm: 13, md: 14, lg: 14.5 };
-/** react-native-web draws its own focus rectangle; our border + halo is the focus indicator. */
+/** react-native-web draws its own focus rectangle; our border is the focus indicator. */
 const NO_WEB_OUTLINE = Platform.OS === 'web' ? ({ outlineStyle: 'none', outlineWidth: 0 } as object) : null;
 
 /**
@@ -130,10 +130,14 @@ function useWebAutofill(inputRef: React.RefObject<ComponentRef<typeof TextInput>
 
 /**
  * Text field whose label starts as the placeholder and glides up onto the border on focus,
- * cutting a notch in the outline (Material-style). Focus draws a soft halo, errors shake,
+ * cutting a notch in the outline (Material-style). Focus draws the border round the field, errors shake,
  * success pops a check — all spring-driven.
  */
-export const FloatingInput = forwardRef<ComponentRef<typeof TextInput>, FloatingInputProps>(function FloatingInput(
+export const FloatingInput = forwardRef<ComponentRef<typeof TextInput>, FloatingInputProps>(function FloatingInput(props, ref) {
+  return props.variant === 'amount' ? <AmountField ref={ref} {...props} /> : <Field ref={ref} {...props} />;
+});
+
+const Field = forwardRef<ComponentRef<typeof TextInput>, FloatingInputProps>(function Field(
   {
     label,
     floatingLabel = true,
@@ -203,7 +207,7 @@ export const FloatingInput = forwardRef<ComponentRef<typeof TextInput>, Floating
   const successText = typeof success === 'string' && ok ? success : undefined;
 
   const [float] = useState(() => new Animated.Value(floating ? 1 : 0)); // native: label + affixes
-  const [glow] = useState(() => new Animated.Value(0)); // native: halo + indicator bar
+  const [glow] = useState(() => new Animated.Value(0)); // native: indicator bar
   const [focus] = useState(() => new Animated.Value(0)); // JS: border / label colour
   const [shake] = useState(() => new Animated.Value(0)); // native
   const [clear] = useState(() => new Animated.Value(clearable && text ? 1 : 0)); // native
@@ -216,7 +220,7 @@ export const FloatingInput = forwardRef<ComponentRef<typeof TextInput>, Floating
 
   useEffect(() => {
     Animated.timing(focus, { toValue: isFocused ? 1 : 0, duration: 180, easing: Easing.out(Easing.quad), useNativeDriver: false }).start();
-    // Reduce Motion: halo and indicator bar only fade (their scales are pinned below).
+    // Reduce Motion: the indicator bar only fades.
     if (reduce) Animated.timing(glow, { toValue: isFocused ? 1 : 0, duration: 150, useNativeDriver: true }).start();
     else Animated.spring(glow, { toValue: isFocused ? 1 : 0, useNativeDriver: true, ...motion.snappy }).start();
   }, [isFocused, focus, glow, reduce]);
@@ -248,7 +252,6 @@ export const FloatingInput = forwardRef<ComponentRef<typeof TextInput>, Floating
 
   const active = error ? colors.danger : tint;
   const rest = error ? colors.danger : ok ? colors.success : ((userBorder as string | undefined) ?? colors.input);
-  const borderColor = focus.interpolate({ inputRange: [0, 1], outputRange: [rest, active] });
   const labelColor = focus.interpolate({
     inputRange: [0, 1],
     outputRange: [error ? colors.danger : ok ? colors.success : ((userLabelColor as string | undefined) ?? colors.mutedForeground), active],
@@ -318,22 +321,9 @@ export const FloatingInput = forwardRef<ComponentRef<typeof TextInput>, Floating
         </Animated.Text>
       )}
       <View style={!editable && styles.disabled}>
-        {underline ? null : (
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              styles.halo,
-              {
-                borderRadius: corner + HALO,
-                backgroundColor: active,
-                opacity: glow.interpolate({ inputRange: [0, 1], outputRange: [0, 0.18], extrapolate: 'clamp' }),
-                transform: [{ scale: glow.interpolate({ inputRange: [0, 1], outputRange: [reduce ? 1 : 0.97, 1] }) }],
-              },
-            ]}
-          />
-        )}
         <Pressable onPress={() => inputRef.current?.focus()} disabled={!editable} accessible={false}>
-          <Animated.View style={[styles.field, boxStyle, { minHeight: HEIGHT }, userField, { borderColor }]}>
+          <Animated.View style={[styles.field, boxStyle, { minHeight: HEIGHT }, userField, { borderColor: rest }]}>
+            {outlined && userField.borderWidth !== 0 ? <FocusTrace on={isFocused} color={active} corner={corner} reduce={reduce} /> : null}
             {left ? <View style={[styles.left, { left: underline ? 2 : S.padX - 2 }, underline && { top: contentTop }]}>{left}</View> : null}
             <View style={[styles.row, { paddingLeft: leftPad, paddingRight: rightPad, paddingTop: contentTop }]}>
               {prefix ? (
@@ -375,6 +365,8 @@ export const FloatingInput = forwardRef<ComponentRef<typeof TextInput>, Floating
                 pointerEvents="none"
                 style={[styles.labelWrap, { left: leftPad, right: right ? adorn : S.padX - 4, top: contentTop, height: HEIGHT - contentTop }, labelStyle]}
               >
+                <View style={[styles.notched, outlined && styles.notchedOut]}>
+                  {outlined ? <View style={[styles.notch, { backgroundColor: bg }]} /> : null}
                 <Animated.Text
                   maxFontSizeMultiplier={FONT_CAP}
                   numberOfLines={1}
@@ -383,11 +375,7 @@ export const FloatingInput = forwardRef<ComponentRef<typeof TextInput>, Floating
                     ff,
                     {
                       fontSize: S.font,
-                      // The notch: label paints the surface colour over the border line, so it is
-                      // always exactly as wide as the rendered label.
-                      backgroundColor: outlined ? bg : 'transparent',
                       paddingHorizontal: outlined ? 5 : 0,
-                      marginLeft: outlined ? -5 : 0,
                     },
                     labelStyleProp,
                     { color: labelColor },
@@ -395,6 +383,7 @@ export const FloatingInput = forwardRef<ComponentRef<typeof TextInput>, Floating
                 >
                   {label}
                 </Animated.Text>
+                </View>
               </Animated.View>
             ) : null}
             {clearable ? (
@@ -481,6 +470,160 @@ export const FloatingInput = forwardRef<ComponentRef<typeof TextInput>, Floating
   );
 });
 
+/** Thousands separators by hand: Hermes may ignore toLocaleString options. */
+const grouped = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+const AmountField = forwardRef<ComponentRef<typeof TextInput>, FloatingInputProps>(function AmountField(
+  { label, prefix, suffix, error, success, helper, accent, value, defaultValue, onChangeText, onFocus, onBlur, editable = true, style, inputStyle, labelStyle, messageStyle, prefixStyle, suffixStyle, className, maxLength = 9,
+    // Box-only props have nothing to act on here.
+    variant: _v, floatingLabel: _f, placeholder: _p, surface: _s, left: _l, right: _r, clearable: _c, counter: _n, size: _z, fieldStyle: _fs, counterStyle: _cs, iconColor: _i, ...props },
+  ref
+) {
+  const { colors, font } = useKit();
+  const ff = font.family ? { fontFamily: font.family } : null;
+  const reduce = useReduceMotion();
+  const tint = error ? colors.danger : accent ?? colors.accent;
+  const [inner, setInner] = useState(defaultValue ?? '');
+  const [focused, setFocused] = useState(false);
+  const text = value ?? inner;
+  const [whole = '', cents] = text.split('.');
+  const shown = `${grouped(whole || '0')}${cents === undefined ? '' : `.${cents}`}`;
+  const size = shown.length > 10 ? 38 : shown.length > 7 ? 48 : 60;
+
+  const [shake] = useState(() => new Animated.Value(0)); // native
+  useEffect(() => {
+    if (!error || reduce) return;
+    shake.setValue(0);
+    Animated.sequence([10, -8, 6, -4, 0].map((x) => Animated.timing(shake, { toValue: x, duration: 55, useNativeDriver: true }))).start();
+  }, [error, shake, reduce]);
+
+  const change = (raw: string) => {
+    const [a = '', ...rest] = raw.replace(/[^\d.]/g, '').split('.');
+    const next = a.replace(/^0+(?=\d)/, '').slice(0, maxLength) + (rest.length ? `.${rest.join('').slice(0, 2)}` : '');
+    if (value === undefined) setInner(next);
+    onChangeText?.(next);
+  };
+  const message = error ?? (typeof success === 'string' ? success : undefined) ?? helper;
+  const tone: MessageTone = error ? 'error' : typeof success === 'string' ? 'success' : 'helper';
+  const line = { fontSize: size, lineHeight: Math.round(size * 1.16) };
+
+  return (
+    <Animated.View {...cnProps(className)} style={[styles.amount, { transform: [{ translateX: shake }] }, !editable && styles.disabled, style]}>
+      <Text style={[styles.amountLabel, ff, { color: colors.mutedForeground }, labelStyle]}>{label}</Text>
+      <View style={styles.amountRow}>
+        {prefix ? <Text maxFontSizeMultiplier={1} style={[styles.digit, ff, line, { color: colors.mutedForeground, marginRight: 4 }, prefixStyle]}>{prefix}</Text> : null}
+        {/* Keyed from the left, so typing only brings in the new digit; commas are keyed by what follows them. */}
+        {[...shown].map((c, i) => (
+          <Digit key={c === ',' ? `c${shown.length - i}` : `d${shown.slice(0, i).replace(/,/g, '').length}`} char={c} height={line.lineHeight} reduce={reduce} style={[styles.digit, ff, line, { color: text ? colors.foreground : colors.mutedForeground }, inputStyle]} />
+        ))}
+        <AmountCaret on={focused && editable} color={tint} height={size * 0.8} />
+        {suffix ? <Text maxFontSizeMultiplier={1} style={[styles.amountSuffix, ff, { color: colors.mutedForeground }, suffixStyle]}>{suffix}</Text> : null}
+        <TextInput
+          ref={ref}
+          keyboardType="decimal-pad"
+          accessibilityLabel={label}
+          {...props}
+          editable={editable}
+          value={text}
+          onChangeText={change}
+          onFocus={(e) => {
+            setFocused(true);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            onBlur?.(e);
+          }}
+          caretHidden
+          style={[styles.amountInput, NO_WEB_OUTLINE]}
+        />
+      </View>
+      {message ? (
+        <FieldMessage key={tone + message} text={message} tone={tone} color={tone === 'error' ? colors.danger : tone === 'success' ? colors.success : colors.mutedForeground} style={messageStyle} reduce={reduce} />
+      ) : null}
+    </Animated.View>
+  );
+});
+
+/** A digit rises into its slot; when it changes, the new one rises over it. */
+function Digit({ char, height, style, reduce }: { char: string; height: number; style: StyleProp<TextStyle>; reduce: boolean }) {
+  const [rise] = useState(() => new Animated.Value(0)); // native
+  useEffect(() => {
+    rise.setValue(reduce ? 1 : 0);
+    if (!reduce) Animated.spring(rise, { toValue: 1, useNativeDriver: true, ...motion.snappy }).start();
+  }, [char, rise, reduce]);
+  return (
+    <View style={styles.digitClip}>
+      <Animated.Text
+        maxFontSizeMultiplier={1}
+        style={[
+          style,
+          {
+            opacity: rise.interpolate({ inputRange: [0, 0.6], outputRange: [0, 1], extrapolate: 'clamp' }),
+            transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [height * 0.7, 0] }) }],
+          },
+        ]}
+      >
+        {char}
+      </Animated.Text>
+    </View>
+  );
+}
+
+function AmountCaret({ on, color, height }: { on: boolean; color: string; height: number }) {
+  const [blink] = useState(() => new Animated.Value(0)); // native
+  useEffect(() => {
+    blink.setValue(on ? 1 : 0);
+    if (!on) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.delay(500),
+        Animated.timing(blink, { toValue: 0, duration: 120, useNativeDriver: true }),
+        Animated.delay(330),
+        Animated.timing(blink, { toValue: 1, duration: 120, useNativeDriver: true }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [on, blink]);
+  return <Animated.View style={{ width: 3, height, borderRadius: 1.5, marginLeft: 4, backgroundColor: color, opacity: blink }} />;
+}
+
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+
+/** The focus border: two strokes leave the label's corner, run round the field and meet at the far side. */
+function FocusTrace({ on, color, corner, reduce }: { on: boolean; color: string; corner: number; reduce: boolean }) {
+  const [{ w, h }, setBox] = useState({ w: 0, h: 0 });
+  const [draw] = useState(() => new Animated.Value(0)); // JS: SVG stroke
+  useEffect(() => {
+    if (reduce) draw.setValue(on ? 1 : 0);
+    else Animated.timing(draw, { toValue: on ? 1 : 0, duration: on ? 420 : 200, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+  }, [on, draw, reduce]);
+  const r = Math.max(0, Math.min(corner - 1, h / 2 - 1, w / 2 - 1));
+  // Both strokes are half the outline long; the extra 1 keeps a resting dash fully out of sight.
+  const half = w + h - 4 - 4 * r + Math.PI * r + 1;
+  const stroke = {
+    stroke: color,
+    strokeWidth: 2,
+    strokeDasharray: [half, half],
+    strokeDashoffset: draw.interpolate({ inputRange: [0, 1], outputRange: [half, 0] }),
+  };
+  return (
+    <View
+      pointerEvents="none"
+      onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
+      style={styles.trace}
+    >
+      {w && h ? (
+        <Svg width={w} height={h} fill="none">
+          <AnimatedPath d={`M1 ${1 + r}A${r} ${r} 0 0 1 ${1 + r} 1H${w - 1 - r}A${r} ${r} 0 0 1 ${w - 1} ${1 + r}V${h - 1 - r}`} {...stroke} />
+          <AnimatedPath d={`M1 ${1 + r}V${h - 1 - r}A${r} ${r} 0 0 0 ${1 + r} ${h - 1}H${w - 1 - r}A${r} ${r} 0 0 0 ${w - 1} ${h - 1 - r}`} {...stroke} />
+        </Svg>
+      ) : null}
+    </View>
+  );
+}
+
 type MessageTone = 'error' | 'success' | 'helper';
 
 /** Helper / error / success line. Error and success slide up and fade in (only fade with Reduce Motion). */
@@ -566,13 +709,24 @@ function useReduceMotion() {
 
 const styles = StyleSheet.create({
   disabled: { opacity: 0.5 },
-  halo: { position: 'absolute', top: -HALO, left: -HALO, right: -HALO, bottom: -HALO },
+  amount: { alignItems: 'center', alignSelf: 'stretch', gap: 4 },
+  amountLabel: { fontSize: 14 },
+  amountRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch' },
+  amountSuffix: { fontSize: 17, marginLeft: 6 },
+  amountInput: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, opacity: 0.011, color: 'transparent', textAlign: 'center' },
+  digitClip: { overflow: 'hidden' },
+  digit: { fontWeight: '300', letterSpacing: -1, fontVariant: ['tabular-nums'], includeFontPadding: false },
+  trace: { position: 'absolute', top: -1.5, left: -1.5, right: -1.5, bottom: -1.5 },
   field: { justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', flexGrow: 1 },
   input: { flex: 1, alignSelf: 'stretch', paddingVertical: 0, paddingHorizontal: 0 },
   affix: { fontWeight: '400' },
   prefix: { marginRight: 4 },
   suffix: { marginLeft: 6 },
+  /** Only a sliver behind the label hides the border, so the notch works on any background. */
+  notch: { position: 'absolute', left: 0, right: 0, top: '50%', height: 5, marginTop: -2.5 },
+  notched: { maxWidth: '100%' },
+  notchedOut: { marginLeft: -5 },
   labelWrap: { position: 'absolute', justifyContent: 'center', alignItems: 'flex-start', transformOrigin: 'left center' },
   label: { fontWeight: '400' },
   topLabel: { fontWeight: '400', marginBottom: 6, marginHorizontal: 2 },

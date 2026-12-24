@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   Animated,
@@ -12,7 +12,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
 
 import { Avatar } from '@/components/ui/avatar';
 import { cnProps, alpha, isTextNode, motion, readableOn, useKit } from '@/lib/kit';
@@ -689,7 +689,6 @@ function Dot({
   delay: number;
 }) {
   const { colors, radius, dark } = useKit();
-  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const [draw] = useState(() => new Animated.Value(still ? 1 : 0)); // JS: dash offsets
   const [pulse] = useState(() => new Animated.Value(0)); // native: halo
   const current = status === 'current';
@@ -743,9 +742,9 @@ function Dot({
         StyleSheet.absoluteFill,
         {
           borderRadius: radius.full,
-          backgroundColor: alpha(tint, 0.35),
+          backgroundColor: alpha(tint, 0.16),
           opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.9, 0] }),
-          transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 2.1] }) }],
+          transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.6] }) }],
         },
       ]}
     />
@@ -823,10 +822,8 @@ function Dot({
               borderWidth: status === 'upcoming' ? 1.5 : 0,
               borderColor: hollow,
             },
-            solid ? glow(tint) : null,
           ]}
         >
-          {solid ? <Sheen id={`sh${uid}`} size={size} /> : null}
           {icon}
         </View>
         {mini}
@@ -851,10 +848,8 @@ function Dot({
             borderWidth: filled ? 0 : current ? 2 : 1.5,
             borderColor: current ? tint : hollow,
           },
-          filled ? glow(tone) : null,
         ]}
       >
-        {filled ? <Sheen id={`sh${uid}`} size={size} /> : null}
         {filled && marked && !small ? (
           <DrawnMark kind={status === 'error' ? 'cross' : 'check'} color={readableOn(tone)} size={Math.round(size * 0.8)} draw={draw} />
         ) : null}
@@ -864,26 +859,6 @@ function Dot({
       </View>
     </View>
   );
-}
-
-/** Very soft white top highlight on solid dots (neutral, ≤ 0.12). */
-function Sheen({ id, size }: { id: string; size: number }) {
-  return (
-    <Svg width={size} height={size} style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Defs>
-        <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#ffffff" stopOpacity={0.12} />
-          <Stop offset="0.6" stopColor="#ffffff" stopOpacity={0} />
-        </LinearGradient>
-      </Defs>
-      <Circle cx={size / 2} cy={size / 2} r={size / 2} fill={`url(#${id})`} />
-    </Svg>
-  );
-}
-
-/** A soft tinted glow as boxShadow, identical on iOS, Android and web. */
-function glow(color: string): ViewStyle {
-  return { boxShadow: `0px 2px 10px ${alpha(color, 0.3)}` };
 }
 
 function srcOf(image: TimelineImageSource) {

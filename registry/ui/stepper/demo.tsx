@@ -10,17 +10,12 @@ const FONT_CAP = 1.35;
 /** From the Expo Go viewer: `screen` = this IS the phone screen, so no mock frame; `bottomInset` = home indicator. */
 type DemoProps = { screen?: boolean; bottomInset?: number };
 
-/** Demo card that follows the kit theme, so the docs radius / accent picker reshapes it too. */
+/** Plain padding round a demo; in the Expo Go viewer it is the whole screen. */
 function Card({ style, screen, ...rest }: ViewProps & { screen?: boolean }) {
-  const { colors, radius } = useKit();
+  const { colors } = useKit();
   return (
     <View
-      style={[
-        screen
-          ? { flex: 1, backgroundColor: colors.background, padding: 16, gap: 12 }
-          : { backgroundColor: colors.card, borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.xl, padding: 16, gap: 12 },
-        style,
-      ]}
+      style={[{ padding: 16, gap: 12 }, screen && { flex: 1, backgroundColor: colors.background }, style]}
       {...rest}
     />
   );
@@ -38,6 +33,22 @@ const MENU = [
   { key: 'ramen', emoji: '🍜', name: 'Miso ramen', note: 'Spicy · extra egg', price: 420 },
   { key: 'mochi', emoji: '🍡', name: 'Mochi trio', note: 'Matcha, yuzu, sesame', price: 180 },
 ];
+
+/** Pull the number aside to count. It speeds up the further you pull. */
+export function Pull({ screen }: DemoProps) {
+  const { colors } = useKit();
+  const [seats, setSeats] = useState(2);
+  return (
+    <Card screen={screen} style={{ alignItems: 'center', justifyContent: 'center', gap: 20, paddingVertical: 36 }}>
+      <View style={{ alignItems: 'center', gap: 4 }}>
+        <Text style={{ fontSize: 22, letterSpacing: -0.5, color: colors.foreground }}>How many seats?</Text>
+        <Text style={{ fontSize: 14, color: colors.mutedForeground, fontVariant: ['tabular-nums'] }}>{money(seats * 450)} in total</Text>
+      </View>
+      <Stepper variant="pull" size="lg" value={seats} onValueChange={setSeats} min={1} max={40} accessibilityLabel="Seats" />
+      <Text style={{ fontSize: 13, color: colors.mutedForeground }}>Pull the number left or right</Text>
+    </Card>
+  );
+}
 
 export function Cart({ screen }: DemoProps) {
   const { colors, radius } = useKit();
@@ -125,57 +136,6 @@ export function AddToBag({ screen }: DemoProps) {
         </Pressable>
       </View>
       <Text style={{ fontSize: 12, color: colors.mutedForeground }}>Only 10 left — hold + to add faster.</Text>
-    </Card>
-  );
-}
-
-export function Menu({ screen }: DemoProps) {
-  const { colors } = useKit();
-  return (
-    <Card screen={screen}>
-      <Text style={[eyebrow, { color: colors.mutedForeground }]}>Popular</Text>
-      <Stepper variant="cart" addLabel="Add" label="Pistachio croissant" description="₹220 · Baked this morning" accessibilityLabel="Pistachio croissant" />
-      <Stepper variant="cart" addLabel="Add" label="Iced oat latte" description="₹280 · 16 oz" defaultValue={1} accessibilityLabel="Iced oat latte" />
-    </Card>
-  );
-}
-
-export function Formatted({ screen }: DemoProps) {
-  return (
-    <Card screen={screen} style={{ gap: 16 }}>
-      <Stepper variant="filled" size="sm" label="Nights" description="Check-in Fri, Oct 24" defaultValue={3} min={1} max={28} suffix={(n) => (n === 1 ? 'night' : 'nights')} />
-      <Stepper variant="filled" size="sm" label="Driver tip" description="100% goes to your driver" defaultValue={50} step={10} min={0} max={500} format={money} />
-      <Stepper variant="filled" size="sm" label="Search radius" defaultValue={2.5} step={0.5} min={0.5} max={10} suffix="km" />
-      <Stepper variant="compact" label="Seats" description="₹499 per seat / month" defaultValue={5} min={1} max={50} />
-    </Card>
-  );
-}
-
-export function Sizes({ screen }: DemoProps) {
-  const { colors } = useKit();
-  const row = (name: string, el: React.ReactNode) => (
-    <View key={name} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 }}>
-      <Text style={{ flexShrink: 1, fontSize: 13, fontWeight: '400', color: colors.mutedForeground }}>{name}</Text>
-      {el}
-    </View>
-  );
-  return (
-    <Card screen={screen} style={{ gap: 4 }}>
-      {row('Small', <Stepper size="sm" defaultValue={2} max={20} accessibilityLabel="Small stepper" />)}
-      {row('Medium', <Stepper size="md" defaultValue={2} max={20} accessibilityLabel="Medium stepper" />)}
-      {row('Large', <Stepper size="lg" defaultValue={2} max={20} accessibilityLabel="Large stepper" />)}
-      {row('Compact', <Stepper variant="compact" defaultValue={2} max={20} accessibilityLabel="Compact stepper" />)}
-    </Card>
-  );
-}
-
-export function Colors({ screen }: DemoProps) {
-  const { colors } = useKit();
-  return (
-    <Card screen={screen} style={{ gap: 16 }}>
-      <Stepper variant="filled" accent={colors.success} label="Water" description="Glasses today" defaultValue={6} max={12} />
-      <Stepper variant="compact" accent={colors.warning} label="Espresso shots" defaultValue={2} max={4} />
-      <Stepper variant="cart" accent={colors.danger} addLabel="Add" label="Hot sauce" description="₹30 each" />
     </Card>
   );
 }

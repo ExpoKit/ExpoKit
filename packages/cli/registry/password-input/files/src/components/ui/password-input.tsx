@@ -28,6 +28,8 @@ export interface PasswordInputProps extends Omit<FloatingInputProps, 'secureText
   requirements?: PasswordRequirement[] | boolean | undefined;
   /** Makes this a "confirm password" field: shows a match / mismatch message once the user types. */
   confirmOf?: string | undefined;
+  /** With `confirmOf`: one mark per character that fills as you retype it and turns red where it differs. */
+  matchDots?: boolean | undefined;
   /** Message when `confirmOf` matches (default 'Passwords match'). */
   matchMessage?: string | undefined;
   /** Message when `confirmOf` doesn't match (default "Passwords don't match"). */
@@ -62,6 +64,7 @@ export const PasswordInput = forwardRef<ComponentRef<typeof TextInput>, Password
     score = scorePassword,
     requirements,
     confirmOf,
+    matchDots = false,
     matchMessage: matchMessageProp,
     mismatchMessage: mismatchMessageProp,
     value,
@@ -98,6 +101,14 @@ export const PasswordInput = forwardRef<ComponentRef<typeof TextInput>, Password
     if (reduce) Animated.timing(eye, { toValue: hidden ? 0 : 1, duration: 150, useNativeDriver: true }).start();
     else Animated.spring(eye, { toValue: hidden ? 0 : 1, useNativeDriver: true, ...motion.snappy }).start();
   }, [hidden, eye, reduce]);
+
+  // The open eye looks back along the text and follows the caret towards itself.
+  const [gaze] = useState(() => new Animated.Value(0)); // native
+  useEffect(() => {
+    const toValue = Math.min(text.length / 16, 1);
+    if (reduce) gaze.setValue(1);
+    else Animated.spring(gaze, { toValue, useNativeDriver: true, ...motion.snappy }).start();
+  }, [text.length, gaze, reduce]);
 
   const iconColor = iconColorProp ?? colors.mutedForeground;
   const errorText = error ?? (mismatch ? mismatchMessage : undefined);
@@ -144,8 +155,17 @@ export const PasswordInput = forwardRef<ComponentRef<typeof TextInput>, Password
             <Animated.View style={[StyleSheet.absoluteFill, fade(1)]}>
               <Svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
                 <Path d={EYE} stroke={iconColor} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
-                <Circle cx={12} cy={12} r={3} stroke={iconColor} strokeWidth={1.8} />
               </Svg>
+              <Animated.View
+                style={[
+                  StyleSheet.absoluteFill,
+                  { transform: [{ translateX: gaze.interpolate({ inputRange: [0, 1], outputRange: [-iconSize * 0.16, 0] }) }] },
+                ]}
+              >
+                <Svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
+                  <Circle cx={12} cy={12} r={3} stroke={iconColor} strokeWidth={1.8} />
+                </Svg>
+              </Animated.View>
             </Animated.View>
             <Animated.View style={[StyleSheet.absoluteFill, fade(0)]}>
               <Svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none">
@@ -156,6 +176,7 @@ export const PasswordInput = forwardRef<ComponentRef<typeof TextInput>, Password
         }
       />
       {strength && !confirming && text.length > 0 ? <Meter level={level} reduce={reduce} /> : null}
+      {matchDots && confirmOf ? <MatchDots target={confirmOf} text={text} reduce={reduce} /> : null}
       {rules && !confirming ? <Checklist rules={rules} value={text} reduce={reduce} /> : null}
     </View>
   );
@@ -226,6 +247,41 @@ function Meter({ level, reduce }: { level: number; reduce: boolean }) {
         ))}
       </View>
       <Text maxFontSizeMultiplier={FONT_CAP} style={[styles.level, font.family ? { fontFamily: font.family } : null, { color: palette[level] }]}>{labels.passwordLevels[level]}</Text>
+    </Animated.View>
+  );
+}
+
+/** Only says whether each character matches, never what it is. */
+function MatchDots({ target, text, reduce }: { target: string; text: string; reduce: boolean }) {
+  return (
+    <View style={styles.match} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {[...target].map((c, i) => (
+        <MatchDot key={i} state={text[i] === undefined ? 0 : text[i] === c ? 1 : 2} done={text === target} index={i} reduce={reduce} />
+      ))}
+    </View>
+  );
+}
+
+function MatchDot({ state, done, index, reduce }: { state: 0 | 1 | 2; done: boolean; index: number; reduce: boolean }) {
+  const { colors } = useKit();
+  const [fill] = useState(() => new Animated.Value(state ? 1 : 0)); // native
+  const [hop] = useState(() => new Animated.Value(0)); // native
+  useEffect(() => {
+    if (reduce) fill.setValue(state ? 1 : 0);
+    else Animated.spring(fill, { toValue: state ? 1 : 0, useNativeDriver: true, ...motion.bouncy }).start();
+  }, [state, fill, reduce]);
+  useEffect(() => {
+    if (!done || reduce) return;
+    // A full match runs along the row once.
+    Animated.sequence([
+      Animated.delay(index * 28),
+      Animated.timing(hop, { toValue: 1, duration: 110, useNativeDriver: true }),
+      Animated.spring(hop, { toValue: 0, useNativeDriver: true, ...motion.bouncy }),
+    ]).start();
+  }, [done, hop, index, reduce]);
+  return (
+    <Animated.View style={[styles.matchDot, { backgroundColor: alpha(colors.mutedForeground, 0.25), transform: [{ translateY: hop.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }) }] }]}>
+      <Animated.View style={[styles.matchFill, { backgroundColor: state === 2 ? colors.danger : colors.success, transform: [{ scale: fill }] }]} />
     </Animated.View>
   );
 }
@@ -307,6 +363,9 @@ const styles = StyleSheet.create({
   track: { flex: 1, height: 5, borderRadius: 3, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: 3, overflow: 'hidden', transformOrigin: 'left center' },
   level: { fontSize: 12.5, fontWeight: '400', minWidth: 72, textAlign: 'right' },
+  match: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 14, marginHorizontal: 4 },
+  matchDot: { width: 10, height: 10, borderRadius: 5 },
+  matchFill: { flex: 1, borderRadius: 5 },
   checklist: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 8, marginTop: 12, marginHorizontal: 4 },
   rule: { width: '50%', flexDirection: 'row', alignItems: 'center', gap: 7, paddingRight: 6 },
   ruleIcon: { width: 16, height: 16 },

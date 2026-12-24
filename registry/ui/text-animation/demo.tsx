@@ -14,7 +14,7 @@ function Chip({ label, onPress }: { label: string; onPress: () => void }) {
       accessibilityRole="button"
       onPress={onPress}
       hitSlop={4}
-      style={{ minHeight: 36, paddingHorizontal: 14, borderRadius: radius.capsule(36), justifyContent: 'center', alignSelf: 'flex-start', backgroundColor: colors.muted }}
+      style={{ minHeight: 36, paddingHorizontal: 14, borderRadius: radius.capsule(36), justifyContent: 'center', alignSelf: 'center', backgroundColor: colors.muted }}
     >
       <Text maxFontSizeMultiplier={FONT_CAP} style={{ color: colors.foreground, fontSize: 14 }}>{label}</Text>
     </Pressable>
@@ -25,7 +25,7 @@ export function Reveal() {
   const [run, setRun] = useState(0);
   return (
     <View style={{ gap: 16 }}>
-      <AnimatedText replayKey={run} textStyle={{ fontSize: 30, fontWeight: '600', letterSpacing: -0.8, lineHeight: 36 }}>
+      <AnimatedText replayKey={run} textStyle={{ fontSize: 30, fontWeight: '600', letterSpacing: -0.8, lineHeight: 36, textAlign: 'center' }}>
         Ship native apps that feel alive.
       </AnimatedText>
       <Chip label="Replay" onPress={() => setRun((r) => r + 1)} />
@@ -54,7 +54,7 @@ export function DeployStatus() {
   const live = status === 'Live';
   return (
     <View style={{ gap: 16 }}>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
         <View style={{ width: 10, height: 10, borderRadius: radius.capsule(10), backgroundColor: live ? colors.success : colors.warning }} />
         <Text style={{ flexShrink: 1, fontSize: 17, color: colors.mutedForeground }}>expokit.dev</Text>
         <AnimatedText variant="cascade" color={live ? colors.success : colors.foreground} textStyle={{ fontSize: 17, fontWeight: '600' }}>
@@ -71,7 +71,7 @@ export function Scramble() {
   const [run, setRun] = useState(0);
   return (
     <View style={{ gap: 16 }}>
-      <View style={{ gap: 4 }}>
+      <View style={{ gap: 4, alignItems: 'center' }}>
         <Text style={{ fontSize: 13, color: colors.mutedForeground }}>Your referral code</Text>
         <AnimatedText variant="scramble" replayKey={run} textStyle={{ fontSize: 28, fontWeight: '600', letterSpacing: 2, fontFamily: font.mono }}>
           SPRING-7Q2X
@@ -85,20 +85,3 @@ export function Scramble() {
 const ANSWER =
   'Spring animations feel natural because they keep momentum: a flick carries its speed into the motion, and nothing stops dead.';
 
-export function Hero() {
-  const { colors } = useKit();
-  const [run, setRun] = useState(0);
-  return (
-    <Pressable accessibilityRole="button" accessibilityHint="Replays the animation" onPress={() => setRun((r) => r + 1)} style={{ alignItems: 'center', gap: 10, paddingVertical: 12 }}>
-      <AnimatedText variant="scramble" replayKey={run} color={colors.accent} style={{ alignSelf: 'stretch' }} textStyle={{ fontSize: 13, fontWeight: '600', letterSpacing: 1.5, textAlign: 'center' }}>
-        NEW IN EXPOKIT
-      </AnimatedText>
-      <AnimatedText replayKey={run} delay={250} style={{ alignSelf: 'stretch' }} textStyle={{ fontSize: 34, fontWeight: '700', letterSpacing: -1, lineHeight: 40, textAlign: 'center' }}>
-        Motion your users can feel
-      </AnimatedText>
-      <AnimatedText variant="typewriter" replayKey={run} delay={900} caret={false} style={{ alignSelf: 'stretch' }} color={colors.mutedForeground} textStyle={{ fontSize: 15, textAlign: 'center' }}>
-        Tap anywhere to play it again.
-      </AnimatedText>
-    </Pressable>
-  );
-}

@@ -47,6 +47,12 @@
       "Rounded square (corner = size / 3.4) or full circle."
     ],
     [
+      "confetti",
+      "boolean",
+      "false",
+      "Throws a few dots when it is checked. Off with Reduce Motion."
+    ],
+    [
       "size",
       "number",
       "24",
@@ -63,6 +69,12 @@
       "boolean",
       "false",
       "Dims to 50% and blocks presses."
+    ],
+    [
+      "indeterminate",
+      "boolean",
+      "false",
+      "Shows a dash when only some of the boxes below are checked. Tapping reports true."
     ],
     [
       "style",
@@ -96,22 +108,17 @@
     {
       "name": "Default",
       "title": "Default",
-      "code": "import { Checkbox } from '@/components/ui/checkbox';\n\nexport default function Default() {\n  return <Checkbox label=\"Accept terms and conditions\" defaultChecked />;\n}\n"
-    },
-    {
-      "name": "WithDescription",
-      "title": "With Description",
-      "code": "import { Checkbox } from '@/components/ui/checkbox';\n\nexport default function WithDescription() {\n  return (\n    <Checkbox\n      label=\"Marketing emails\"\n      description=\"Product news and offers, about once a month.\"\n    />\n  );\n}\n"
+      "code": "import { View } from 'react-native';\nimport { Checkbox } from '@/components/ui/checkbox';\n\nexport default function Default() {\n  return (\n    <View style={{ gap: 18 }}>\n      <Checkbox label=\"Accept terms and conditions\" defaultChecked />\n      <Checkbox label=\"Marketing emails\" description=\"Product news and offers, about once a month.\" />\n    </View>\n  );\n}\n"
     },
     {
       "name": "TodoList",
       "title": "Todo List",
-      "code": "import { View } from 'react-native';\nimport { Checkbox } from '@/components/ui/checkbox';\n\nexport default function TodoList() {\n  return (\n    <View style={{ gap: 16 }}>\n      <Checkbox shape=\"circle\" strike label=\"Design the onboarding flow\" defaultChecked />\n      <Checkbox shape=\"circle\" strike label=\"Ship floating inputs\" />\n      <Checkbox shape=\"circle\" strike label=\"Write the docs\" />\n    </View>\n  );\n}\n"
+      "code": "import { View } from 'react-native';\nimport { Checkbox } from '@/components/ui/checkbox';\n\nexport default function TodoList() {\n  return (\n    <View style={{ gap: 16 }}>\n      <Checkbox shape=\"circle\" strike confetti label=\"Design the onboarding flow\" defaultChecked />\n      <Checkbox shape=\"circle\" strike confetti label=\"Ship floating inputs\" />\n      <Checkbox shape=\"circle\" strike confetti label=\"Write the docs\" />\n    </View>\n  );\n}\n"
     },
     {
-      "name": "Colors",
-      "title": "Colors",
-      "code": "import { View } from 'react-native';\nimport { Checkbox } from '@/components/ui/checkbox';\n\nexport default function Colors() {\n  return (\n    <View style={{ flexDirection: 'row', gap: 18 }}>\n      {['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#ec4899'].map((c) => (\n        <Checkbox key={c} accent={c} defaultChecked size={28} />\n      ))}\n    </View>\n  );\n}\n"
+      "name": "SelectAll",
+      "title": "Select All",
+      "code": "import React, { useState } from 'react';\nimport { View } from 'react-native';\nimport { Checkbox } from '@/components/ui/checkbox';\n\nconst FILES = [\n  ['Lease agreement', 'PDF · 2.4 MB'],\n  ['Passport scan', 'JPG · 1.1 MB'],\n  ['Bank statement', 'PDF · 860 KB'],\n];\n\nexport default function SelectAll() {\n  const [picked, setPicked] = useState([FILES[0]![0]!]);\n  const all = picked.length === FILES.length;\n  return (\n    <View style={{ gap: 18 }}>\n      <Checkbox\n        label={picked.length ? `${picked.length} selected` : 'Select all'}\n        checked={all}\n        indeterminate={picked.length > 0}\n        onChange={(on) => setPicked(on ? FILES.map(([name]) => name!) : [])}\n      />\n      <View style={{ gap: 18, paddingLeft: 36 }}>\n        {FILES.map(([name, size]) => (\n          <Checkbox\n            key={name}\n            label={name!}\n            description={size!}\n            checked={picked.includes(name!)}\n            onChange={(on) => setPicked((now) => (on ? [...now, name!] : now.filter((n) => n !== name)))}\n          />\n        ))}\n      </View>\n    </View>\n  );\n}\n"
     }
   ]
 }

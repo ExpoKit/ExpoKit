@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   AccessibilityInfo,
   Animated,
@@ -6,6 +6,7 @@ import {
   ScrollView,
   StyleSheet,
   View,
+  type LayoutChangeEvent,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
@@ -46,6 +47,8 @@ export interface ChipGroupProps {
   size?: ChipGroupSize | undefined;
   /** One horizontally scrolling row instead of wrapping lines. */
   scrollable?: boolean | undefined;
+  /** Picked chips glide to the front, so a long list always shows what is on (default false). */
+  selectedFirst?: boolean | undefined;
   /** Morph a check in front of the label when selected (default true). */
   showCheck?: boolean | undefined;
   /** Selected colour (default: theme accent). */
@@ -84,6 +87,7 @@ export function ChipGroup({
   variant = 'solid',
   size = 'md',
   scrollable = false,
+  selectedFirst = false,
   showCheck = true,
   accent,
   disabled,
@@ -99,7 +103,18 @@ export function ChipGroup({
   const [inner, setInner] = useState<string[]>(defaultValue);
   const selected = value ?? inner;
 
+  // Scroll row: a picked chip moves to the middle, so the next ones come into reach.
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const spots = useRef<Record<string, { x: number; width: number }>>({});
+  const viewW = useRef(0);
+  const center = (v: string) => {
+    const spot = spots.current[v];
+    if (spot && viewW.current) scroller.current?.scrollTo({ x: Math.max(0, spot.x + spot.width / 2 - viewW.current / 2), animated: !reduce });
+  };
+
   const toggle = (v: string) => {
+    if (scrollable && selectedFirst) scroller.current?.scrollTo({ x: 0, animated: !reduce });
+    else if (scrollable) center(v);
     const has = selected.includes(v);
     let next: string[];
     if (multiple) next = has ? selected.filter((x) => x !== v) : [...selected, v];
@@ -112,12 +127,15 @@ export function ChipGroup({
   };
 
   const s = SIZES[size];
-  const chips = items.map((o) => (
+  const shown = selectedFirst ? [...items.filter((o) => selected.includes(o.value)), ...items.filter((o) => !selected.includes(o.value))] : items;
+  const chips = shown.map((o, i) => (
     <Chip
       key={o.value}
       option={o}
       active={selected.includes(o.value)}
       onPress={() => toggle(o.value)}
+      onLayout={scrollable ? (e) => (spots.current[o.value] = e.nativeEvent.layout) : undefined}
+      order={selectedFirst ? i : undefined}
       variant={variant}
       size={s}
       tint={tint}
@@ -131,6 +149,8 @@ export function ChipGroup({
   if (scrollable) {
     return (
       <ScrollView
+        ref={scroller}
+        onLayout={(e) => (viewW.current = e.nativeEvent.layout.width)}
         horizontal
         showsHorizontalScrollIndicator={false}
         accessibilityLabel={accessibilityLabel}
@@ -153,6 +173,9 @@ interface ChipProps {
   option: ChipOption;
   active: boolean;
   onPress: () => void;
+  onLayout?: ((e: LayoutChangeEvent) => void) | undefined;
+  /** Place in the row when chips can change places. */
+  order?: number | undefined;
   variant: ChipGroupVariant;
   size: { h: number; px: number; font: number; check: number };
   tint: string;
@@ -162,7 +185,7 @@ interface ChipProps {
   reduce: boolean;
 }
 
-function Chip({ option, active, onPress, variant, size, tint, showCheck, multiple, disabled, reduce }: ChipProps) {
+function Chip({ option, active, onPress, onLayout, order, variant, size, tint, showCheck, multiple, disabled, reduce }: ChipProps) {
   const { colors, radius, font } = useKit();
   const ff = font.family ? { fontFamily: font.family } : null;
   // p: colours, check width + stroke (JS driver). press: squish (native, on the outer view).
@@ -174,6 +197,19 @@ function Chip({ option, active, onPress, variant, size, tint, showCheck, multipl
     if (reduce) p.setValue(active ? 1 : 0);
     else Animated.spring(p, { toValue: active ? 1 : 0, useNativeDriver: false, ...motion.snappy }).start();
   }, [active, p, reduce]);
+
+  // A chip that changed places starts from where it was and glides to its new spot (native).
+  const [from] = useState(() => new Animated.ValueXY({ x: 0, y: 0 }));
+  const last = useRef<{ x: number; y: number; order: number | undefined } | null>(null);
+  const place = (e: LayoutChangeEvent) => {
+    onLayout?.(e);
+    const { x, y } = e.nativeEvent.layout;
+    const was = last.current;
+    last.current = { x, y, order };
+    if (!was || was.order === order || reduce) return;
+    from.setValue({ x: was.x - x, y: was.y - y });
+    Animated.spring(from, { toValue: { x: 0, y: 0 }, useNativeDriver: true, ...motion.snappy }).start();
+  };
 
   const pressTo = (to: number) => {
     if (reduce) return;
@@ -202,7 +238,7 @@ function Chip({ option, active, onPress, variant, size, tint, showCheck, multipl
   const checkBox = size.check + 4; // check + gap
 
   return (
-    <Animated.View style={{ opacity: disabled ? 0.45 : 1, transform: [{ scale: press }] }}>
+    <Animated.View onLayout={place} style={{ opacity: disabled ? 0.45 : 1, transform: [...from.getTranslateTransform(), { scale: press }] }}>
       <Pressable
         accessibilityRole={multiple ? 'checkbox' : 'radio'}
         accessibilityState={{ checked: active, disabled: !!disabled }}

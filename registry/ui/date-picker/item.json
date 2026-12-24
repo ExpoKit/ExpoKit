@@ -5,7 +5,7 @@
   "category": "Inputs",
   "isNew": true,
   "previewHeight": 600,
-  "description": "A date field with a floating label and glowing focus halo that opens the Calendar in a spring sheet (drag the grabber to dismiss, a dialog on wide screens) or an anchored popover. Single or range mode, one-tap presets like Next 7 days and Next weekend, optional Clear / Done staging with a live summary, Intl formatting, error shake with an icon message and a success check.",
+  "description": "A date field with a floating label that opens the Calendar in a spring sheet (drag the grabber to dismiss, a dialog on wide screens) or an anchored popover. Single or range mode, one-tap presets like Next 7 days and Next weekend, optional Clear / Done staging with a live summary, Intl formatting, error shake with an icon message and a success check.",
   "summary": "A floating-label date field that opens the calendar in a draggable spring sheet.",
   "aliases": [
     "date-field",
@@ -19,7 +19,7 @@
     ],
     [
       "Motion",
-      "The label floats onto the border and a focus halo springs in while open. An error shakes the field once and its message springs in below."
+      "The label floats onto the border and the border lights up while open. An error shakes the field once and its message springs in below."
     ],
     [
       "Screen readers",
@@ -35,7 +35,8 @@
   ],
   "registryDependencies": [
     "kit",
-    "calendar"
+    "calendar",
+    "time-picker"
   ],
   "props": [
     [
@@ -79,6 +80,12 @@
       "'auto' | 'sheet' | 'dialog' | 'popover'",
       "'auto'",
       "auto: bottom sheet on phones, centred dialog from 640pt wide · sheet: always a bottom sheet with drag-to-dismiss · dialog: always a centred modal · popover: drops under the field."
+    ],
+    [
+      "picker",
+      "'calendar' | 'wheels'",
+      "'calendar'",
+      "Month grid, or day / month / year wheels, which are quicker for a birthday. Wheels pick a single date and always ask for Done."
     ],
     [
       "presets",
@@ -192,7 +199,7 @@
       "accent",
       "string",
       "theme accent",
-      "Focus, halo and selection colour."
+      "Focus and selection colour."
     ],
     [
       "surface",
@@ -222,7 +229,7 @@
       "fieldStyle",
       "StyleProp<ViewStyle>",
       "—",
-      "The bordered box: background, border width / colour, radius, height, padding. Wins over the computed style; a borderColor replaces the resting border only (focus, error and success colours still show). A numeric height / borderRadius re-centres the label and resizes the halo."
+      "The bordered box: background, border width / colour, radius, height, padding. Wins over the computed style; a borderColor replaces the resting border only (focus, error and success colours still show). A numeric height / borderRadius re-centres the label."
     ],
     [
       "inputStyle",

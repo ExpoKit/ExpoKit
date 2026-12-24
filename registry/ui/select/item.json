@@ -4,7 +4,7 @@
   "tier": "free",
   "category": "Inputs",
   "previewHeight": 560,
-  "description": "A form field with a floating label and a glowing focus halo that opens a dropdown anchored right under it — matching its width, preferring below, flipping above only when there's clearly no room, re-placing itself on resize / rotation / keyboard, and scrolling inside when long — or, with presentation=\"sheet\", a drag-to-dismiss bottom sheet (a dialog on wide screens). The chevron turns, rows carry icons, descriptions, groups and disabled states, the chosen row gets a springy accent check, search highlights matches with a \"No results\" state, multiple mode adds checkboxes and removable chips that pop in and collapse out smoothly (overflow rolls into a \"+N\" chip, the footer count rolls too), and on web arrow keys, Enter and Escape drive the menu.",
+  "description": "A form field with a floating label and a border that lights up on focus, which opens a dropdown anchored right under it — matching its width, preferring below, flipping above only when there's clearly no room, re-placing itself on resize / rotation / keyboard, and scrolling inside when long — or, with presentation=\"sheet\", a drag-to-dismiss bottom sheet (a dialog on wide screens). The chevron turns, rows carry icons, descriptions, groups and disabled states, the chosen row gets a springy accent check, search highlights matches with a \"No results\" state, multiple mode adds checkboxes and removable chips that pop in and collapse out smoothly (overflow rolls into a \"+N\" chip, the footer count rolls too), and on web arrow keys, Enter and Escape drive the menu.",
   "summary": "A dropdown or sheet picker with a floating label; multi-select shows removable chips.",
   "usage": "import { useState } from 'react';\nimport { Select } from '@/components/ui/select';\n\nconst [team, setTeam] = useState<string[]>([]);\n<Select multiple label=\"Assignees\" options={['Amelia', 'Ravi', 'Sofia', 'Kenji']} values={team} onValuesChange={setTeam} />",
   "behavior": [
@@ -14,7 +14,7 @@
     ],
     [
       "Motion",
-      "The label floats onto the border, a focus halo glows and the chevron turns. In multiple mode chips pop in and collapse out, overflowing into a '+N' chip."
+      "The label floats onto the border, the border lights up and the chevron turns. In multiple mode chips pop in and collapse out, overflowing into a '+N' chip."
     ],
     [
       "Keyboard",
@@ -106,9 +106,9 @@
     ],
     [
       "presentation",
-      "\"dropdown\" | \"sheet\"",
+      "\"dropdown\" | \"sheet\" | \"inline\"",
       "\"dropdown\"",
-      "Anchored dropdown under the field (flips above when needed) or a bottom sheet (dialog when wide)."
+      "Anchored dropdown under the field (flips above when needed), a bottom sheet (dialog when wide), or inline: the field unfolds in place around the picked row (single choice, no search)."
     ],
     [
       "variant",
@@ -198,7 +198,7 @@
       "fieldStyle",
       "StyleProp<ViewStyle>",
       "—",
-      "The bordered box: background, border width / colour, radius, height, padding. Wins over the computed style; a borderColor replaces the resting border only (focus, error and success colours still show). A numeric height / borderRadius re-centres the label and resizes the halo."
+      "The bordered box: background, border width / colour, radius, height, padding. Wins over the computed style; a borderColor replaces the resting border only (focus, error and success colours still show). A numeric height / borderRadius re-centres the label."
     ],
     [
       "inputStyle",

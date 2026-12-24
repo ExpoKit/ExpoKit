@@ -3,7 +3,7 @@
   "title": "OTP Input",
   "tier": "free",
   "category": "Inputs",
-  "description": "One-time-code cells that size themselves to fit any width. The active cell glows with a soft focus halo and a blinking caret, digits pop in on a spring, a pasted code fills every cell, errors shake the row and success pulses across the cells with a drawn check.",
+  "description": "One-time-code cells that size themselves to fit any width. One focus frame slides from cell to cell with a blinking caret, digits pop in on a spring, a pasted code fills every cell, errors shake the row and success pulses across the cells with a drawn check.",
   "summary": "Digits pop into cells that size themselves, with SMS autofill and paste.",
   "aliases": [
     "pin-input",
@@ -18,7 +18,7 @@
     ],
     [
       "Motion",
-      "Digits pop in on a bouncy spring and the active cell glows with a halo and a blinking caret. Errors shake the row; success pulses across the cells."
+      "Digits pop in on a bouncy spring while one focus frame stretches and slides to the next cell with a blinking caret. Errors shake the row; success pulses across the cells."
     ],
     [
       "Platforms",
@@ -30,7 +30,7 @@
     ],
     [
       "Web",
-      "The browser focus outline is removed; the border and halo show focus instead."
+      "The browser focus outline is removed; the focus frame shows focus instead."
     ]
   ],
   "dependencies": [
@@ -60,9 +60,9 @@
     ],
     [
       "variant",
-      "\"box\" | \"underline\" | \"pill\"",
+      "\"box\" | \"underline\" | \"pill\" | \"joined\" | \"flip\"",
       "\"box\"",
-      "Rounded box cells, underline bars, or round pill cells."
+      "Rounded box cells, underline bars, round pill cells, one joined bar whose digits roll in, or cards that turn over like a departures board."
     ],
     [
       "error",

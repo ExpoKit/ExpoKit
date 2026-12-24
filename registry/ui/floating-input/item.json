@@ -3,8 +3,8 @@
   "title": "Floating Input",
   "tier": "free",
   "category": "Inputs",
-  "description": "The label starts as the placeholder and glides onto the border when you focus — a soft accent halo blooms around the field, errors shake in with an icon, valid values pop a spring check. Prefix/suffix, clear button, counter and three variants whose indicator grows from the centre.",
-  "summary": "A text field whose label glides onto the border as an accent halo blooms.",
+  "description": "The label starts as the placeholder and glides onto the border when you focus, while the border draws itself round the field. Errors shake in with an icon, valid values pop a spring check. Prefix/suffix, clear button, counter and three boxed variants, plus a large centred amount whose digits roll in.",
+  "summary": "A text field whose label glides up as the border draws itself round it.",
   "aliases": [
     "text-input",
     "text-field",
@@ -19,7 +19,7 @@
     ],
     [
       "Motion",
-      "The label springs onto the border on focus or when filled, and a soft halo blooms around the field. An error shakes it once; a success check springs in."
+      "The label springs onto the border on focus or when filled, and the border draws round the field from the label. An error shakes it once; a success check springs in."
     ],
     [
       "Screen readers",
@@ -51,9 +51,9 @@
     ],
     [
       "variant",
-      "\"outlined\" | \"filled\" | \"underline\"",
+      "\"outlined\" | \"filled\" | \"underline\" | \"amount\"",
       "\"outlined\"",
-      "Notched outline, rounded filled, or bare underline (filled/underline bars grow from the centre on focus)."
+      "Notched outline, rounded filled, bare underline, or amount: a large centred number with rolling digits and thousands separators. In amount, maxLength counts the digits before the decimal point."
     ],
     [
       "size",

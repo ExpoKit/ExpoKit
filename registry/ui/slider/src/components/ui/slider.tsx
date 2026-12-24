@@ -23,8 +23,10 @@ import { cnProps, alpha, motion, readableOn, useKit, usePanResponder } from '@/l
  * - `bar` — a tall rounded bar with a flat fill and no thumb, like the iOS Control Center volume
  *   bar. Put an `icon` (and the value, with `showValue="always"`) inside it.
  * - `stepped` — a slightly thicker track with a dot at every step; the thumb snaps between them.
+ * - `ruler` — a tape measure that slides under a fixed needle, with the value large above it. Flick it
+ *   and it settles on a step. For weight, height or a budget; single value only.
  */
-export type SliderVariant = 'default' | 'bar' | 'stepped';
+export type SliderVariant = 'default' | 'bar' | 'stepped' | 'ruler';
 export type SliderSize = 'sm' | 'md' | 'lg';
 export type SliderValue = number | [number, number];
 export type SliderMark = number | { value: number; label?: string };
@@ -129,6 +131,8 @@ const BUBBLE_GAP = 10;
 const BUBBLE_W = 120;
 /** Below this many points per step the thumb follows the finger and snaps on release. */
 const SNAP_PX = 14;
+/** Most a `bar` lengthens when pulled past an end. */
+const STRETCH = 22;
 const SMOOTH = Easing.bezier(0.32, 0.72, 0, 1);
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
@@ -151,6 +155,10 @@ const pick = <T,>(pair: readonly [T, T], i: number): T => (i === 1 ? pair[1] : p
  * labels, icons and a histogram for filters.
  */
 export function Slider(props: SliderProps) {
+  return props.variant === 'ruler' && props.range !== true ? <Ruler {...props} /> : <TrackSlider {...props} />;
+}
+
+function TrackSlider(props: SliderProps) {
     const {
     min = 0,
     max = 100,
@@ -240,6 +248,8 @@ export function Slider(props: SliderProps) {
   const [press] = useState(() => [new Animated.Value(0), new Animated.Value(0)]);
   const [bubble] = useState(() => [new Animated.Value(bubbleShown ? 1 : 0), new Animated.Value(bubbleShown ? 1 : 0)]);
   const [held] = useState(() => new Animated.Value(0));
+  /** `bar`: points the finger has pulled past an end, already softened. */
+  const [stretch] = useState(() => new Animated.Value(0));
 
   // Everything the (once-created) PanResponder reads, kept fresh every render.
   const live = useRef({ vals, w, inset, step, span, min, range, isBar, T, disabled, controlled, reduce, snap, ratioOf, fmt, out, onValueChange, onSlidingStart, onSlidingComplete });
@@ -297,6 +307,7 @@ export function Slider(props: SliderProps) {
     if (!d.dragging) return;
     if (seek) moveTo(d.startX, true);
     glide(pick(ratios, d.thumb), L.ratioOf(nth(d.cur, d.thumb)), L.reduce).start();
+    Animated.spring(stretch, { toValue: 0, damping: 26, stiffness: 240, mass: 0.7, useNativeDriver: true }).start();
     d.dragging = false;
     d.target = [-1, -1];
     if (!L.controlled) setInner(d.cur);
@@ -332,7 +343,13 @@ export function Slider(props: SliderProps) {
       const d = drag.current;
       if (Math.abs(g.dx) >= 3) d.moved = true;
       if (!d.moved && live.current.isBar) return; // keep a tap on a bar a tap
-      moveTo(d.origin + g.dx, false);
+      const x = d.origin + g.dx;
+      moveTo(x, false);
+      const L = live.current;
+      if (L.isBar && !L.reduce && L.w) {
+        const over = x < 0 ? x : Math.max(0, x - L.w);
+        stretch.setValue(Math.sign(over) * STRETCH * (1 - Math.exp(-Math.abs(over) / 90)));
+      }
     },
     // A tap on a bar (no drag) still seeks.
     onPanResponderRelease: () => finish(drag.current.relative && live.current.isBar && !drag.current.moved),
@@ -386,9 +403,15 @@ export function Slider(props: SliderProps) {
         { translateY: b.interpolate({ inputRange: [0, 1], outputRange: [reduce ? 0 : 6, 0] }) },
         { scale: b.interpolate({ inputRange: [0, 1], outputRange: [reduce ? 1 : 0.6, 1] }) },
       ]),
-      held: [{ scale: held.interpolate({ inputRange: [0, 1], outputRange: [1, reduce ? 1 : 1.025] }) }],
+      // Pulled past an end the bar grows that way and thins, like the iOS Control Center.
+      held: [
+        { translateX: Animated.multiply(stretch, 0.5) },
+        { scaleX: stretch.interpolate({ inputRange: [-STRETCH, 0, STRETCH], outputRange: [1 + STRETCH / Math.max(w, 1), 1, 1 + STRETCH / Math.max(w, 1)] }) },
+        { scaleY: stretch.interpolate({ inputRange: [-STRETCH, 0, STRETCH], outputRange: [0.88, 1, 0.88] }) },
+        { scale: held.interpolate({ inputRange: [0, 1], outputRange: [1, reduce ? 1 : 1.025] }) },
+      ],
     }),
-    [press, bubble, held, reduce]
+    [press, bubble, held, stretch, w, reduce]
   );
 
   // ---- marks ----------------------------------------------------------------------------------
@@ -701,6 +724,132 @@ export function SliderIcon({ name, size = 20, color }: { name: SliderIconName; s
   );
 }
 
+const GAP = 10;
+const TAPE_H = 64;
+
+/** The `ruler` variant: only the tape moves, so a drag costs one transform. */
+function Ruler({ min = 0, max = 100, step = 1, value, defaultValue, onValueChange, onSlidingStart, onSlidingComplete, formatValue, showValue = 'always', accent, disabled, accessibilityLabel, labelStyle, style, className }: SliderSingleProps) {
+  const { colors, font } = useKit();
+  const ff = font.family ? { fontFamily: font.family } : null;
+  const reduce = useReduceMotion();
+  const tint = accent ?? colors.accent;
+  const inc = step || (max - min) / 100 || 1;
+  const count = Math.max(1, Math.round((max - min) / inc));
+  const at = (i: number) => Number((min + i * inc).toFixed(Math.max(decimals(inc), decimals(min))));
+  const indexOf = (v: number) => clamp(Math.round((v - min) / inc), 0, count);
+
+  const [inner, setInner] = useState(defaultValue ?? min);
+  const index = indexOf(value ?? inner);
+  const [w, setW] = useState(0);
+  const [pos] = useState(() => new Animated.Value(index)); // native: tape position in steps
+  const g = useRef({ dragging: false, from: index, now: index, sent: index });
+
+  const settle = (to: number) => {
+    g.current.now = to;
+    if (reduce) Animated.timing(pos, { toValue: to, duration: 150, useNativeDriver: true }).start();
+    else Animated.spring(pos, { toValue: to, damping: 26, stiffness: 190, mass: 0.9, useNativeDriver: true }).start();
+  };
+  useEffect(() => {
+    if (g.current.dragging || g.current.sent === index) return;
+    g.current.sent = index;
+    settle(index);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index]);
+
+  const send = (i: number) => {
+    if (i === g.current.sent) return;
+    g.current.sent = i;
+    if (value === undefined) setInner(at(i));
+    onValueChange?.(at(i));
+  };
+  const release = (vx: number) => {
+    const d = g.current;
+    d.dragging = false;
+    const to = clamp(Math.round(d.now - (vx * 160) / GAP), 0, count);
+    send(to);
+    settle(to);
+    onSlidingComplete?.(at(to));
+  };
+  const pan = usePanResponder({
+    onStartShouldSetPanResponder: () => !disabled,
+    onMoveShouldSetPanResponder: () => !disabled,
+    onPanResponderTerminationRequest: () => false,
+    onPanResponderGrant: () => {
+      pos.stopAnimation((v) => {
+        g.current.from = v;
+        g.current.now = v;
+      });
+      g.current.from = g.current.now;
+      g.current.dragging = true;
+      onSlidingStart?.(at(g.current.sent));
+    },
+    onPanResponderMove: (_, e) => {
+      const raw = g.current.from - e.dx / GAP;
+      // Past an end the tape gives a little, then stops.
+      const over = raw < 0 ? raw : Math.max(0, raw - count);
+      g.current.now = clamp(raw, 0, count) + Math.sign(over) * 3 * (1 - Math.exp(-Math.abs(over) / 8));
+      pos.setValue(g.current.now);
+      send(clamp(Math.round(g.current.now), 0, count));
+    },
+    onPanResponderRelease: (_, e) => release(e.vx),
+    onPanResponderTerminate: () => release(0),
+  });
+
+  const text = formatValue ? formatValue(at(index)) : String(at(index));
+  const tape = useMemo(() => {
+    let small = '';
+    let big = '';
+    for (let i = 0; i <= count; i++) {
+      const x = i * GAP + 1;
+      if (i % 10 === 0) big += `M${x} 0V30`;
+      else small += `M${x} 0V${i % 5 === 0 ? 20 : 13}`;
+    }
+    return { small, big };
+  }, [count]);
+
+  return (
+    <View
+      {...cnProps(className)}
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityValue={{ min, max, now: at(index), text }}
+      accessibilityState={{ disabled: !!disabled }}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+      onAccessibilityAction={(e: AccessibilityActionEvent) => {
+        const to = clamp(index + (e.nativeEvent.actionName === 'increment' ? 1 : -1), 0, count);
+        send(to);
+        settle(to);
+        onSlidingComplete?.(at(to));
+      }}
+      style={[styles.root, disabled && styles.off, style]}
+    >
+      {showValue === 'never' ? null : (
+        <Text maxFontSizeMultiplier={FONT_CAP} style={[styles.rulerValue, ff, { color: colors.foreground }, labelStyle]}>
+          {text}
+        </Text>
+      )}
+      <View {...pan} onLayout={(e) => setW(e.nativeEvent.layout.width)} style={[styles.tape, styles.pointer]}>
+        <Animated.View
+          pointerEvents="none"
+          style={{ width: count * GAP + 2, height: TAPE_H, opacity: w ? 1 : 0, transform: [{ translateX: Animated.add(Animated.multiply(pos, -GAP), w / 2 - 1) }] }}
+        >
+          <Svg width={count * GAP + 2} height={30}>
+            <Path d={tape.small} stroke={alpha(colors.mutedForeground, 0.45)} strokeWidth={1.5} strokeLinecap="round" />
+            <Path d={tape.big} stroke={colors.mutedForeground} strokeWidth={1.5} strokeLinecap="round" />
+          </Svg>
+          {Array.from({ length: Math.floor(count / 10) + 1 }, (_, i) => (
+            <Text key={i} maxFontSizeMultiplier={1} style={[styles.tapeLabel, ff, { left: i * 10 * GAP - 39, color: colors.mutedForeground }]}>
+              {at(i * 10)}
+            </Text>
+          ))}
+        </Animated.View>
+        <View pointerEvents="none" style={[styles.needle, { backgroundColor: tint }]} />
+      </View>
+    </View>
+  );
+}
+
 function useReduceMotion() {
   const [reduce, setReduce] = useState(false);
   useEffect(() => {
@@ -719,6 +868,11 @@ function useReduceMotion() {
 
 const styles = StyleSheet.create({
   root: { alignSelf: 'stretch' },
+  off: { opacity: 0.5 },
+  rulerValue: { fontSize: 52, lineHeight: 60, fontWeight: '300', letterSpacing: -2, textAlign: 'center', fontVariant: ['tabular-nums'], marginBottom: 14 },
+  tape: { height: TAPE_H, overflow: 'hidden' },
+  tapeLabel: { position: 'absolute', top: 40, width: 80, textAlign: 'center', fontSize: 12, fontVariant: ['tabular-nums'] },
+  needle: { position: 'absolute', left: '50%', marginLeft: -1.5, top: 0, width: 3, height: 38, borderRadius: 1.5 },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   middle: { flex: 1 },
   iconSlot: { minWidth: 24, alignItems: 'center', justifyContent: 'center' },

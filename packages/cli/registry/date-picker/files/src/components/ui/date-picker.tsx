@@ -25,6 +25,7 @@ import {
   type CalendarProps,
   type DateRange,
 } from '@/components/ui/calendar';
+import { WheelColumn } from '@/components/ui/time-picker';
 import { cnProps, alpha, defaultLabels, motion, readableOn, useKit, useLayout, usePanResponder, type Labels } from '@/lib/kit';
 
 export type { DateRange } from '@/components/ui/calendar';
@@ -48,6 +49,8 @@ export interface DatePickerBaseProps {
   title?: string;
   /** 'auto' = sheet on phones, dialog on wide screens · 'sheet' always slides up (drag to dismiss) · 'dialog' always a centred modal · 'popover' drops under the field. */
   presentation?: DatePickerPresentation;
+  /** 'calendar' month grid, or 'wheels' for day, month and year — quicker for a birthday. Wheels pick a single date and always ask for Done. */
+  picker?: 'calendar' | 'wheels';
   size?: DatePickerSize;
   /** Custom formatter for each date in the field. */
   format?: (date: Date) => string;
@@ -71,7 +74,7 @@ export interface DatePickerBaseProps {
   success?: boolean | string;
   helper?: string;
   disabled?: boolean;
-  /** Focus, selection and halo colour (default: theme accent). */
+  /** Focus and selection colour (default: theme accent). */
   accent?: string;
   /** Background behind the field — the floating label cuts its notch with this colour. */
   surface?: string;
@@ -82,7 +85,7 @@ export interface DatePickerBaseProps {
    * The trigger box: background, border width / colour, radius, height, padding. Applied after the
    * computed style, so it wins. A `borderColor` replaces the resting border only — open (accent),
    * error and success colours still take over. A numeric `height` / `borderRadius` also re-centres
-   * the label and resizes the focus halo.
+   * the label and reshapes the border.
    */
   fieldStyle?: StyleProp<ViewStyle>;
   /** The formatted date text in the trigger. */
@@ -194,7 +197,7 @@ export function rangeDatePresets(labels: Labels = defaultLabels): DatePickerPres
 }
 
 /**
- * Date field with a floating label and focus halo that opens the Calendar in a spring sheet
+ * Date field with a floating label that opens the Calendar in a spring sheet
  * (drag the grabber to dismiss, a dialog on wide screens) or an anchored popover. Single or
  * range mode, one-tap presets, optional Clear / Done confirmation, Intl formatting, error
  * shake and success check.
@@ -215,7 +218,8 @@ export function DatePicker(props: DatePickerProps) {
     format,
     formatOptions,
     locale,
-    confirm = false,
+    picker = 'calendar',
+    confirm: confirmProp = false,
     clearable = false,
     minDate,
     maxDate,
@@ -255,6 +259,8 @@ export function DatePicker(props: DatePickerProps) {
   const { width: winW, height: winH } = useWindowDimensions();
   const layout = useLayout();
   const ranged = mode === 'range';
+  const wheels = picker === 'wheels' && !ranged;
+  const confirm = confirmProp || wheels;
   const reduce = useReduceMotion();
   // The pan responder is built once; it reads Reduce Motion through this ref.
   const live = useRef({ reduce });
@@ -278,7 +284,6 @@ export function DatePicker(props: DatePickerProps) {
   const floating = open || hasValue;
   const [float] = useState(() => new Animated.Value(floating ? 1 : 0)); // native
   const [focus] = useState(() => new Animated.Value(0)); // JS: border + label colour
-  const [halo] = useState(() => new Animated.Value(0)); // native
   const [show] = useState(() => new Animated.Value(0)); // native: backdrop + sheet
   const [drag] = useState(() => new Animated.Value(0)); // native
   const [shake] = useState(() => new Animated.Value(0)); // native
@@ -297,10 +302,7 @@ export function DatePicker(props: DatePickerProps) {
   }, [floating, float, reduce]);
   useEffect(() => {
     Animated.timing(focus, { toValue: open ? 1 : 0, duration: 180, easing: Easing.out(Easing.quad), useNativeDriver: false }).start();
-    // Reduce Motion: the halo fades in place (its scale interpolation is flat).
-    if (reduce) Animated.timing(halo, { toValue: open ? 1 : 0, duration: 150, useNativeDriver: true }).start();
-    else Animated.spring(halo, { toValue: open ? 1 : 0, useNativeDriver: true, ...motion.snappy }).start();
-  }, [open, focus, halo, reduce]);
+  }, [open, focus]);
   useEffect(() => {
     if (reduce) Animated.timing(check, { toValue: ok ? 1 : 0, duration: 150, useNativeDriver: true }).start();
     else Animated.spring(check, { toValue: ok ? 1 : 0, useNativeDriver: true, ...motion.bouncy }).start();
@@ -343,7 +345,8 @@ export function DatePicker(props: DatePickerProps) {
 
   const openPicker = () => {
     if (disabled) return;
-    setDraft(current);
+    const now = startOfDay(new Date());
+    setDraft(wheels && !current ? (maxDate && maxDate < now ? maxDate : minDate && minDate > now ? minDate : now) : current);
     setCalMonth((isRange(current) ? current.start : current) ?? (minDate && minDate > new Date() ? minDate : new Date()));
     const go = () => {
       setMounted(true);
@@ -505,6 +508,9 @@ export function DatePicker(props: DatePickerProps) {
           })}
         </ScrollView>
       ) : null}
+      {wheels ? (
+        <DateWheels value={draft instanceof Date ? draft : new Date()} onChange={setDraft} minDate={minDate} maxDate={maxDate} locale={locale} tint={tint} reduce={reduce} />
+      ) : (
       <ScrollView style={styles.calendarScroll} contentContainerStyle={styles.calendar} showsVerticalScrollIndicator={false} bounces={false}>
         <Calendar
           {...calendarProps}
@@ -520,6 +526,7 @@ export function DatePicker(props: DatePickerProps) {
           accent={tint}
         />
       </ScrollView>
+      )}
       {confirm ? (
         <View style={[styles.footer, { borderTopColor: colors.border }]}>
           <Pressable
@@ -582,18 +589,6 @@ export function DatePicker(props: DatePickerProps) {
         accessibilityState={{ expanded: open, disabled: !!disabled }}
         style={{ opacity: disabled ? 0.5 : 1 }}
       >
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            styles.halo,
-            {
-              borderRadius: fieldRadius + 4,
-              borderColor: alpha(active, 0.2),
-              opacity: halo,
-              transform: [{ scale: halo.interpolate({ inputRange: [0, 1], outputRange: [reduce ? 1 : 0.97, 1] }) }],
-            },
-          ]}
-        />
         <Animated.View style={[styles.field, { minHeight: sz.h, borderRadius: fieldRadius, backgroundColor: bg }, userField, { borderColor }]}>
           <Text
             numberOfLines={1}
@@ -624,10 +619,12 @@ export function DatePicker(props: DatePickerProps) {
                 },
               ]}
             >
-              {/* The notch: the label paints the surface over the border, so it matches the rendered width. */}
-              <Animated.Text numberOfLines={1} maxFontSizeMultiplier={FONT_CAP} style={[styles.label, ff, { fontSize: sz.font, backgroundColor: bg }, labelStyle, { color: labelColor }]}>
+              <View style={styles.notched}>
+                <View style={[styles.notch, { backgroundColor: bg }]} />
+              <Animated.Text numberOfLines={1} maxFontSizeMultiplier={FONT_CAP} style={[styles.label, ff, { fontSize: sz.font }, labelStyle, { color: labelColor }]}>
                 {label}
               </Animated.Text>
+              </View>
             </Animated.View>
           ) : null}
           <View style={[styles.adorn, { right: sz.pad - 2 }]} pointerEvents="box-none">
@@ -795,6 +792,43 @@ function Icon({ name, size, color, strokeWidth = 1.8 }: { name: IconName; size: 
   );
 }
 
+/** Day, month and year wheels. The day gives way when the month is shorter, and the result stays inside min / max. */
+function DateWheels({ value, onChange, minDate, maxDate, locale, tint, reduce }: { value: Date; onChange: (d: Date) => void; minDate: Date | undefined; maxDate: Date | undefined; locale: string | undefined; tint: string; reduce: boolean }) {
+  const { radius, dark, labels } = useKit();
+  const from = minDate?.getFullYear() ?? value.getFullYear() - 100;
+  const to = maxDate?.getFullYear() ?? value.getFullYear() + 20;
+  // Fixed while open, or the list would shift under the finger.
+  const [years] = useState(() => Array.from({ length: Math.max(1, to - from + 1) }, (_, i) => String(from + i)));
+  const months = useMemo(
+    () => Array.from({ length: 12 }, (_, i) => new Date(2023, i, 1).toLocaleDateString(locale, { month: 'long' })),
+    [locale]
+  );
+  const count = new Date(value.getFullYear(), value.getMonth() + 1, 0).getDate();
+  const days = useMemo(() => Array.from({ length: count }, (_, i) => String(i + 1)), [count]);
+  const latest = useRef(value);
+  useLayoutEffect(() => {
+    latest.current = value;
+  });
+  const set = (patch: { y?: number; m?: number; d?: number }) => {
+    const c = latest.current;
+    const y = patch.y ?? c.getFullYear();
+    const m = patch.m ?? c.getMonth();
+    let next = new Date(y, m, Math.min(patch.d ?? c.getDate(), new Date(y, m + 1, 0).getDate()));
+    if (minDate && next < startOfDay(minDate)) next = startOfDay(minDate);
+    if (maxDate && next > maxDate) next = startOfDay(maxDate);
+    latest.current = next;
+    onChange(next);
+  };
+  return (
+    <View style={styles.wheels}>
+      <View pointerEvents="none" style={[styles.wheelBand, { borderRadius: radius.scale(12), backgroundColor: alpha(tint, dark ? 0.16 : 0.11) }]} />
+      <WheelColumn items={days} index={value.getDate() - 1} onIndexChange={(i) => set({ d: i + 1 })} label={labels.selectDate} width={56} align="center" reduce={reduce} />
+      <WheelColumn items={months} index={value.getMonth()} onIndexChange={(m) => set({ m })} label={labels.chooseMonth} width={140} align="center" reduce={reduce} />
+      <WheelColumn items={years} index={Math.max(0, years.indexOf(String(value.getFullYear())))} onIndexChange={(i) => set({ y: Number(years[i]) })} label={labels.chooseYear} width={84} align="center" reduce={reduce} />
+    </View>
+  );
+}
+
 function useReduceMotion() {
   const [reduce, setReduce] = useState(false);
   useEffect(() => {
@@ -812,11 +846,15 @@ function useReduceMotion() {
 }
 
 const styles = StyleSheet.create({
+  wheels: { flexDirection: 'row', justifyContent: 'center', overflow: 'hidden', marginVertical: 8 },
+  wheelBand: { position: 'absolute', left: 16, right: 16, top: 88, height: 44 },
   field: { borderWidth: 1.5, justifyContent: 'center' },
-  halo: { position: 'absolute', top: -4, left: -4, right: -4, bottom: -4, borderWidth: 4 },
   value: { fontVariant: ['tabular-nums'] },
+  /** Only a sliver behind the label hides the border, so the notch works on any background. */
+  notch: { position: 'absolute', left: 0, right: 0, top: '50%', height: 5, marginTop: -2.5 },
+  notched: { maxWidth: '100%', marginLeft: -5 },
   labelWrap: { position: 'absolute', top: 0, right: 44, justifyContent: 'center', alignItems: 'flex-start', transformOrigin: 'left center' },
-  label: { fontWeight: '400', paddingHorizontal: 5, marginLeft: -5 },
+  label: { fontWeight: '400', paddingHorizontal: 5 },
   topLabel: { fontWeight: '400', marginBottom: 6, marginHorizontal: 2 },
   adorn: { position: 'absolute', top: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', gap: 10 },
   clear: { width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },

@@ -31,9 +31,9 @@
     ],
     [
       "variant",
-      "\"pill\" | \"underline\" | \"outline\"",
+      "\"pill\" | \"underline\" | \"outline\" | \"expand\"",
       "\"pill\"",
-      "Raised pill on a track, tab underline, or tinted outline."
+      "Raised pill on a track, tab underline, tinted outline, or icons where the chosen one opens to show its label."
     ],
     [
       "size",
@@ -66,6 +66,12 @@
       "Dims and blocks presses."
     ],
     [
+      "options[].description",
+      "string",
+      "—",
+      "Second line under the label, e.g. a price."
+    ],
+    [
       "style",
       "StyleProp<ViewStyle>",
       "—",
@@ -81,7 +87,7 @@
   "behavior": [
     [
       "Motion",
-      "The leading edge of the indicator springs ahead and the trailing edge catches up, so it stretches as it travels. Labels squish on press and bounce when selected."
+      "The leading edge of the indicator springs ahead and the trailing edge catches up, so it stretches as it travels. Labels squish on press and bounce when selected, and the indicator presses in while you hold or scrub it."
     ],
     [
       "Touch",
@@ -109,24 +115,14 @@
       "code": "import React, { useState } from 'react';\nimport { SegmentedControl } from '@/components/ui/segmented-control';\n\nexport default function Underline() {\n  const [tab, setTab] = useState('overview');\n  return (\n    <SegmentedControl\n      variant=\"underline\"\n      fullWidth={false}\n      value={tab}\n      onValueChange={setTab}\n      options={[\n        { value: 'overview', label: 'Overview' },\n        { value: 'activity', label: 'Activity' },\n        { value: 'reviews', label: 'Reviews (128)' },\n      ]}\n    />\n  );\n}\n"
     },
     {
-      "name": "Outline",
-      "title": "Outline",
-      "code": "import { SegmentedControl } from '@/components/ui/segmented-control';\n\nexport default function Outline() {\n  return <SegmentedControl variant=\"outline\" options={['Monthly', 'Yearly · save 20%']} defaultValue=\"Yearly · save 20%\" />;\n}\n"
+      "name": "Expand",
+      "title": "Expand",
+      "code": "import Svg, { Path } from 'react-native-svg';\nimport { SegmentedControl } from '@/components/ui/segmented-control';\nimport { useKit } from '@/lib/kit';\n\n/** 20pt line icons, drawn in the segment's own text colour. */\nconst PATHS = {\n  list: 'M4 6.5h16M4 12h16M4 17.5h16',\n  grid: 'M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z',\n  saved: 'M7 4h10a1.5 1.5 0 0 1 1.5 1.5V20L12 15.5 5.5 20V5.5A1.5 1.5 0 0 1 7 4z',\n  map: 'M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',\n};\n\nconst glyph = (name: keyof typeof PATHS) => ({ color }: { color: string }) => (\n  <Svg width={18} height={18} viewBox=\"0 0 24 24\" fill=\"none\">\n    <Path d={PATHS[name]} stroke={color} strokeWidth={2} strokeLinecap=\"round\" strokeLinejoin=\"round\" />\n  </Svg>\n);\n\nexport default function Expand() {\n  const { colors } = useKit();\n  return (\n    <SegmentedControl\n      variant=\"expand\"\n      size=\"lg\"\n      accent={colors.accent}\n      defaultValue=\"grid\"\n      style={{ alignSelf: 'center' }}\n      options={[\n        { value: 'list', label: 'List', icon: glyph('list') },\n        { value: 'grid', label: 'Gallery', icon: glyph('grid') },\n        { value: 'map', label: 'On the map', icon: glyph('map') },\n        { value: 'saved', label: 'Saved', icon: glyph('saved') },\n      ]}\n    />\n  );\n}\n"
     },
     {
-      "name": "WithIcons",
-      "title": "With Icons",
-      "code": "import { Text, View } from 'react-native';\nimport { SegmentedControl } from '@/components/ui/segmented-control';\n\n/** Controls stop at iOS's largest standard text size; content text stays uncapped. */\nconst FONT_CAP = 1.35;\n\nexport default function WithIcons() {\n  const glyph = (g: string) => ({ color }: { color: string }) => <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 15, color }}>{g}</Text>;\n  return (\n    <SegmentedControl\n      defaultValue=\"grid\"\n      options={[\n        { value: 'list', label: 'List', icon: glyph('☰') },\n        { value: 'grid', label: 'Grid', icon: glyph('▦') },\n        { value: 'map', label: 'Map', icon: glyph('◎') },\n      ]}\n    />\n  );\n}\n"
-    },
-    {
-      "name": "Accent",
-      "title": "Accent",
-      "code": "import { SegmentedControl } from '@/components/ui/segmented-control';\nimport { useKit } from '@/lib/kit';\n\nexport default function Accent() {\n  const { colors } = useKit();\n  return (\n    <SegmentedControl\n      accent={colors.accent}\n      options={[\n        { value: 'buy', label: 'Buy' },\n        { value: 'rent', label: 'Rent' },\n        { value: 'sold', label: 'Sold' },\n      ]}\n    />\n  );\n}\n"
-    },
-    {
-      "name": "Sizes",
-      "title": "Sizes",
-      "code": "import { Text, View } from 'react-native';\nimport { SegmentedControl } from '@/components/ui/segmented-control';\n\nexport default function Sizes() {\n  return (\n    <View style={{ gap: 12 }}>\n      <SegmentedControl size=\"sm\" options={['XS', 'S', 'M', 'L', 'XL']} defaultValue=\"M\" />\n      <SegmentedControl size=\"md\" options={['Small', 'Medium', 'Large']} defaultValue=\"Medium\" />\n      <SegmentedControl size=\"lg\" options={['Pickup', 'Delivery']} />\n    </View>\n  );\n}\n"
+      "name": "Billing",
+      "title": "Billing",
+      "code": "import { SegmentedControl } from '@/components/ui/segmented-control';\n\nexport default function Billing() {\n  return (\n    <SegmentedControl\n      defaultValue=\"yearly\"\n      options={[\n        { value: 'monthly', label: 'Monthly', description: '₹499 a month' },\n        { value: 'yearly', label: 'Yearly', description: '₹399 a month' },\n      ]}\n    />\n  );\n}\n"
     }
   ]
 }

@@ -2,7 +2,7 @@
   "name": "bottom-nav",
   "type": "component",
   "title": "Bottom Nav",
-  "description": "Six bottom navigation styles including Folio, a glass dock with stacked icons and labels and a sliding highlight. Supports custom icons, badges, haptics and reduced motion.",
+  "description": "Nine bottom navigation styles. Wave and Scoop carry the active icon in a liquid dip, Glow shines a light on it, Pill opens up to show its label, and a plus button can sit in the middle. Supports custom icons, badges, haptics and reduced motion.",
   "tier": "free",
   "aliases": [
     "bottom-tabs",

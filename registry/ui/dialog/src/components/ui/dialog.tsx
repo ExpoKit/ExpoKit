@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -13,6 +13,7 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
   type KeyboardTypeOptions,
   type StyleProp,
   type TextInputProps,
@@ -43,6 +44,8 @@ export interface DialogAction {
   /** 'primary' is the main call to action; 'destructive' uses the danger colour; 'cancel' is the quiet one. */
   role?: 'primary' | 'default' | 'destructive' | 'cancel' | undefined;
   disabled?: boolean | undefined;
+  /** Has to be held down until it fills. For things that can't be undone. */
+  hold?: boolean | undefined;
 }
 
 /** A single-line text field inside the dialog (a prompt). */
@@ -86,6 +89,12 @@ export interface DialogProps {
   /** Label of the default cancel button; `null` leaves only the confirm button. */
   cancelLabel?: string | null | undefined;
   onConfirm?: DialogAction['onPress'] | undefined;
+  /** The default confirm button has to be held down until it fills. For things that can't be undone. */
+  holdToConfirm?: boolean | undefined;
+  /** Once confirmed, the same card turns into this message with a drawn tick, then closes itself. */
+  success?: { title: string; description?: string | undefined } | undefined;
+  /** The view it was opened from: the card grows out of it and shrinks back into it. */
+  from?: React.RefObject<ComponentRef<typeof View> | null> | undefined;
   /** Called when the default cancel button, the scrim, back or Escape closes the dialog. */
   onCancel?: (() => void) | undefined;
   /** Spinner on the confirm button and every other button disabled (controlled busy state). */
@@ -134,6 +143,9 @@ export function Dialog({
   confirmLabel,
   cancelLabel: cancelLabelProp,
   onConfirm,
+  holdToConfirm = false,
+  success,
+  from,
   onCancel,
   loading = false,
   actionsLayout = 'auto',
@@ -152,6 +164,7 @@ export function Dialog({
   const ios = appearance === 'ios';
   const [inner, setInner] = useState(defaultOpen);
   const isOpen = open ?? inner;
+  const screen = useWindowDimensions();
   // Stays mounted while the exit animation runs; cleared in its completion callback.
   const [keep, setKeep] = useState(isOpen);
   if (isOpen && !keep) setKeep(true);
@@ -160,6 +173,9 @@ export function Dialog({
   // null = untouched since opening, so the field shows `prompt.defaultValue`.
   const [text, setText] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
+  const [done, setDone] = useState(false);
+  const closing = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const natural = useRef(0);
   const value = prompt?.value ?? text ?? prompt?.defaultValue ?? '';
 
   // Native: card life (opacity + scale), scrim, shake, icon glyph pop, halo ripple. JS: icon outline draw.
@@ -169,6 +185,11 @@ export function Dialog({
   const [draw] = useState(() => new Animated.Value(0));
   const [glyph] = useState(() => new Animated.Value(0));
   const [ripple] = useState(() => new Animated.Value(0));
+  // Where the card starts from (offset from the middle of the screen), how small, and its height once it is done.
+  const [fromX] = useState(() => new Animated.Value(0));
+  const [fromY] = useState(() => new Animated.Value(0));
+  const [shrink] = useState(() => new Animated.Value(0.08));
+  const [tall] = useState(() => new Animated.Value(0));
 
   const tones: Record<DialogTone, string> = {
     info: dark ? '#60a5fa' : '#2563eb',
@@ -176,8 +197,8 @@ export function Dialog({
     warning: colors.warning,
     danger: colors.danger,
   };
-  const glyphKind: DialogTone | null = tone ?? (destructive ? 'warning' : null);
-  const toneColor = tone ? tones[tone] : destructive ? colors.danger : null;
+  const glyphKind: DialogTone | null = done ? 'success' : (tone ?? (destructive ? 'warning' : null));
+  const toneColor = done ? colors.success : tone ? tones[tone] : destructive ? colors.danger : null;
   const showHalo = icon !== false && (icon != null || glyphKind !== null);
   const haloColor = toneColor ?? accent ?? colors.accent;
 
@@ -187,6 +208,7 @@ export function Dialog({
       label: confirmLabel ?? (destructive ? labels.delete : labels.continue),
       role: destructive ? ('destructive' as const) : ('primary' as const),
       onPress: onConfirm,
+      hold: holdToConfirm,
     },
   ];
   const confirmIndex = (() => {
@@ -201,12 +223,12 @@ export function Dialog({
   };
   const requestClose = () => {
     if (!dismissible || spinning !== null) return;
-    if (!actions) onCancel?.();
+    if (!actions && !done) onCancel?.();
     setOpen(false);
   };
-  const live = useRef({ requestClose });
+  const live = useRef({ requestClose, setOpen });
   useLayoutEffect(() => {
-    live.current = { requestClose };
+    live.current = { requestClose, setOpen };
   });
 
   const playIcon = () => {
@@ -236,26 +258,40 @@ export function Dialog({
               : null;
         if (type !== null) Haptics.notificationAsync(type).catch(() => {});
       }
+      const appear = reduceMotion
+        ? Animated.timing(t, { toValue: 1, duration: 180, useNativeDriver: true })
+        : Animated.spring(t, { toValue: 1, useNativeDriver: true, ...(from ? motion.gentle : motion.snappy) });
+      if (!from) shrink.setValue(reduceMotion ? 0 : 0.08);
       Animated.parallel([
         Animated.timing(scrim, { toValue: 1, duration: 220, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-        reduceMotion
-          ? Animated.timing(t, { toValue: 1, duration: 180, useNativeDriver: true })
-          : Animated.spring(t, { toValue: 1, useNativeDriver: true, ...motion.snappy }),
+        ...(from?.current ? [] : [appear]),
       ]).start();
+      if (from?.current) {
+        from.current.measureInWindow((x, y, w, h) => {
+          fromX.setValue(reduceMotion ? 0 : x + w / 2 - screen.width / 2);
+          fromY.setValue(reduceMotion ? 0 : y + h / 2 - screen.height / 2);
+          shrink.setValue(reduceMotion ? 0 : 0.75);
+          appear.start();
+        });
+      }
       playIcon();
     } else {
+      clearTimeout(closing.current);
       Animated.parallel([
-        Animated.timing(t, { toValue: 0, duration: 150, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+        Animated.timing(t, { toValue: 0, duration: from ? 220 : 150, easing: Easing.in(Easing.quad), useNativeDriver: true }),
         Animated.timing(scrim, { toValue: 0, duration: 200, easing: Easing.in(Easing.quad), useNativeDriver: true }),
       ]).start(({ finished }) => {
         if (!finished) return;
         setKeep(false);
         setText(null);
         setBusy(null);
+        setDone(false);
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
+
+  useEffect(() => () => clearTimeout(closing.current), []);
 
   // Escape closes on web.
   useEffect(() => {
@@ -288,6 +324,15 @@ export function Dialog({
       setBusy(null);
       if (!ok) return reject();
     } else if (result === false) return reject();
+    if (success && i === confirmIndex) {
+      tall.setValue(natural.current);
+      setDone(true);
+      playIcon();
+      if (haptics) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      AccessibilityInfo.announceForAccessibility(success.title);
+      closing.current = setTimeout(() => live.current.setOpen(false), 1900);
+      return;
+    }
     setOpen(false);
   };
 
@@ -358,28 +403,28 @@ export function Dialog({
   ) : null;
 
   const content = (
-    <View style={ios ? styles.contentIos : styles.content}>
+    <View style={[ios ? styles.contentIos : styles.content, done && styles.contentDone]}>
       {halo}
-      {title ? (
+      {(done ? success?.title : title) ? (
         <Text
           accessibilityRole="header"
           style={[ios ? styles.titleIos : styles.title, ff, { color: colors.foreground }, centred && styles.textCenter]}
         >
-          {title}
+          {done ? success?.title : title}
         </Text>
       ) : null}
-      {description ? (
+      {(done ? success?.description : description) ? (
         <Text style={[ios ? styles.descIos : styles.desc, ff, { color: colors.mutedForeground }, centred && styles.textCenter]}>
-          {description}
+          {done ? success?.description : description}
         </Text>
       ) : null}
-      {field ? <View style={ios ? styles.fieldIos : styles.field}>{field}</View> : null}
-      {error ? (
+      {field && !done ? <View style={ios ? styles.fieldIos : styles.field}>{field}</View> : null}
+      {error && !done ? (
         <Text accessibilityLiveRegion="polite" style={[styles.error, ff, { color: colors.danger }, centred && styles.textCenter]}>
           {error}
         </Text>
       ) : null}
-      {children ? <View style={styles.children}>{children}</View> : null}
+      {children && !done ? <View style={styles.children}>{children}</View> : null}
     </View>
   );
 
@@ -393,6 +438,7 @@ export function Dialog({
             label={a.label}
             color={color}
             highlight={alpha(colors.foreground, dark ? 0.1 : 0.07)}
+            hold={a.hold && haptics ? 'tick' : a.hold}
             loading={spinning === i}
             disabled={a.disabled || (spinning !== null && spinning !== i)}
             onPress={() => run(a, i)}
@@ -421,6 +467,7 @@ export function Dialog({
             label={a.label}
             {...colorsFor}
             corner={radius.capsule(48)}
+            hold={a.hold && haptics ? 'tick' : a.hold}
             loading={spinning === i}
             disabled={a.disabled || (spinning !== null && spinning !== i)}
             onPress={() => run(a, i)}
@@ -431,11 +478,13 @@ export function Dialog({
     </View>
   );
 
+  const away = Animated.subtract(1, t);
   const lifted = {
     opacity: t.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 1, 1], extrapolate: 'clamp' }),
     transform: [
-      { translateX: shake },
-      { scale: t.interpolate({ inputRange: [0, 1], outputRange: reduceMotion ? [1, 1] : [0.92, 1] }) },
+      { translateX: Animated.add(shake, Animated.multiply(fromX, away)) },
+      { translateY: Animated.multiply(fromY, away) },
+      { scale: Animated.subtract(1, Animated.multiply(shrink, away)) },
     ],
   };
 
@@ -465,12 +514,18 @@ export function Dialog({
           ]}
         >
           <View style={{ borderRadius: corner, backgroundColor: colors.popover, boxShadow: `0px 1px 6px rgba(0,0,0,${dark ? 0.3 : 0.06})` }}>
-            <View
-              style={[styles.clip, { borderRadius: corner, borderColor: edge }]}
-            >
-              {content}
-              {buttons}
-            </View>
+            <Animated.View style={[styles.clip, { borderRadius: corner, borderColor: edge }, done && { height: tall }]}>
+              <View
+                onLayout={(e) => {
+                  const h = e.nativeEvent.layout.height + 2 * StyleSheet.hairlineWidth;
+                  if (done) Animated.spring(tall, { toValue: h, useNativeDriver: false, ...motion.gentle }).start();
+                  else natural.current = h;
+                }}
+              >
+                {content}
+                {done ? null : buttons}
+              </View>
+            </Animated.View>
           </View>
         </Animated.View>
       </KeyboardAvoidingView>
@@ -478,11 +533,37 @@ export function Dialog({
   );
 }
 
+const HOLD_MS = 1100;
+
+/** Press handlers for a button that may have to be held until `fill` reaches 1. A screen reader's double tap still counts. */
+function useHold(hold: boolean | 'tick' | undefined, onPress: () => void) {
+  const [fill] = useState(() => new Animated.Value(0));
+  return {
+    fill,
+    start: () => {
+      if (!hold) return;
+      if (hold === 'tick') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      Animated.timing(fill, { toValue: 1, duration: HOLD_MS, easing: Easing.linear, useNativeDriver: true }).start(({ finished }) => {
+        if (!finished) return;
+        fill.setValue(0);
+        onPress();
+      });
+    },
+    end: () => {
+      if (hold) Animated.timing(fill, { toValue: 0, duration: 240, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+    },
+    props: hold
+      ? { accessibilityActions: [{ name: 'activate' }], onAccessibilityAction: onPress }
+      : { onPress },
+  };
+}
+
 function PillButton({
   label,
   bg,
   fg,
   corner,
+  hold,
   loading,
   disabled,
   onPress,
@@ -492,6 +573,7 @@ function PillButton({
   bg: string;
   fg: string;
   corner: number;
+  hold?: boolean | 'tick' | undefined;
   loading: boolean;
   disabled?: boolean;
   onPress: () => void;
@@ -500,12 +582,19 @@ function PillButton({
   const { font } = useKit();
   const ff = font.family ? { fontFamily: font.family } : null;
   const [press] = useState(() => new Animated.Value(0));
+  const held = useHold(hold, onPress);
   const to = (v: number) => Animated.spring(press, { toValue: v, useNativeDriver: true, ...motion.snappy }).start();
   return (
     <Pressable
-      onPress={onPress}
-      onPressIn={() => to(1)}
-      onPressOut={() => to(0)}
+      {...held.props}
+      onPressIn={() => {
+        to(1);
+        held.start();
+      }}
+      onPressOut={() => {
+        to(0);
+        held.end();
+      }}
       disabled={disabled || loading}
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -517,12 +606,14 @@ function PillButton({
           styles.pill,
           {
             borderRadius: corner,
+            overflow: 'hidden',
             backgroundColor: bg,
             opacity: disabled ? 0.45 : press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.86] }),
             transform: [{ scale: press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.96] }) }],
           },
         ]}
       >
+        {hold ? <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.hold, { transform: [{ scaleX: held.fill }] }]} /> : null}
         <Text numberOfLines={1} maxFontSizeMultiplier={FONT_CAP} style={[styles.pillText, ff, { color: fg, opacity: loading ? 0 : 1 }]}>
           {label}
         </Text>
@@ -537,6 +628,7 @@ function IosButton({
   label,
   color,
   highlight,
+  hold,
   loading,
   disabled,
   onPress,
@@ -545,6 +637,7 @@ function IosButton({
   label: string;
   color: string;
   highlight: string;
+  hold?: boolean | 'tick' | undefined;
   loading: boolean;
   disabled?: boolean;
   onPress: () => void;
@@ -553,14 +646,19 @@ function IosButton({
   const { font } = useKit();
   const ff = font.family ? { fontFamily: font.family } : null;
   const [hl] = useState(() => new Animated.Value(0));
+  const held = useHold(hold, onPress);
   return (
     <Pressable
-      onPress={onPress}
+      {...held.props}
       onPressIn={() => {
         hl.stopAnimation();
         hl.setValue(1);
+        held.start();
       }}
-      onPressOut={() => Animated.timing(hl, { toValue: 0, duration: 260, useNativeDriver: true }).start()}
+      onPressOut={() => {
+        Animated.timing(hl, { toValue: 0, duration: 260, useNativeDriver: true }).start();
+        held.end();
+      }}
       disabled={disabled || loading}
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -568,6 +666,7 @@ function IosButton({
       style={[styles.iosButton, style]}
     >
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: highlight, opacity: hl }]} />
+      {hold ? <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.hold, { backgroundColor: alpha(color, 0.18), transform: [{ scaleX: held.fill }] }]} /> : null}
       <Text numberOfLines={1} maxFontSizeMultiplier={FONT_CAP} style={[styles.iosText, ff, { color, opacity: loading ? 0 : disabled ? 0.4 : 1 }]}>
         {label}
       </Text>
@@ -714,6 +813,8 @@ const styles = StyleSheet.create({
   // Shadows are boxShadow (set inline): the same on iOS, Android and web.
   ambient: { width: '100%' },
   clip: { overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth },
+  hold: { backgroundColor: 'rgba(0,0,0,0.24)', transformOrigin: 'left center' },
+  contentDone: { paddingTop: 30, paddingBottom: 30 },
   content: { paddingHorizontal: 22, paddingTop: 24 },
   contentIos: { paddingHorizontal: 18, paddingTop: 20, paddingBottom: 18 },
   haloWrap: { alignItems: 'center', marginBottom: 14, marginTop: -5 },

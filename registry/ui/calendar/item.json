@@ -4,7 +4,7 @@
   "tier": "free",
   "category": "Inputs",
   "isNew": true,
-  "description": "A month calendar for single dates, continuous ranges or multiple picks. Months slide in from the direction you travel (chevrons or a swipe), the title flips to a month / year grid, selected days pop with a spring and ranges draw one band with rounded ends that wraps across weeks. Locale-aware weekday and month names via Intl, Sunday or Monday weeks, min / max / custom disabled days, a today ring, coloured event dots and whole-day colour highlights. Day tiles follow the kit radius — square at 0, circles from 16 up.",
+  "description": "A month calendar for single dates, continuous ranges or multiple picks. Months slide in from the direction you travel (chevrons or a swipe), the title flips to a month / year grid, selected days pop with a spring and ranges draw one band with rounded ends that wraps across weeks. Locale-aware weekday and month names via Intl, Sunday or Monday weeks, min / max / custom disabled days, a today ring, coloured event dots and whole-day colour highlights. Day tiles follow the kit radius — square at 0, circles from 16 up. Rest it as a one-week strip that pulls open, join consecutive days into streaks, or shrink the month to dots you scrub across.",
   "summary": "A month calendar where months slide in from the side you travel and ranges draw one band.",
   "aliases": [
     "month-calendar",
@@ -15,7 +15,7 @@
   "behavior": [
     [
       "Touch",
-      "Tap a day to select it. Swipe sideways or use the chevrons to change month, and tap the title for a month and year grid."
+      "Tap a day to select it. In range mode, drag either end of the range to move it. Swipe sideways or use the chevrons to change month, and tap the title for a month and year grid."
     ],
     [
       "Motion",
@@ -119,9 +119,27 @@
     ],
     [
       "variant",
-      "'tiles' | 'minimal'",
+      "'tiles' | 'minimal' | 'dots'",
       "'tiles'",
-      "tiles puts every day of the month on a soft tile; minimal shows bare numbers with a hover / press circle."
+      "tiles puts every day of the month on a soft tile; minimal shows bare numbers; dots shows small dots that open into the picked date as you drag across them."
+    ],
+    [
+      "collapsible",
+      "boolean",
+      "false",
+      "Rests as one week strip. Pull the handle or tap it to open the month; swipe moves by week while closed. On iOS keep the calendar above a scrolling list, not inside it: there the list takes the pull (a tap on the handle still works)."
+    ],
+    [
+      "defaultExpanded",
+      "boolean",
+      "false",
+      "With collapsible, start with the month open."
+    ],
+    [
+      "joined",
+      "boolean",
+      "false",
+      "In multiple mode, consecutive days join into one solid run."
     ],
     [
       "weekdayFormat",

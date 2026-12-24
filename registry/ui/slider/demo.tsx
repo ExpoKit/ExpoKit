@@ -10,18 +10,12 @@ const FONT_CAP = 1.35;
 /** From the Expo Go viewer: `screen` = this IS the phone screen, so no mock frame; `bottomInset` = home indicator. */
 type DemoProps = { screen?: boolean; bottomInset?: number };
 
-/** Demo card that follows the kit theme, so the docs radius / accent picker reshapes it too. */
+/** Plain padding round a demo; in the Expo Go viewer it is the whole screen. */
 function Card({ screen, style, ...rest }: ViewProps & { screen?: boolean }) {
-  const { colors, radius } = useKit();
+  const { colors } = useKit();
   return (
     <View
-      style={[
-        s.card,
-        screen
-          ? { flex: 1, backgroundColor: colors.background, borderWidth: 0 }
-          : { backgroundColor: colors.card, borderColor: colors.border, borderRadius: radius.xl },
-        style,
-      ]}
+      style={[s.card, { borderWidth: 0 }, screen && { flex: 1, justifyContent: 'center', backgroundColor: colors.background }, style]}
       {...rest}
     />
   );
@@ -54,23 +48,6 @@ export function ControlCenter({ screen }: DemoProps) {
         accessibilityLabel="Brightness"
       />
       <Slider variant="bar" size="lg" defaultValue={40} icon="volume-high" accessibilityLabel="Volume" />
-    </Card>
-  );
-}
-
-export function Default({ screen }: DemoProps) {
-  const [volume, setVolume] = useState(64);
-  return (
-    <Card screen={screen}>
-      <Header title="Media volume" value={`${volume}%`} />
-      <Slider
-        value={volume}
-        onValueChange={setVolume}
-        leftIcon="volume-low"
-        rightIcon="volume-high"
-        formatValue={(v) => `${v}%`}
-        accessibilityLabel="Media volume"
-      />
     </Card>
   );
 }
@@ -132,31 +109,20 @@ export function FontSize({ screen }: DemoProps) {
   );
 }
 
-export function Sizes({ screen }: DemoProps) {
-  const { colors } = useKit();
-  const label = (t: string) => <Text style={[s.label, { color: colors.mutedForeground }]}>{t}</Text>;
+export function Ruler({ screen }: DemoProps) {
+  const [weight, setWeight] = useState(64.5);
   return (
-    <Card screen={screen}>
-      {label('Small')}
-      <Slider size="sm" defaultValue={25} accessibilityLabel="Small" />
-      {label('Medium')}
-      <Slider size="md" defaultValue={50} accessibilityLabel="Medium" />
-      {label('Large')}
-      <Slider size="lg" defaultValue={75} accessibilityLabel="Large" />
-      {label('Disabled')}
-      <Slider defaultValue={40} disabled accessibilityLabel="Disabled" />
-    </Card>
-  );
-}
-
-export function Colors({ screen }: DemoProps) {
-  const { colors } = useKit();
-  return (
-    <Card screen={screen}>
-      <Header title="Daily goals" />
-      <Slider defaultValue={80} accent={colors.success} showValue="always" formatValue={(v) => `${v}% steps`} accessibilityLabel="Steps" />
-      <Slider variant="bar" size="sm" defaultValue={55} accent={colors.warning} accessibilityLabel="Calories" />
-      <Slider variant="stepped" min={0} max={10} step={1} defaultValue={3} accent={colors.danger} accessibilityLabel="Screen time hours" />
+    <Card screen={screen} style={{ paddingHorizontal: 0 }}>
+      <Slider
+        variant="ruler"
+        min={40}
+        max={120}
+        step={0.5}
+        value={weight}
+        onValueChange={setWeight}
+        formatValue={(v) => `${v.toFixed(1)} kg`}
+        accessibilityLabel="Weight"
+      />
     </Card>
   );
 }

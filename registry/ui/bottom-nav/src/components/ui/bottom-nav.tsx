@@ -18,8 +18,8 @@ import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } f
 
 import { cnProps, alpha, motion, readableOn, useKit } from '@/lib/kit';
 
-/** The six looks. */
-export type BottomNavLook = 'folio' | 'minimal' | 'floating' | 'pill' | 'center-fab' | 'indicator';
+/** The nine looks. */
+export type BottomNavLook = 'folio' | 'minimal' | 'floating' | 'pill' | 'center-fab' | 'indicator' | 'wave' | 'scoop' | 'glow';
 
 /**
  * @deprecated Retired looks. They still render, as the closest kept look:
@@ -115,7 +115,7 @@ const PAD_TOP = 6;
 const FAB = 58;
 const ICON = 24;
 const DOT = 5;
-const PILL_H = 42;
+const PILL_H = 50;
 /** Flex weight of the active item in the `pill` look (the others are 1). */
 const PILL_GROW = 2.3;
 // Liquid move: the edge in the direction of travel leads, the other one trails behind.
@@ -123,10 +123,8 @@ const LEAD = { damping: 31, stiffness: 320, mass: 0.7 };
 const TRAIL = { damping: 24, stiffness: 150, mass: 0.9 };
 
 /**
- * Bottom navigation in six looks — Folio glass dock, minimal dot, floating capsule, expanding pill, notched centre
- * FAB and top indicator with a spotlight. A liquid indicator stretches between tabs (leading edge
- * first, trailing edge catching up), icons morph from outline to filled with a spring and a lift,
- * badges pop, the solid accent action button glows softly, and every change ticks a haptic.
+ * Bottom navigation in nine looks, from a plain dot to a wave that carries the active icon and a light that
+ * follows it. Icons morph from outline to filled, badges pop, and every change ticks a haptic.
  */
 export function BottomNav({
   items,
@@ -175,7 +173,7 @@ export function BottomNav({
   const edges = (i: number): [number, number] => {
     if (look === 'pill') {
       const unit = rowW / (n - 1 + PILL_GROW);
-      return [i * unit + 2, (i + PILL_GROW) * unit - 2];
+      return [i * unit + 4, (i + PILL_GROW) * unit - 4];
     }
     if (look === 'floating') return [i * slot + 4, (i + 1) * slot - 4];
     if (look === 'indicator') return [i * slot + slot * 0.24, (i + 1) * slot - slot * 0.24];
@@ -242,9 +240,16 @@ export function BottomNav({
       showLabels={showLabels} bottomInset={bottomInset} style={style} className={className} homeIndicator={!!homeIndicator} />;
   }
 
+  const Bar = OWN_BARS[look];
+  if (Bar) {
+    return <Bar edge={look === 'scoop'} items={items} index={index} press={press} accent={tint} reduce={reduce}
+      showLabels={showLabels} bottomInset={bottomInset} style={style} className={className} />;
+  }
+
   // ---- palette ---------------------------------------------------------------------------------
   const hairline = alpha(colors.foreground, dark ? 0.1 : 0.06);
-  const surface = look === 'floating' && dark ? colors.popover : colors.card;
+  const capsule = look === 'floating' || look === 'pill';
+  const surface = capsule && dark ? colors.popover : colors.card;
   const idle = colors.mutedForeground;
   const showHome = homeIndicator ?? (look === 'minimal' || variant === 'gradient');
   const notched = look === 'center-fab' && actionIndex >= 0;
@@ -276,9 +281,7 @@ export function BottomNav({
               left: lead,
               width,
               borderRadius: radius.capsule(PILL_H),
-              backgroundColor: alpha(tint, dark ? 0.2 : 0.11),
-              borderWidth: StyleSheet.hairlineWidth,
-              borderColor: alpha(tint, dark ? 0.3 : 0.18),
+              backgroundColor: tint,
             },
           ]}
         />
@@ -367,7 +370,7 @@ export function BottomNav({
           item={item}
           active={i === index && !item.action}
           look={look}
-          tint={tint}
+          tint={look === 'pill' ? readableOn(tint) : tint}
           idle={idle}
           surface={surface}
           fab={[fabFrom, fabTo]}
@@ -383,7 +386,7 @@ export function BottomNav({
     <View pointerEvents="none" style={[styles.home, { borderRadius: radius.capsule(5), backgroundColor: alpha(colors.foreground, 0.85) }]} />
   ) : null;
 
-  if (look === 'floating') {
+  if (capsule) {
     // Two shadows: a wide soft one on the outer view, a tight contact one on the bar itself
     // (boxShadow, so they look the same on iOS, Android and web).
     return (
@@ -408,15 +411,6 @@ export function BottomNav({
             },
           ]}
         >
-          <Svg pointerEvents="none" style={StyleSheet.absoluteFill} width="100%" height="100%">
-            <Defs>
-              <LinearGradient id={`bnSheen${uid}`} x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor={colors.foreground} stopOpacity={dark ? 0.06 : 0} />
-                <Stop offset="1" stopColor={colors.foreground} stopOpacity={dark ? 0 : 0.025} />
-              </LinearGradient>
-            </Defs>
-            <Rect width="100%" height="100%" rx={floatR} fill={`url(#bnSheen${uid})`} />
-          </Svg>
           {row}
           {home}
         </View>
@@ -448,43 +442,39 @@ export function BottomNav({
   );
 }
 
-/** A floating dock. The selection glides over the icons, so dragging never relayouts the tabs. */
-function FolioDock({ items, index, press, reduce, showLabels, bottomInset, accent, style, className, homeIndicator }: {
+/**
+ * Where the selection is, counted in tabs and always on the native driver: it springs to `index`, and
+ * follows a sideways drag. `unit` is the drag distance of one tab.
+ */
+export function useSlide({ items, index, press, reduce, unit, reverse = false, spring = motion.snappy }: {
   items: BottomNavItem[];
   index: number;
   press: (item: BottomNavItem) => void;
   reduce: boolean;
-  showLabels: boolean;
-  bottomInset: number;
-  accent: string;
-  style: BottomNavProps['style'];
-  className: BottomNavProps['className'];
-  homeIndicator: boolean;
+  unit: number;
+  /** The tabs move instead of the selection, so a drag to the left goes forward. */
+  reverse?: boolean;
+  spring?: { damping: number; stiffness: number; mass: number };
 }) {
-  const { colors, font } = useKit();
-  const [width, setWidth] = useState(0);
-  const [x] = useState(() => new Animated.Value(0));
-  const slot = width / Math.max(1, items.length);
-  const settle = React.useCallback((target: number, instant = false) => {
-    if (instant || reduce) x.setValue(target);
-    else Animated.spring(x, { toValue: target, useNativeDriver: true, ...motion.snappy }).start();
-  }, [x, reduce]);
-  const lastSlot = useRef(0);
+  const [x] = useState(() => new Animated.Value(Math.max(0, index)));
+  const settle = React.useCallback((target: number) => {
+    if (reduce) x.setValue(target);
+    else Animated.spring(x, { toValue: target, useNativeDriver: true, ...spring }).start();
+  }, [x, reduce, spring]);
   useEffect(() => {
-    settle(index * slot, lastSlot.current !== slot);
-    lastSlot.current = slot;
-  }, [index, slot, settle]);
+    if (index >= 0) settle(index);
+  }, [index, settle]);
 
   // Claim horizontal drags only. A swipe across a create button must never trigger it.
   const pointer = useRef<{ id: number; start: number; y: number; dragging: boolean } | null>(null);
   const gestures = React.useMemo(() => {
-    const position = (dx: number) => Math.max(0, Math.min(items.length - 1, index + dx / slot));
+    const position = (dx: number) => Math.max(0, Math.min(items.length - 1, index + (reverse ? -dx : dx) / unit));
     const move = (dx: number) => {
-      if (!reduce) x.setValue(position(dx) * slot);
+      if (!reduce) x.setValue(position(dx));
     };
-    const cancel = () => settle(index * slot);
+    const cancel = () => settle(index);
     const release = (dx: number, velocity = 0) => {
-      const target = position(dx + Math.max(-0.35, Math.min(0.35, velocity * 0.25)) * slot);
+      const target = position(dx + Math.max(-0.35, Math.min(0.35, velocity * 0.25)) * unit);
       const i = Math.round(target);
       const item = items[i];
       cancel();
@@ -496,7 +486,7 @@ function FolioDock({ items, index, press, reduce, showLabels, bottomInset, accen
       type Pointer = Parameters<NonNullable<React.ComponentProps<typeof View>['onPointerDown']>>[0];
       return {
         onPointerDown: ({ nativeEvent: e }: Pointer) => {
-          if (!e.isPrimary || e.button !== 0 || !slot || index < 0) return;
+          if (!e.isPrimary || e.button !== 0 || !unit || index < 0) return;
           pointer.current = { id: e.pointerId, start: e.clientX, y: e.clientY, dragging: false };
         },
         onPointerMove: ({ nativeEvent: e, currentTarget }: Pointer) => {
@@ -521,12 +511,188 @@ function FolioDock({ items, index, press, reduce, showLabels, bottomInset, accen
     }
     return PanResponder.create({
       onMoveShouldSetPanResponderCapture: (_, g) =>
-        slot > 0 && index >= 0 && Math.abs(g.dx) > 7 && Math.abs(g.dx) > Math.abs(g.dy) * 1.4,
+        unit > 0 && index >= 0 && Math.abs(g.dx) > 7 && Math.abs(g.dx) > Math.abs(g.dy) * 1.4,
       onPanResponderMove: (_, g) => move(g.dx),
       onPanResponderTerminate: cancel,
       onPanResponderRelease: (_, g) => release(g.dx, g.vx),
     }).panHandlers;
-  }, [index, items, press, reduce, settle, slot, x]);
+  }, [index, items, press, reduce, settle, unit, reverse, x]);
+  return [x, gestures] as const;
+}
+
+/** 1 while tab `i` is selected, falling to 0 half a tab away. */
+export const presence = (x: Animated.Value, i: number) =>
+  x.interpolate({ inputRange: [i - 0.6, i, i + 0.6], outputRange: [0, 1, 0], extrapolate: 'clamp' });
+
+export const tabProps = (item: BottomNavItem, selected: boolean) => ({
+  accessibilityRole: item.action ? ('button' as const) : ('tab' as const),
+  accessibilityState: item.action ? {} : { selected },
+  'aria-selected': item.action ? undefined : selected,
+  accessibilityLabel: item.accessibilityLabel ?? item.label + (item.badge ? (item.badge === true ? ', new' : ', ' + item.badge) : ''),
+});
+/** On the web the browser must leave sideways drags to the bar. */
+export const webPan = (Platform.OS === 'web' ? { touchAction: 'pan-y', userSelect: 'none' } : {}) as ViewStyle;
+
+interface BarProps {
+  /** Wave only: run the bar to the screen's edges and fill it with the accent. */
+  edge: boolean;
+  items: BottomNavItem[];
+  index: number;
+  press: (item: BottomNavItem) => void;
+  reduce: boolean;
+  showLabels: boolean;
+  bottomInset: number;
+  accent: string;
+  style: BottomNavProps['style'];
+  className: BottomNavProps['className'];
+}
+
+const BALL = 54;
+const LIFT = 24;
+const WAVE_H = 66;
+const ROLL = { damping: 17, stiffness: 170, mass: 0.8 };
+
+/** The top edge dips like water, and the dip carries a ball with the active icon from tab to tab. */
+function WaveBar({ edge, items, index, press, reduce, showLabels, bottomInset, accent, style, className }: BarProps) {
+  const { colors, dark, font, radius } = useKit();
+  const [w, setW] = useState(0);
+  const n = items.length;
+  const slot = w / Math.max(1, n);
+  const [x, gestures] = useSlide({ items, index, press, reduce, unit: slot, spring: ROLL });
+  const surface = edge ? accent : dark ? colors.popover : colors.card;
+  const ball = edge ? (dark ? colors.popover : colors.card) : accent;
+  const ink = edge ? readableOn(accent) : colors.foreground;
+  // Halfway between two tabs the ball sits lower and smaller, so it rolls instead of sliding.
+  const halves = Array.from({ length: n * 2 + 1 }, (_, i) => i / 2 - 0.5);
+  const between = (on: number, off: number) => x.interpolate({ inputRange: halves, outputRange: halves.map((h) => (Number.isInteger(h) ? on : off)), extrapolate: 'clamp' });
+  return (
+    <View {...cnProps(className)} style={[edge ? null : { paddingHorizontal: 16, paddingBottom: bottomInset + 12 }, style]}>
+      <View {...gestures} accessibilityRole="tablist" onLayout={(e) => setW(e.nativeEvent.layout.width)} style={[{ height: WAVE_H + LIFT }, webPan]}>
+        {w ? (
+          <>
+            <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: LIFT, height: WAVE_H, borderRadius: edge ? 0 : radius.scale(26), overflow: 'hidden' }}>
+              {/* Twice as wide as the bar with the dip in its middle: moving it is one native translate. */}
+              <Animated.View style={{ width: w * 2, height: WAVE_H, transform: [{ translateX: Animated.add(Animated.multiply(x, slot), slot / 2 - w) }] }}>
+                <Svg width={w * 2} height={WAVE_H}>
+                  <Path d={notchPath(w * 2, WAVE_H, w, BALL / 2 + 6, BALL - LIFT + 8, 0)} fill={surface} />
+                </Svg>
+              </Animated.View>
+            </View>
+            <Animated.View
+              pointerEvents="none"
+              style={{
+                position: 'absolute', top: 0, left: (slot - BALL) / 2, width: BALL, height: BALL, borderRadius: BALL / 2, backgroundColor: ball,
+                transform: [{ translateX: Animated.multiply(x, slot) }, { translateY: reduce ? 0 : between(0, 12) }, { scale: reduce ? 1 : between(1, 0.8) }],
+              }}
+            >
+              {items.map((item, i) => (
+                <Animated.View key={item.key} style={[StyleSheet.absoluteFill, styles.center, { opacity: presence(x, i), transform: [{ scale: presence(x, i) }] }]}>
+                  {renderIcon(item.icon, { color: edge ? colors.foreground : readableOn(accent), size: ICON, active: true })}
+                </Animated.View>
+              ))}
+            </Animated.View>
+          </>
+        ) : null}
+        <View style={{ flexDirection: 'row', height: WAVE_H + LIFT }}>
+          {items.map((item, i) => {
+            const on = presence(x, i);
+            return (
+              <Pressable key={item.key} {...tabProps(item, i === index)} onPress={() => press(item)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: LIFT }}>
+                <Animated.View style={{ opacity: on.interpolate({ inputRange: [0, 0.5], outputRange: [1, 0], extrapolate: 'clamp' }), transform: [{ translateY: on.interpolate({ inputRange: [0, 1], outputRange: [0, -18] }) }] }}>
+                  {renderIcon(item.icon, { color: edge ? ink : item.action ? accent : colors.mutedForeground, size: ICON, active: false })}
+                  {item.badge ? <Badge value={item.badge} ring={surface} reduce={reduce} /> : null}
+                </Animated.View>
+                {showLabels ? (
+                  <Animated.Text
+                    numberOfLines={1}
+                    maxFontSizeMultiplier={1.15}
+                    style={{ position: 'absolute', bottom: 9, left: 0, right: 0, textAlign: 'center', color: ink, fontFamily: font.family, fontSize: 11.5, lineHeight: 14, fontWeight: '600', opacity: on, transform: [{ translateY: on.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }}
+                  >
+                    {item.label}
+                  </Animated.Text>
+                ) : null}
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+      {edge && bottomInset ? <View style={{ height: bottomInset, marginTop: -1, backgroundColor: surface }} /> : null}
+    </View>
+  );
+}
+
+/** Edge to edge, with light falling on the active tab from the top edge. Drag to move the light. */
+function GlowBar({ items, index, press, reduce, showLabels, bottomInset, accent, style, className }: BarProps) {
+  const { colors, dark, font } = useKit();
+  const id = 'bnGlow' + useId().replace(/[^a-zA-Z0-9]/g, '');
+  const [w, setW] = useState(0);
+  const slot = w / Math.max(1, items.length);
+  const [x, gestures] = useSlide({ items, index, press, reduce, unit: slot });
+  const beam = slot * 2.4;
+  return (
+    <View {...cnProps(className)} style={[{ overflow: 'hidden', paddingBottom: bottomInset, backgroundColor: dark ? colors.popover : colors.card }, style]}>
+      <View {...gestures} accessibilityRole="tablist" onLayout={(e) => setW(e.nativeEvent.layout.width)} style={[{ height: 74, flexDirection: 'row' }, webPan]}>
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 1, backgroundColor: alpha(colors.foreground, 0.08) }} />
+        {w ? (
+          <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 0, left: slot / 2 - beam / 2, width: beam, height: 74, transform: [{ translateX: Animated.multiply(x, slot) }] }}>
+            <Svg width={beam} height={74}>
+              <Defs>
+                <RadialGradient id={id} cx={beam / 2} cy={0} rx={beam / 2} ry={70} gradientUnits="userSpaceOnUse">
+                  <Stop offset="0" stopColor={accent} stopOpacity={dark ? 0.5 : 0.16} />
+                  <Stop offset="0.45" stopColor={accent} stopOpacity={dark ? 0.16 : 0.05} />
+                  <Stop offset="1" stopColor={accent} stopOpacity={0} />
+                </RadialGradient>
+                <LinearGradient id={id + 'l'} x1="0" y1="0" x2="1" y2="0">
+                  <Stop offset="0.15" stopColor={accent} stopOpacity={0} />
+                  <Stop offset="0.5" stopColor={accent} stopOpacity={1} />
+                  <Stop offset="0.85" stopColor={accent} stopOpacity={0} />
+                </LinearGradient>
+              </Defs>
+              <Rect width={beam} height={74} fill={`url(#${id})`} />
+              <Rect width={beam} height={1.5} fill={`url(#${id}l)`} />
+            </Svg>
+          </Animated.View>
+        ) : null}
+        {items.map((item, i) => (
+          <Pressable key={item.key} {...tabProps(item, i === index)} onPress={() => press(item)} style={styles.slot}>
+            <View>
+              <MorphIcon icon={item.icon} size={ICON} idle={item.action ? accent : colors.mutedForeground} active={colors.foreground} pop={presence(x, i)} />
+              {item.badge ? <Badge value={item.badge} ring={dark ? colors.popover : colors.card} reduce={reduce} /> : null}
+            </View>
+            {showLabels ? (
+              <Text numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ marginTop: 5, color: i === index ? colors.foreground : colors.mutedForeground, fontFamily: font.family, fontSize: 12, lineHeight: 15, fontWeight: '500' }}>{item.label}</Text>
+            ) : null}
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/** Looks that draw their whole bar themselves. */
+const OWN_BARS: Partial<Record<BottomNavLook, (props: BarProps) => React.JSX.Element>> = {
+  wave: WaveBar,
+  scoop: WaveBar,
+  glow: GlowBar,
+};
+
+/** A floating dock. The selection glides over the icons, so dragging never relayouts the tabs. */
+function FolioDock({ items, index, press, reduce, showLabels, bottomInset, accent, style, className, homeIndicator }: {
+  items: BottomNavItem[];
+  index: number;
+  press: (item: BottomNavItem) => void;
+  reduce: boolean;
+  showLabels: boolean;
+  bottomInset: number;
+  accent: string;
+  style: BottomNavProps['style'];
+  className: BottomNavProps['className'];
+  homeIndicator: boolean;
+}) {
+  const { colors, font } = useKit();
+  const [width, setWidth] = useState(0);
+  const slot = width / Math.max(1, items.length);
+  const [x, gestures] = useSlide({ items, index, press, reduce, unit: slot });
 
   return (
     <View {...cnProps(className)} style={[{ paddingHorizontal: 12, paddingBottom: bottomInset + 12 }, style]}>
@@ -543,7 +709,7 @@ function FolioDock({ items, index, press, reduce, showLabels, bottomInset, accen
           {index >= 0 && slot > 0 && (
             <Animated.View pointerEvents="none" style={{
               position: 'absolute', width: slot, height: 50, borderRadius: 13,
-              backgroundColor: '#ffffff3b', transform: [{ translateX: x }],
+              backgroundColor: '#ffffff3b', transform: [{ translateX: Animated.multiply(x, slot) }],
             }} />
           )}
           {items.map((item, i) => (
@@ -621,7 +787,7 @@ function NavButton({ item, active, look, tint, idle, surface, fab, showLabels, r
     return (
       <Pressable {...pressable} accessibilityRole="button" hitSlop={4} style={styles.slot}>
         <Animated.View style={{ transform: [{ scale: press }] }}>
-          <FabFace size={size} from={fab[0]} to={fab[1]} glow={false} pressed={press}>
+          <FabFace size={size} from={fab[0]} to={fab[1]}>
             {renderIcon(item.icon, { color: readableOn(fab[0]), size: 22, active: true })}
           </FabFace>
         </Animated.View>
@@ -745,7 +911,7 @@ function NavButton({ item, active, look, tint, idle, surface, fab, showLabels, r
 }
 
 /** Outline and filled icons stacked: the outline fades out while the fill springs up from inside. */
-function MorphIcon({
+export function MorphIcon({
   icon,
   size,
   idle,
@@ -756,19 +922,20 @@ function MorphIcon({
   size: number;
   idle: string;
   active: string;
-  pop: Animated.Value;
+  pop: Animated.Value | Animated.AnimatedInterpolation<number>;
 }) {
+  const on = pop as Animated.AnimatedInterpolation<number>;
   return (
     <View style={{ width: size, height: size }}>
-      <Animated.View style={[StyleSheet.absoluteFill, { opacity: pop.interpolate({ inputRange: [0, 1], outputRange: [1, 0], extrapolate: 'clamp' }) }]}>
+      <Animated.View style={[StyleSheet.absoluteFill, { opacity: on.interpolate({ inputRange: [0, 1], outputRange: [1, 0], extrapolate: 'clamp' }) }]}>
         {renderIcon(icon, { color: idle, size, active: false })}
       </Animated.View>
       <Animated.View
         style={[
           StyleSheet.absoluteFill,
           {
-            opacity: pop.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: 'clamp' }),
-            transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }) }],
+            opacity: on.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: 'clamp' }),
+            transform: [{ scale: on.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }) }],
           },
         ]}
       >
@@ -816,7 +983,7 @@ function CentreAction({
       style={[styles.abs, styles.centreCol, { left, top: 0, width, height }]}
     >
       <Animated.View style={{ transform: [{ scale: press }] }}>
-        <FabFace size={FAB} from={from} to={to} glow pressed={press}>
+        <FabFace size={FAB} from={from} to={to}>
           {renderIcon(item.icon, { color: readableOn(from), size: 28, active: true })}
         </FabFace>
       </Animated.View>
@@ -829,60 +996,25 @@ function CentreAction({
   );
 }
 
-/**
- * Action button: a solid `from` fill (or a `from` → `to` diagonal when an opt-in gradient is given),
- * a faint top sheen, a hairline rim and an optional same-colour glow.
- */
+/** Action button: a solid `from` fill, or a `from` to `to` diagonal when an opt-in gradient is given. */
 function FabFace({
   size,
   from,
   to,
-  glow,
-  pressed,
   children,
 }: {
   size: number;
   from: string;
   to: string;
-  glow: boolean;
-  pressed: Animated.Value;
   children: React.ReactNode;
 }) {
   const { radius } = useKit();
   const id = 'bnFab' + useId().replace(/[^a-zA-Z0-9]/g, '');
   const r = radius.capsule(size);
-  const G = size * 2;
   const twoTone = to.toLowerCase() !== from.toLowerCase();
   return (
     <View style={{ width: size, height: size }}>
-      {glow ? (
-        // Soft accent glow (works on Android too, where coloured shadows don't). Brightens on press.
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            styles.abs,
-            {
-              left: -size / 2,
-              top: -size / 2 + size * 0.16,
-              width: G,
-              height: G,
-              opacity: pressed.interpolate({ inputRange: [0.9, 1], outputRange: [1, 0.7], extrapolate: 'clamp' }),
-            },
-          ]}
-        >
-          <Svg width={G} height={G}>
-            <Defs>
-              <RadialGradient id={`${id}g`} cx="50%" cy="50%" r="50%">
-                <Stop offset="0" stopColor={from} stopOpacity={0.4} />
-                <Stop offset="0.5" stopColor={from} stopOpacity={0.12} />
-                <Stop offset="1" stopColor={from} stopOpacity={0} />
-              </RadialGradient>
-            </Defs>
-            <Circle cx={size} cy={size} r={size} fill={`url(#${id}g)`} />
-          </Svg>
-        </Animated.View>
-      ) : null}
-      <View style={{ width: size, height: size, borderRadius: r, backgroundColor: from, boxShadow: `0px 6px 24px ${alpha(from, 0.4)}` }}>
+      <View style={{ width: size, height: size, borderRadius: r, backgroundColor: from, boxShadow: '0px 4px 14px rgba(0,0,0,0.2)' }}>
         <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
           <Defs>
             {twoTone ? (
@@ -891,14 +1023,8 @@ function FabFace({
                 <Stop offset="1" stopColor={to} />
               </LinearGradient>
             ) : null}
-            <LinearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor="#ffffff" stopOpacity={0.12} />
-              <Stop offset="0.55" stopColor="#ffffff" stopOpacity={0} />
-            </LinearGradient>
           </Defs>
           {twoTone ? <Rect width={size} height={size} rx={r} fill={`url(#${id}f)`} /> : null}
-          <Rect width={size} height={size} rx={r} fill={`url(#${id}s)`} />
-          <Rect x={0.5} y={0.5} width={size - 1} height={size - 1} rx={Math.max(0, r - 0.5)} fill="none" stroke="#ffffff" strokeOpacity={0.22} />
         </Svg>
         <View style={[StyleSheet.absoluteFill, styles.center]}>{children}</View>
       </View>
@@ -907,7 +1033,7 @@ function FabFace({
 }
 
 /** Dot or count. Pops in with a spring when it appears or its value changes. */
-function Badge({ value, ring, reduce }: { value: true | number; ring: string; reduce: boolean }) {
+export function Badge({ value, ring, reduce }: { value: true | number; ring: string; reduce: boolean }) {
   const { colors, radius, font } = useKit();
   const ff = font.family ? { fontFamily: font.family } : null;
   const [s] = useState(() => new Animated.Value(reduce ? 1 : 0.3));
@@ -977,7 +1103,7 @@ export function useReduceMotion() {
   return reduce;
 }
 
-function renderIcon(icon: BottomNavItem['icon'], props: BottomNavIconProps) {
+export function renderIcon(icon: BottomNavItem['icon'], props: BottomNavIconProps) {
   return typeof icon === 'function' ? icon(props) : <BottomNavIcon name={icon} {...props} />;
 }
 

@@ -3,7 +3,7 @@
   "title": "Slider",
   "tier": "free",
   "category": "Inputs",
-  "description": "A slider that feels native on iPhone and Android: thumb and fill ride the native driver, the thumb swells under your finger, tap the track to seek, and values spring-snap to the step. Thin iOS track, a Control-Center style bar with an icon that inverts as the fill passes, a stepped track with ticks, and two-thumb range mode with an optional histogram.",
+  "description": "A slider that feels native on iPhone and Android: thumb and fill ride the native driver, the thumb swells under your finger, tap the track to seek, and values spring-snap to the step. Thin iOS track, a Control-Center style bar with an icon that inverts as the fill passes, a stepped track with ticks, and two-thumb range mode with an optional histogram. The ruler variant slides a tape measure under a fixed needle, with the value large above it.",
   "summary": "A native-driver slider with a swelling thumb, tap-to-seek and a two-thumb range mode.",
   "usage": "import { useState } from 'react';\nimport { Slider } from '@/components/ui/slider';\n\nconst [price, setPrice] = useState<[number, number]>([20, 80]);\n<Slider range value={price} onValueChange={setPrice} accessibilityLabel=\"Price\" />",
   "behavior": [
@@ -13,7 +13,7 @@
     ],
     [
       "Motion",
-      "Thumb and fill move on the native driver; the thumb swells under your finger and values spring-snap to the step."
+      "Thumb and fill move on the native driver; the thumb swells under your finger and values spring-snap to the step. Pulled past an end, a bar stretches and springs back."
     ],
     [
       "Screen readers",
@@ -64,9 +64,9 @@
     ],
     [
       "variant",
-      "\"default\" | \"bar\" | \"stepped\"",
+      "\"default\" | \"bar\" | \"stepped\" | \"ruler\"",
       "\"default\"",
-      "Thin track + round thumb, a tall Control-Center bar with no thumb, or a track with a tick at every step."
+      "Thin track + round thumb, a tall Control-Center bar with no thumb, a track with a tick at every step, or a tape measure you flick under a needle (single value only)."
     ],
     [
       "size",

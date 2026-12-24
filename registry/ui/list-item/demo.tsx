@@ -88,14 +88,3 @@ export function Picker() {
     </ListGroup>
   );
 }
-
-export function Tinted() {
-  return (
-    <ListGroup>
-      <ListItem icon="wifi" iconVariant="tinted" iconColor="#0ea5e9" title="Wi-Fi" value="Home-5G" onPress={() => {}} />
-      <ListItem icon="card" iconVariant="tinted" iconColor="#f59e0b" title="Payment methods" description="Visa ending 4432 · Apple Pay" onPress={() => {}} />
-      <ListItem icon="star" iconVariant="tinted" title="Upgrade to Pro" badge="New" onPress={() => {}} />
-      <ListItem icon="trash" iconVariant="tinted" title="Delete account" destructive disabled onPress={() => {}} />
-    </ListGroup>
-  );
-}

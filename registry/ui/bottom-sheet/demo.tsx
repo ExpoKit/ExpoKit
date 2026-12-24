@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { Avatar } from '@/components/ui/avatar';
-import { BottomSheet } from '@/components/ui/bottom-sheet';
+import { BottomSheet, BottomSheetStage } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import { ChipGroup } from '@/components/ui/chip-group';
 import { ListIcon, ListItem, ListSection } from '@/components/ui/list-item';
 import { Switch } from '@/components/ui/switch';
-import { alpha, readableOn, useKit } from '@/lib/kit';
+import { alpha, useKit } from '@/lib/kit';
 
 /** Demo control text (buttons, chips, labels on fixed shapes) stops at iOS's largest standard text size. */
 const FONT_CAP = 1.35;
@@ -21,11 +22,11 @@ function useMuted() {
 export function Basic() {
   const { colors, radius } = useKit();
   const [open, setOpen] = useState(false);
-  const apps: [string, 'mail' | 'phone' | 'globe' | 'heart', string][] = [
-    ['Mail', 'mail', colors.accent],
-    ['Messages', 'phone', colors.success],
-    ['Browser', 'globe', colors.warning],
-    ['Favorites', 'heart', colors.danger],
+  const apps: [string, 'mail' | 'phone' | 'globe' | 'heart'][] = [
+    ['Mail', 'mail'],
+    ['Messages', 'phone'],
+    ['Browser', 'globe'],
+    ['Favorites', 'heart'],
   ];
   return (
     <View style={{ alignItems: 'center' }}>
@@ -50,19 +51,19 @@ export function Basic() {
           ))}
         </ScrollView>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 14 }}>
-          {apps.map(([label, icon, color]) => (
+          {apps.map(([label, icon]) => (
             <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} style={{ alignItems: 'center', gap: 6, flex: 1 }}>
               <View
                 style={{
                   width: 54,
                   height: 54,
                   borderRadius: radius.scale(16),
-                  backgroundColor: color,
+                  backgroundColor: colors.muted,
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
               >
-                <ListIcon name={icon} color={readableOn(color)} size={24} />
+                <ListIcon name={icon} color={colors.foreground} size={24} />
               </View>
               <Text maxFontSizeMultiplier={FONT_CAP} style={{ fontSize: 12, color: colors.mutedForeground }}>{label}</Text>
             </Pressable>
@@ -294,36 +295,133 @@ export function KeyboardAware() {
   );
 }
 
-/** Must-acknowledge sheet: no drag-to-dismiss, rubber-bands at its lowest point. */
-export function NonDismissible() {
+type TrayStep = 'card' | 'remove' | 'done';
+
+/** One floating card that changes its own height as you move through the steps. */
+export function Tray() {
+  const { colors } = useKit();
   const muted = useMuted();
   const [open, setOpen] = useState(false);
+  const [step, setStep] = useState<TrayStep>('card');
+  const heading = { fontSize: 22, letterSpacing: -0.4, color: colors.foreground };
   return (
     <View style={{ alignItems: 'center' }}>
-      <Button variant="secondary" onPress={() => setOpen(true)}>
-        Review terms
-      </Button>
-      <BottomSheet
-        open={open}
-        onClose={() => setOpen(false)}
-        snapPoints={['40%', '70%']}
-        dismissible={false}
-        title="We updated our terms"
-        subtitle="Effective November 1, 2026"
+      <Button
+        variant="accent"
+        onPress={() => {
+          setStep('card');
+          setOpen(true);
+        }}
       >
-        <Text style={muted}>
-          Your files stay encrypted at rest, and we never sell personal information. We now keep deleted items for 30 days so you
-          can restore them. Please review and accept to keep using your account.
-        </Text>
-        <View style={{ flexDirection: 'row', gap: 10, marginTop: 20 }}>
-          <Button variant="outline" style={{ flex: 1 }} block onPress={() => setOpen(false)}>
-            Later
-          </Button>
-          <Button variant="accent" style={{ flex: 1 }} block onPress={() => setOpen(false)}>
-            Accept
-          </Button>
-        </View>
+        Visa •• 4242
+      </Button>
+      <BottomSheet open={open} onClose={() => setOpen(false)} floating accessibilityLabel="Visa ending 4242">
+        <Animated.View key={step} entering={FadeIn.duration(220)} style={{ gap: 16, paddingBottom: 6 }}>
+          {step === 'card' ? (
+            <>
+              <View style={{ gap: 2 }}>
+                <Text style={heading}>Visa •• 4242</Text>
+                <Text style={muted}>Expires 08/28 · Used 2 days ago</Text>
+              </View>
+              <View style={{ gap: 8 }}>
+                <Button block variant="secondary" onPress={() => setOpen(false)}>
+                  Make it the main card
+                </Button>
+                <Button block variant="secondary" onPress={() => setOpen(false)}>
+                  See payments
+                </Button>
+                <Button block variant="soft" color={colors.danger} onPress={() => setStep('remove')}>
+                  Remove card
+                </Button>
+              </View>
+            </>
+          ) : step === 'remove' ? (
+            <>
+              <View style={{ gap: 6 }}>
+                <Text style={heading}>Remove this card?</Text>
+                <Text style={muted}>Your gym plan renews with it on 3 January. You will need to pick another card before then.</Text>
+              </View>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <Button style={{ flex: 1 }} block variant="secondary" onPress={() => setStep('card')}>
+                  Back
+                </Button>
+                <Button style={{ flex: 1 }} block variant="destructive" onPress={() => setStep('done')}>
+                  Remove
+                </Button>
+              </View>
+            </>
+          ) : (
+            <>
+              <Text style={heading}>Card removed</Text>
+              <Button block variant="accent" onPress={() => setOpen(false)}>
+                Done
+              </Button>
+            </>
+          )}
+        </Animated.View>
       </BottomSheet>
     </View>
+  );
+}
+
+const ORDERS = [
+  ['Blue Tokai Coffee', 'Today, 9:12', '₹420'],
+  ['Metro card', 'Today, 8:40', '₹200'],
+  ['Nature’s Basket', 'Yesterday', '₹1,264'],
+  ['Kala Books', 'Monday', '₹899'],
+] as const;
+
+/** The screen steps back while the sheet is up, and follows it as you drag the sheet away. */
+export function StepBack({ screen }: { screen?: boolean }) {
+  const { colors, radius } = useKit();
+  const muted = useMuted();
+  const [open, setOpen] = useState(false);
+  const [order, setOrder] = useState<(typeof ORDERS)[number]>(ORDERS[0]);
+  const body = { fontSize: 15, color: colors.foreground };
+  return (
+    <BottomSheetStage style={[{ overflow: 'hidden' }, !screen && { flexGrow: 0, flexBasis: 480, borderRadius: radius.xl }]}>
+      <View style={{ flex: 1, justifyContent: 'center', padding: 16, backgroundColor: colors.background }}>
+        <Text style={{ fontSize: 26, letterSpacing: -0.6, color: colors.foreground, padding: 8 }}>Payments</Text>
+        {ORDERS.map((o) => (
+          <Pressable
+            key={o[0]}
+            accessibilityRole="button"
+            onPress={() => {
+              setOrder(o);
+              setOpen(true);
+            }}
+            style={({ pressed }) => ({
+              flexDirection: 'row',
+              alignItems: 'center',
+              minHeight: 64,
+              paddingHorizontal: 8,
+              borderRadius: radius.lg,
+              backgroundColor: pressed ? colors.muted : 'transparent',
+            })}
+          >
+            <View style={{ flex: 1 }}>
+              <Text style={body}>{o[0]}</Text>
+              <Text style={muted}>{o[1]}</Text>
+            </View>
+            <Text style={body}>{o[2]}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <BottomSheet open={open} onClose={() => setOpen(false)} title={order[0]} subtitle={order[1]} backdropOpacity={0.6}>
+        <Text style={{ fontSize: 44, letterSpacing: -1.6, color: colors.foreground, paddingVertical: 12 }}>{order[2]}</Text>
+        {[
+          ['Paid with', 'Visa •• 4242'],
+          ['Status', 'Completed'],
+        ].map(([label, value]) => (
+          <View key={label} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12 }}>
+            <Text style={muted}>{label}</Text>
+            <Text style={body}>{value}</Text>
+          </View>
+        ))}
+        <Button block variant="secondary" style={{ marginTop: 12 }} onPress={() => setOpen(false)}>
+          Share receipt
+        </Button>
+      </BottomSheet>
+    </BottomSheetStage>
   );
 }

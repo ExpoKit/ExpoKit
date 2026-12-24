@@ -86,6 +86,12 @@
       "Dims every chip and blocks presses (or set disabled per option)."
     ],
     [
+      "selectedFirst",
+      "boolean",
+      "false",
+      "Picked chips glide to the front of the row."
+    ],
+    [
       "style",
       "StyleProp<ViewStyle>",
       "—",
@@ -105,7 +111,7 @@
     ],
     [
       "Motion",
-      "Selection springs the check, width and colours together, and chips squish while pressed."
+      "Selection springs the check, width and colours together, and chips squish while pressed. In a scroll row the tapped chip moves to the middle, so the next ones come into reach."
     ],
     [
       "Screen readers",
@@ -120,24 +126,14 @@
       "code": "import { ChipGroup } from '@/components/ui/chip-group';\n\nexport default function Solid() {\n  return (\n    <ChipGroup\n      multiple\n      defaultValue={['Vegan', 'Gluten-free']}\n      options={['Vegan', 'Vegetarian', 'Gluten-free', 'Dairy-free', 'Nut-free', 'Halal']}\n    />\n  );\n}\n"
     },
     {
-      "name": "Outline",
-      "title": "Outline",
-      "code": "import { ChipGroup } from '@/components/ui/chip-group';\n\nexport default function Outline() {\n  return (\n    <ChipGroup\n      variant=\"outline\"\n      defaultValue={['Remote']}\n      options={['Remote', 'Hybrid', 'On-site']}\n    />\n  );\n}\n"
-    },
-    {
-      "name": "Soft",
-      "title": "Soft",
-      "code": "import { ChipGroup } from '@/components/ui/chip-group';\n\nexport default function Soft() {\n  return (\n    <ChipGroup\n      variant=\"soft\"\n      multiple\n      defaultValue={['open']}\n      options={[\n        { value: 'open', label: 'Open', count: 24 },\n        { value: 'review', label: 'In review', count: 7 },\n        { value: 'merged', label: 'Merged', count: 112 },\n        { value: 'closed', label: 'Closed', count: 3 },\n      ]}\n    />\n  );\n}\n"
-    },
-    {
       "name": "Scrollable",
       "title": "Scrollable",
-      "code": "import React, { useState } from 'react';\nimport { Text, View } from 'react-native';\nimport { ChipGroup } from '@/components/ui/chip-group';\n\n/** Controls stop at iOS's largest standard text size; content text stays uncapped. */\nconst FONT_CAP = 1.35;\n\nexport default function Scrollable() {\n  const [picked, setPicked] = useState<string[]>(['all']);\n  return (\n    <ChipGroup\n      scrollable\n      deselectable={false}\n      value={picked}\n      onValueChange={setPicked}\n      options={[\n        { value: 'all', label: 'All' },\n        { value: 'coffee', label: 'Coffee', icon: <Text maxFontSizeMultiplier={FONT_CAP}>☕️</Text> },\n        { value: 'bakery', label: 'Bakery', icon: <Text maxFontSizeMultiplier={FONT_CAP}>🥐</Text> },\n        { value: 'brunch', label: 'Brunch', icon: <Text maxFontSizeMultiplier={FONT_CAP}>🍳</Text> },\n        { value: 'pizza', label: 'Pizza', icon: <Text maxFontSizeMultiplier={FONT_CAP}>🍕</Text> },\n        { value: 'sushi', label: 'Sushi', icon: <Text maxFontSizeMultiplier={FONT_CAP}>🍣</Text> },\n      ]}\n    />\n  );\n}\n"
+      "code": "import React, { useState } from 'react';\nimport { Text } from 'react-native';\nimport { ChipGroup } from '@/components/ui/chip-group';\n\n/** Controls stop at iOS's largest standard text size; content text stays uncapped. */\nconst FONT_CAP = 1.35;\n\nexport default function Scrollable() {\n  const [picked, setPicked] = useState<string[]>(['all']);\n  return (\n    <ChipGroup\n      scrollable\n      deselectable={false}\n      value={picked}\n      onValueChange={setPicked}\n      options={[\n        { value: 'all', label: 'All' },\n        { value: 'coffee', label: 'Coffee', icon: <Text maxFontSizeMultiplier={FONT_CAP}>☕️</Text> },\n        { value: 'bakery', label: 'Bakery', icon: <Text maxFontSizeMultiplier={FONT_CAP}>🥐</Text> },\n        { value: 'brunch', label: 'Brunch', icon: <Text maxFontSizeMultiplier={FONT_CAP}>🍳</Text> },\n        { value: 'pizza', label: 'Pizza', icon: <Text maxFontSizeMultiplier={FONT_CAP}>🍕</Text> },\n        { value: 'sushi', label: 'Sushi', icon: <Text maxFontSizeMultiplier={FONT_CAP}>🍣</Text> },\n      ]}\n    />\n  );\n}\n"
     },
     {
-      "name": "Sizes",
-      "title": "Sizes",
-      "code": "import { Text, View } from 'react-native';\nimport { ChipGroup } from '@/components/ui/chip-group';\n\nexport default function Sizes() {\n  return (\n    <View style={{ gap: 12 }}>\n      <ChipGroup size=\"sm\" multiple defaultValue={['S']} options={['XS', 'S', 'M', 'L']} />\n      <ChipGroup size=\"md\" multiple defaultValue={['M']} options={['XS', 'S', 'M', 'L']} />\n      <ChipGroup size=\"lg\" multiple defaultValue={['L']} options={['XS', 'S', 'M', 'L']} />\n    </View>\n  );\n}\n"
+      "name": "SelectedFirst",
+      "title": "Selected First",
+      "code": "import { ChipGroup } from '@/components/ui/chip-group';\n\nexport default function SelectedFirst() {\n  return (\n    <ChipGroup\n      multiple\n      selectedFirst\n      defaultValue={['wifi']}\n      accessibilityLabel=\"Amenities\"\n      options={[\n        { value: 'wifi', label: 'Wi-Fi', count: 214 },\n        { value: 'kitchen', label: 'Kitchen', count: 180 },\n        { value: 'pool', label: 'Pool', count: 36 },\n        { value: 'parking', label: 'Free parking', count: 97 },\n        { value: 'pets', label: 'Pets allowed', count: 52 },\n        { value: 'gym', label: 'Gym', count: 18 },\n        { value: 'desk', label: 'Desk', count: 121 },\n        { value: 'tub', label: 'Hot tub', count: 9 },\n      ]}\n    />\n  );\n}\n"
     }
   ]
 }

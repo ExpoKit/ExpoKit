@@ -36,6 +36,7 @@ export function Download() {
       <Progress
         value={mb}
         max={48}
+        wavy
         label="Offline maps · Portugal"
         showValue
         formatValue={(v, max) => `${v.toFixed(1)} of ${max} MB`}
@@ -73,15 +74,6 @@ export function Indeterminate() {
       <Progress indeterminate label="Connecting to Wi‑Fi printer" />
       <Progress value={64} striped label="Compressing video" showValue />
       <Progress indeterminate size="sm" />
-    </View>
-  );
-}
-
-export function Spinning() {
-  return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
-      <Progress variant="circular" size="sm" indeterminate />
-      <Progress variant="circular" size="md" indeterminate label="Restoring backup" />
     </View>
   );
 }

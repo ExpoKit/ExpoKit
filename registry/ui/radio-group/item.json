@@ -3,8 +3,8 @@
   "title": "Radio Group",
   "tier": "free",
   "category": "Selection",
-  "description": "Pick one of many. The dot springs in with a ripple, selectable cards light their border and pop a check badge that draws itself, and the grouped iOS-style list draws a tick beside the chosen row.",
-  "summary": "The dot springs in with a ripple; cards light up and draw a check badge.",
+  "description": "Pick one of many. The dot springs in with a ripple, selectable cards share one border that glides to the chosen card as its check draws itself, and the grouped iOS-style list slides its highlight the same way.",
+  "summary": "The dot springs in with a ripple; on cards, one border glides to your choice.",
   "aliases": [
     "radio-button",
     "radio"
@@ -17,7 +17,7 @@
     ],
     [
       "Motion",
-      "The selected dot pops on a bouncy spring with a ripple ring. Cards tint their border and pop a self-drawing check; the list variant draws a tick."
+      "The selected dot pops on a bouncy spring with a ripple ring. On cards one border stretches across to the chosen card and a check draws itself; the list variant slides its highlight and draws a tick. With Reduce Motion they jump."
     ],
     [
       "Haptics",
@@ -56,9 +56,9 @@
     ],
     [
       "variant",
-      "\"default\" | \"card\" | \"segmented-list\"",
+      "\"default\" | \"card\" | \"segmented-list\" | \"poll\"",
       "\"default\"",
-      "Radio dots, selectable cards or a grouped list with ticks."
+      "Radio dots, selectable cards, a grouped list with ticks, or a poll whose answers turn into result bars."
     ],
     [
       "direction",
@@ -83,6 +83,18 @@
       "boolean",
       "false",
       "Disable the whole group (or per option)."
+    ],
+    [
+      "options[].details",
+      "ReactNode",
+      "—",
+      "Card variant: opens inside the card while it is chosen."
+    ],
+    [
+      "options[].votes",
+      "number",
+      "0",
+      "Poll variant: votes so far, without this person's own."
     ],
     [
       "style",

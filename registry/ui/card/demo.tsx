@@ -29,21 +29,6 @@ export function Default() {
   );
 }
 
-export function Variants() {
-  return (
-    <View style={{ gap: 12 }}>
-      {(['default', 'outline', 'elevated'] as const).map((variant) => (
-        <Card key={variant} variant={variant} padding={16}>
-          <Card.Header>
-            <Card.Title>{variant[0].toUpperCase() + variant.slice(1)}</Card.Title>
-            <Card.Description>variant=&quot;{variant}&quot;</Card.Description>
-          </Card.Header>
-        </Card>
-      ))}
-    </View>
-  );
-}
-
 export function SelectablePlans() {
   const { colors } = useKit();
   const [plan, setPlan] = useState('pro');
@@ -71,5 +56,24 @@ export function SelectablePlans() {
         </Card>
       ))}
     </View>
+  );
+}
+
+/** A photo on top, plain text and one action below. */
+export function Listing() {
+  const { colors } = useKit();
+  const [saved, setSaved] = useState(false);
+  return (
+    <Card>
+      <Card.Media source={editorialPhoto('pink-villa', 700, 440)} height={210} accessibilityLabel="Pink villa with a blue door" />
+      <Card.Header action={<Text style={{ fontSize: 17, color: colors.foreground }}>$210</Text>}>
+        <Card.Title>Pink villa, Nassau</Card.Title>
+        <Card.Description>2 bedrooms, 5 minutes from the beach</Card.Description>
+      </Card.Header>
+      <Card.Footer>
+        <Button style={{ flex: 1 }}>Reserve</Button>
+        <Button variant="outline" onPress={() => setSaved(!saved)}>{saved ? 'Saved' : 'Save'}</Button>
+      </Card.Footer>
+    </Card>
   );
 }

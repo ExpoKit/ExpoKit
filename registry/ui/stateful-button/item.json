@@ -3,21 +3,21 @@
   "title": "Stateful Button",
   "tier": "free",
   "category": "Buttons",
-  "description": "A button that walks through idle, loading, success and error: the label rolls letter by letter to the next text while the width springs to fit it. A spinner, a self-drawing check or a shaking cross grows in beside the label, and it drives itself when onPress returns a Promise.",
-  "summary": "Button whose label rolls and width springs through loading, success and error.",
+  "description": "A button that walks through idle, loading, success and error. Letters the labels share stay put (Save, Saving, Saved) while the rest roll, and the width springs to fit. A spinner, a self-drawing check or a cross grows in beside the label, and it drives itself when onPress returns a Promise.",
+  "summary": "Shows loading, success and error in place, with a label that changes letter by letter.",
   "usage": "import { StatefulButton } from '@/components/ui/stateful-button';\n\n<StatefulButton loadingText=\"Saving…\" successText=\"Saved\" onPress={() => save()}>\n  Save changes\n</StatefulButton>\n\n<StatefulButton state={state} errorText=\"Retry\">Upload</StatefulButton>",
   "behavior": [
     [
       "Touch",
-      "Springs to 96% on press; at least 44pt tall to touch (hitSlop on the small size). Presses are ignored while loading and, when self-driving, until it returns to idle."
+      "Sinks to 97% with a soft wash while held; at least 44pt tall to touch (hitSlop on the small size). Presses are ignored while loading and, when self-driving, until it returns to idle."
     ],
     [
       "Motion",
-      "Label letters roll on the native driver; width, colour and the check / cross stroke spring or ease on the JS driver on separate views."
+      "Shared leading letters stay still and the rest roll on the native driver (block buttons roll the whole label). Width, colour and the check / cross stroke run on the JS driver on separate views."
     ],
     [
       "Reduced motion",
-      "Labels crossfade instead of rolling and the width changes instantly."
+      "Labels crossfade instead of rolling, the width changes instantly, and there is no squish or shake."
     ],
     [
       "Haptics",
@@ -85,7 +85,7 @@
       "variant",
       "\"primary\" | \"secondary\" | \"outline\" | \"ghost\"",
       "\"primary\"",
-      "Idle look; success and error tint it green / red."
+      "The look. Success keeps it and draws a check; an error turns it red."
     ],
     [
       "size",

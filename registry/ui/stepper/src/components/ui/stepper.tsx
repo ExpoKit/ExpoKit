@@ -15,15 +15,16 @@ import {
 } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { cnProps, alpha, motion, readableOn, useKit } from '@/lib/kit';
+import { cnProps, alpha, motion, readableOn, useKit, usePanResponder } from '@/lib/kit';
 
 /**
  * 'outline' two round outlined buttons with the number between (Airbnb guests) ·
  * 'filled' one tinted capsule holding −, value and + (iOS / segmented) ·
  * 'cart' a single + (or "+ Add") at 0 that springs open into − 1 +, with a trash icon at 1 ·
- * 'compact' small tinted buttons for dense rows.
+ * 'compact' small tinted buttons for dense rows ·
+ * 'pull' the number sits on a knob: pull it to either side and it counts, faster the further you pull.
  */
-export type StepperVariant = 'outline' | 'filled' | 'cart' | 'compact';
+export type StepperVariant = 'outline' | 'filled' | 'cart' | 'compact' | 'pull';
 /** Older names, still accepted: default → outline, pill / segmented → filled, vertical → filled + vertical. */
 export type StepperLegacyVariant = 'default' | 'pill' | 'segmented' | 'vertical';
 export type StepperSize = 'sm' | 'md' | 'lg';
@@ -132,7 +133,7 @@ export function Stepper({
   const ff = font.family ? { fontFamily: font.family } : null;
   const reduce = useReduceMotion();
   const variant: StepperVariant = variantProp in LEGACY ? LEGACY[variantProp as StepperLegacyVariant] : (variantProp as StepperVariant);
-  const vertical = variant !== 'cart' && (orientation ? orientation === 'vertical' : variantProp === 'vertical');
+  const vertical = variant !== 'cart' && variant !== 'pull' && (orientation ? orientation === 'vertical' : variantProp === 'vertical');
   const tint = accent ?? colors.accent;
   const s = SIZES[variant === 'compact' ? 'xs' : size];
 
@@ -202,13 +203,14 @@ export function Stepper({
 
   // cart: collapses to a lone + at 0 (only when it can reach 0), and − becomes a trash can at 1.
   const isCart = variant === 'cart';
+  const isPull = variant === 'pull';
   const collapsible = isCart && min <= 0;
   const collapsed = collapsible && current <= 0;
   const removes = collapsible && current - step <= 0;
 
-  const onCart = isCart ? (accent ? readableOn(tint) : colors.accentForeground) : colors.foreground;
-  const fg = iconColor ?? (variant === 'outline' ? colors.foreground : isCart ? onCart : tint);
-  const numColor = isCart ? onCart : colors.foreground;
+  const onCart = isCart || isPull ? (accent ? readableOn(tint) : colors.accentForeground) : colors.foreground;
+  const fg = iconColor ?? (variant === 'outline' || isPull ? colors.foreground : isCart ? onCart : tint);
+  const numColor = isCart || isPull ? onCart : colors.foreground;
   const flatValue = StyleSheet.flatten(valueStyle) ?? {};
   const fontSize = flatValue.fontSize ?? s.font;
   const numStyle: TextStyle = {
@@ -233,6 +235,7 @@ export function Stepper({
       box: { gap: 2 },
       btn: { bg: alpha(tint, 0.13), pressBg: alpha(tint, 0.22) },
     },
+    pull: { box: {}, btn: {} },
     cart: {
       box: {},
       btn: { pressBg: alpha(onCart, 0.16) },
@@ -264,7 +267,7 @@ export function Stepper({
     <View style={styles.roll}>
       <RollingText text={text} dir={track.dir} style={numStyle} reduce={reduce} />
       {suffixText ? (
-        <Text maxFontSizeMultiplier={FONT_CAP} style={[styles.num, styles.suffix, numStyle, { fontSize: fontSize * 0.82, color: isCart ? alpha(onCart, 0.8) : colors.mutedForeground }]}>
+        <Text maxFontSizeMultiplier={FONT_CAP} style={[styles.num, styles.suffix, numStyle, { fontSize: fontSize * 0.82, color: isCart || isPull ? alpha(onCart, 0.8) : colors.mutedForeground }]}>
           {suffixText}
         </Text>
       ) : null}
@@ -309,6 +312,10 @@ export function Stepper({
       onAdd={() => startRepeat(1)}
       onAddEnd={stopRepeat}
     />
+  ) : isPull ? (
+    <PullControl {...a11y} s={s} radius={capsule} tint={tint} track={colors.muted} fg={fg} disabled={!!disabled} atMin={atMin} atMax={atMax} reduce={reduce} change={change}>
+      {number}
+    </PullControl>
   ) : (
     <View {...a11y} style={[styles.control, vertical ? styles.column : styles.row, look[variant].box, disabled && styles.disabled]}>
       {button(vertical ? 1 : -1)}
@@ -335,6 +342,142 @@ export function Stepper({
         {description ? <Text style={[styles.description, ff, { color: colors.mutedForeground }]}>{description}</Text> : null}
       </View>
       {control}
+    </View>
+  );
+}
+
+/** A knob that carries the number between a − and a +. Pull it aside to count; let go and it swings back. */
+function PullControl({
+  s,
+  radius,
+  tint,
+  track,
+  fg,
+  disabled,
+  atMin,
+  atMax,
+  reduce,
+  change,
+  children,
+  ...a11y
+}: {
+  s: { btn: number; font: number; icon: number; num: number };
+  radius: number;
+  tint: string;
+  track: string;
+  fg: string;
+  disabled: boolean;
+  atMin: boolean;
+  atMax: boolean;
+  reduce: boolean;
+  change: (dir: 1 | -1) => boolean;
+  children: React.ReactNode;
+} & React.ComponentProps<typeof View>) {
+  const side = s.btn + 8; // room for the − and + on each side, and how far the knob travels
+  const [x] = useState(() => new Animated.Value(0)); // native
+  const [w, setW] = useState(0);
+  const pull = useRef({ dir: 0, far: 0, downX: 0, timer: null as ReturnType<typeof setTimeout> | null });
+
+  const stop = () => {
+    if (pull.current.timer) clearTimeout(pull.current.timer);
+    pull.current.timer = null;
+    pull.current.dir = 0;
+  };
+  useEffect(() => stop, []);
+
+  const count = () => {
+    const p = pull.current;
+    if (p.dir === 0 || !change(p.dir as 1 | -1)) return;
+    // A light pull ticks along; the far end races.
+    p.timer = setTimeout(count, 420 - 350 * p.far);
+  };
+  const release = (dir = 0) => {
+    stop();
+    // Reduce Motion: the knob returns at once.
+    if (reduce) return x.setValue(0);
+    if (dir) x.setValue(dir * side * 0.35);
+    Animated.spring(x, { toValue: 0, damping: 27, stiffness: 260, mass: 0.7, useNativeDriver: true }).start();
+  };
+
+  const pan = usePanResponder({
+    onStartShouldSetPanResponder: () => !disabled,
+    onMoveShouldSetPanResponder: () => !disabled,
+    onPanResponderTerminationRequest: () => pull.current.dir === 0,
+    onPanResponderGrant: (e) => {
+      stop();
+      pull.current.downX = e.nativeEvent.locationX;
+    },
+    onPanResponderMove: (_, g) => {
+      const p = pull.current;
+      const dir = g.dx > 0 ? 1 : -1;
+      const stuck = dir > 0 ? atMax : atMin;
+      // Stiffer the further it goes, and barely moves when there is nowhere to count to.
+      const give = 1 - Math.exp(-Math.abs(g.dx) / (stuck ? side * 5 : side));
+      p.far = Math.min(1, give / 0.8);
+      if (!reduce) x.setValue(dir * give * side);
+      const next = Math.abs(g.dx) > 12 ? dir : 0;
+      if (next === p.dir) return;
+      stop();
+      p.dir = next;
+      count();
+    },
+    onPanResponderRelease: (_, g) => {
+      const tapped = Math.abs(g.dx) < 6 && Math.abs(g.dy) < 6;
+      const at = pull.current.downX;
+      const dir = !tapped ? 0 : at < side ? -1 : at > w - side ? 1 : 0;
+      if (dir) change(dir);
+      release(dir);
+    },
+    onPanResponderTerminate: () => release(),
+  });
+
+  const glyph = (dir: 1 | -1, limit: boolean) => (
+    <Animated.View
+      style={[
+        styles.pullSide,
+        {
+          width: side,
+          opacity: limit ? 0.25 : 0.6,
+          // The sign being pulled away from drifts out of the way.
+          transform: [{ scale: x.interpolate({ inputRange: [-side, 0, side], outputRange: dir > 0 ? [0.7, 1, 1.25] : [1.25, 1, 0.7] }) }],
+        },
+      ]}
+    >
+      <Glyph d={dir > 0 ? ICON.plus : ICON.minus} size={s.icon} color={fg} reduce={reduce} />
+    </Animated.View>
+  );
+
+  return (
+    <View
+      {...a11y}
+      {...pan}
+      onLayout={(e) => setW(e.nativeEvent.layout.width)}
+      style={[styles.pull, { height: s.btn + 8, borderRadius: radius + 4, backgroundColor: track }, disabled && styles.disabled]}
+    >
+      <View pointerEvents="none" style={styles.row}>
+        {glyph(-1, atMin)}
+        <Animated.View
+          style={[
+            styles.value,
+            {
+              zIndex: 1,
+              height: s.btn,
+              minWidth: s.btn * 1.5,
+              paddingHorizontal: 12,
+              borderRadius: radius,
+              backgroundColor: tint,
+              transform: [
+                { translateX: x },
+                { scaleX: x.interpolate({ inputRange: [-side, 0, side], outputRange: [1.12, 1, 1.12] }) },
+                { scaleY: x.interpolate({ inputRange: [-side, 0, side], outputRange: [0.92, 1, 0.92] }) },
+              ],
+            },
+          ]}
+        >
+          {children}
+        </Animated.View>
+        {glyph(1, atMax)}
+      </View>
     </View>
   );
 }
@@ -694,6 +837,8 @@ const styles = StyleSheet.create({
   column: { flexDirection: 'column' },
   disabled: { opacity: 0.45 },
   value: { alignItems: 'center', justifyContent: 'center' },
+  pull: { justifyContent: 'center', userSelect: 'none', cursor: 'pointer' },
+  pullSide: { alignItems: 'center', justifyContent: 'center' },
   button: { alignItems: 'center', justifyContent: 'center' },
   cart: { flexDirection: 'row', overflow: 'hidden' },
   cartRow: { position: 'absolute', top: 0, bottom: 0, right: 0, flexDirection: 'row', alignItems: 'center' },

@@ -3,8 +3,8 @@
   "title": "Search Bar",
   "tier": "free",
   "category": "Inputs",
-  "description": "Search field with a soft focus halo: the magnifier pops on focus, Cancel slides in as the field springs narrower, the clear button scales in and a spinning arc shows loading. Suggestions drop down in an animated panel with recent / trending icons and the matching text in bold; a trailing slot fits a filter or mic button. The minimal variant expands from a round icon.",
-  "summary": "Focus pops the magnifier and springs in Cancel; suggestions drop down below.",
+  "description": "Search field that suggests what to look for: placeholders roll through the empty bar until you tap it. The magnifier pops on focus, Cancel slides in as the field springs narrower and a spinning arc shows loading. Suggestions drop down with recent / trending icons and the matching text picked out; a trailing slot fits a filter or mic button. The minimal variant expands from a round icon.",
+  "summary": "Ideas roll through the empty bar; focus springs in Cancel and suggestions.",
   "aliases": [
     "search-input",
     "searchbox"
@@ -13,7 +13,7 @@
   "behavior": [
     [
       "Motion",
-      "On focus a halo glows and the magnifier pops; Cancel slides in as the field springs narrower and the clear button scales in. loading swaps the magnifier for a spinning arc."
+      "placeholders roll every 2.6 seconds and stop while the field is focused or Reduce Motion is on. On focus the magnifier pops and Cancel slides in as the field springs narrower. loading swaps the magnifier for a spinning arc."
     ],
     [
       "Touch",
@@ -25,7 +25,7 @@
     ],
     [
       "Web",
-      "The browser outline is replaced by the border and halo, and the suggestion panel stays open a beat after blur so clicks land."
+      "The browser outline is replaced by the border, and the suggestion panel stays open a beat after blur so clicks land."
     ]
   ],
   "dependencies": [
@@ -52,6 +52,12 @@
       "string",
       "—",
       "Controlled or uncontrolled query."
+    ],
+    [
+      "placeholders",
+      "string[]",
+      "—",
+      "Ideas that roll through the empty field until it is focused. The first one is the label for screen readers unless placeholder is set."
     ],
     [
       "loading",
@@ -112,6 +118,24 @@
       "number",
       "6",
       "Most rows shown in the panel."
+    ],
+    [
+      "scopes",
+      "{ key, label, count? }[]",
+      "—",
+      "Filters that spring out of the bar one by one while searching."
+    ],
+    [
+      "scope",
+      "string",
+      "first scope",
+      "Picked scope key."
+    ],
+    [
+      "onScopeChange",
+      "(key: string) => void",
+      "—",
+      "Called when a scope is tapped."
     ],
     [
       "trailing",

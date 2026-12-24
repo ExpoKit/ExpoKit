@@ -124,16 +124,6 @@
   "usage": "import { Skeleton } from '@/components/ui/skeleton';\n\n<Skeleton.Group style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>\n  <Skeleton.Avatar size={44} />\n  <Skeleton.Text lines={2} style={{ flex: 1 }} />\n</Skeleton.Group>",
   "examples": [
     {
-      "name": "Shimmer",
-      "title": "Shimmer",
-      "code": "import { Text, View, type DimensionValue } from 'react-native';\nimport { Skeleton } from '@/components/ui/skeleton';\n\nexport default function Shimmer() {\n  return (\n    <Skeleton.Group style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>\n      <Skeleton.Avatar size={52} />\n      <View style={{ flex: 1, gap: 10 }}>\n        <Skeleton width=\"70%\" height={14} radius=\"capsule\" />\n        <Skeleton width=\"45%\" height={12} radius=\"capsule\" />\n      </View>\n    </Skeleton.Group>\n  );\n}\n"
-    },
-    {
-      "name": "Card",
-      "title": "Card",
-      "code": "import { Skeleton } from '@/components/ui/skeleton';\n\nexport default function Card() {\n  return (\n    <Skeleton.Group style={{ gap: 14 }}>\n      <Skeleton.Card />\n      <Skeleton.Card media={false} lines={3} />\n    </Skeleton.Group>\n  );\n}\n"
-    },
-    {
       "name": "List",
       "title": "List",
       "code": "import { Skeleton } from '@/components/ui/skeleton';\nimport { useKit } from '@/lib/kit';\n\nexport default function List() {\n  const { radius } = useKit();\n  return (\n    <Skeleton.Group style={{ gap: 8 }}>\n      <Skeleton height={40} radius={radius.capsule(40)} />\n      <Skeleton.List rows={5} dividers />\n    </Skeleton.Group>\n  );\n}\n"
@@ -141,27 +131,12 @@
     {
       "name": "ProductGrid",
       "title": "Product Grid",
-      "code": "import { Text, View, type DimensionValue } from 'react-native';\nimport { Skeleton } from '@/components/ui/skeleton';\n\nexport default function ProductGrid() {\n  return (\n    <Skeleton.Group style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>\n      {[0, 1, 2, 3].map((i) => (\n        <View key={i} style={{ flexBasis: '45%', flexGrow: 1, gap: 8 }}>\n          <Skeleton.Media aspectRatio={1} radius=\"lg\" />\n          <Skeleton width={i % 2 ? '70%' : '86%'} height={12} radius=\"capsule\" />\n          <Skeleton width={56} height={14} radius=\"capsule\" />\n        </View>\n      ))}\n    </Skeleton.Group>\n  );\n}\n"
-    },
-    {
-      "name": "ProfileHeader",
-      "title": "Profile Header",
-      "code": "import { Text, View, type DimensionValue } from 'react-native';\nimport { Skeleton } from '@/components/ui/skeleton';\nimport { useKit } from '@/lib/kit';\n\nconst ROW_W: DimensionValue[] = ['34%', '46%', '28%'];\n\nexport default function ProfileHeader() {\n  const { colors, radius, dark } = useKit();\n  const surface = { backgroundColor: dark ? colors.card : colors.muted, borderRadius: radius.xl, paddingHorizontal: 14 };\n  return (\n    <Skeleton.Group style={{ gap: 20 }}>\n      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>\n        <Skeleton.Avatar size={72} />\n        <View style={{ flex: 1, gap: 9 }}>\n          <Skeleton width=\"58%\" height={16} radius=\"capsule\" />\n          <Skeleton width=\"74%\" height={11} radius=\"capsule\" />\n          <Skeleton width={96} height={28} radius=\"full\" style={{ marginTop: 4 }} />\n        </View>\n      </View>\n      {[3, 2].map((rows, g) => (\n        <View key={g} style={{ gap: 8 }}>\n          <Skeleton width={g ? 84 : 120} height={10} radius=\"capsule\" />\n          <View style={surface}>\n            {Array.from({ length: rows }, (_, i) => (\n              <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, height: 52 }}>\n                <Skeleton width={30} height={30} radius=\"md\" />\n                <Skeleton width={ROW_W[i % 3]} height={12} radius=\"capsule\" />\n                <View style={{ flex: 1 }} />\n                <Skeleton width={[64, 40, 52][i % 3]} height={11} radius=\"capsule\" />\n              </View>\n            ))}\n          </View>\n        </View>\n      ))}\n    </Skeleton.Group>\n  );\n}\n"
+      "code": "import { Text, View } from 'react-native';\nimport { Skeleton } from '@/components/ui/skeleton';\n\nexport default function ProductGrid() {\n  return (\n    <Skeleton.Group style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>\n      {[0, 1, 2, 3].map((i) => (\n        <View key={i} style={{ flexBasis: '45%', flexGrow: 1, gap: 8 }}>\n          <Skeleton.Media aspectRatio={1} radius=\"lg\" />\n          <Skeleton width={i % 2 ? '70%' : '86%'} height={12} radius=\"capsule\" />\n          <Skeleton width={56} height={14} radius=\"capsule\" />\n        </View>\n      ))}\n    </Skeleton.Group>\n  );\n}\n"
     },
     {
       "name": "Wave",
       "title": "Wave",
-      "code": "import { Text, View, type DimensionValue } from 'react-native';\nimport { Skeleton } from '@/components/ui/skeleton';\n\nexport default function Wave() {\n  return (\n    <Skeleton.Group style={{ gap: 16 }}>\n      <Skeleton.Media variant=\"wave\" radius=\"lg\" />\n      <Skeleton.Text variant=\"wave\" lines={3} />\n      <Skeleton.List variant=\"wave\" rows={2} />\n    </Skeleton.Group>\n  );\n}\n"
-    },
-    {
-      "name": "Pulse",
-      "title": "Pulse",
-      "code": "import { Text, View, type DimensionValue } from 'react-native';\nimport { Skeleton } from '@/components/ui/skeleton';\n\nexport default function Pulse() {\n  return (\n    <View style={{ gap: 16 }}>\n      <Skeleton variant=\"pulse\" height={140} radius=\"lg\" />\n      <Skeleton.Text variant=\"pulse\" lines={3} />\n    </View>\n  );\n}\n"
-    },
-    {
-      "name": "Nav",
-      "title": "Nav",
-      "code": "import { Skeleton } from '@/components/ui/skeleton';\n\n/** From the Expo Go viewer: `screen` = this IS the phone screen, so no mock frame; `bottomInset` = home indicator. */\ntype DemoProps = { screen?: boolean; bottomInset?: number };\n\nexport default function Nav({ screen }: DemoProps) {\n  return <Skeleton.Nav rows={6} tabCount={5} style={screen ? undefined : { minHeight: 600 }} />;\n}\n"
+      "code": "import { Text, View } from 'react-native';\nimport { Skeleton } from '@/components/ui/skeleton';\n\nexport default function Wave() {\n  return (\n    <Skeleton.Group style={{ gap: 16 }}>\n      <Skeleton.Media variant=\"wave\" radius=\"lg\" />\n      <Skeleton.Text variant=\"wave\" lines={3} />\n      <Skeleton.List variant=\"wave\" rows={2} />\n    </Skeleton.Group>\n  );\n}\n"
     }
   ]
 }

@@ -3,7 +3,7 @@
   "title": "Switch",
   "tier": "free",
   "category": "Selection",
-  "description": "A toggle whose thumb stretches toward the other side while you hold it (squash & stretch), drags across under your finger and throws a soft halo as it springs over, while the track cross-fades. iOS, Material 3 and sun/moon icon looks.",
+  "description": "A toggle whose thumb stretches toward the other side while you hold it (squash & stretch), drags across under your finger and springs over, while the track cross-fades. iOS, Material 3 and sun/moon icon looks.",
   "summary": "A toggle whose thumb squashes and stretches toward the other side while held.",
   "aliases": [
     "toggle",
@@ -17,7 +17,7 @@
     ],
     [
       "Motion",
-      "The thumb stretches toward its destination while pressed, springs over with a soft halo, and the track cross-fades."
+      "The thumb stretches toward its destination while pressed, springs over, and the track cross-fades."
     ],
     [
       "Haptics",
@@ -50,9 +50,9 @@
     ],
     [
       "variant",
-      "\"ios\" | \"material\" | \"icon\"",
+      "\"ios\" | \"material\" | \"icon\" | \"status\"",
       "\"ios\"",
-      "Look of the track and thumb."
+      "Look of the track and thumb; status is a wide track with words inside."
     ],
     [
       "size",
@@ -95,6 +95,18 @@
       "boolean",
       "false",
       "Dims and blocks presses."
+    ],
+    [
+      "onLabel / offLabel",
+      "string",
+      "\"On\" / \"Off\"",
+      "Words inside the track (variant=\"status\")."
+    ],
+    [
+      "width",
+      "number",
+      "148",
+      "Track width (variant=\"status\")."
     ],
     [
       "style",

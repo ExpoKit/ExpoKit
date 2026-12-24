@@ -1,8 +1,8 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
 import { Button } from '@/components/ui/button';
-import { toast, Toaster, ToastProvider, useToast } from '@/components/ui/toast';
+import { toast, Toaster } from '@/components/ui/toast';
 import { useKit } from '@/lib/kit';
 
 /** From the Expo Go viewer: `screen` = this IS the phone screen, so no mock frame; `bottomInset` = home indicator. */
@@ -26,6 +26,7 @@ function Frame({ screen, style, ...rest }: ViewProps & { screen?: boolean }) {
               borderRadius: radius.xl,
             },
         style,
+        screen && { justifyContent: 'center', alignItems: 'center' },
       ]}
       {...rest}
     />
@@ -34,8 +35,8 @@ function Frame({ screen, style, ...rest }: ViewProps & { screen?: boolean }) {
 const row = { flexDirection: 'row' as const, flexWrap: 'wrap' as const, gap: 8 };
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-const fail = (ms: number) => new Promise<void>((_, reject) => setTimeout(() => reject(new Error('timeout')), ms));
 
+/** Send two or three: they stack, and a tap fans them out. Uploading turns its spinner into the tick. */
 export function Default({ screen }: DemoProps) {
   const to = { toaster: 'demo-default' };
   return (
@@ -44,25 +45,86 @@ export function Default({ screen }: DemoProps) {
         <Button
           size="sm"
           variant="accent"
-          onPress={() => toast('Event created', { ...to, description: 'Friday, June 14 at 9:00 AM' })}
+          onPress={() =>
+            toast.promise(
+              wait(1800),
+              { loading: 'Uploading report.pdf…', success: 'Report uploaded', error: 'Upload failed' },
+              { ...to, description: 'Q3 board pack · 4.2 MB' },
+            )
+          }
         >
-          Default
+          Upload
         </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          onPress={() => toast.success('Changes saved', { ...to, description: 'Synced to all your devices.' })}
-        >
+        <Button size="sm" variant="outline" onPress={() => toast.success('Changes saved', { ...to, description: 'Synced to all your devices.' })}>
           Success
-        </Button>
-        <Button size="sm" variant="outline" onPress={() => toast.warning('Storage almost full', { ...to, description: '92% of 15 GB used.' })}>
-          Warning
         </Button>
         <Button size="sm" variant="outline" onPress={() => toast.error('Could not reach server', to)}>
           Error
         </Button>
+        <Button size="sm" variant="outline" onPress={() => toast('Event created', { ...to, description: 'Friday, June 14 at 9:00 AM' })}>
+          Plain
+        </Button>
       </View>
       <Toaster id="demo-default" />
+    </Frame>
+  );
+}
+
+/** The seconds left to undo tick down inside the button. Touch the toast and they stop. */
+export function Undo({ screen }: DemoProps) {
+  const to = { toaster: 'demo-undo' };
+  return (
+    <Frame screen={screen}>
+      <View style={row}>
+      <Button
+        variant="outline"
+        size="sm"
+        style={{ alignSelf: 'flex-start' }}
+        onPress={() =>
+          toast('Chat deleted', {
+            ...to,
+            id: 'undo',
+            description: 'Maya Chen · 12 messages',
+            action: { label: 'Undo', countdown: true, onPress: () => toast.success('Chat restored', to) },
+          })
+        }
+      >
+        Delete chat
+      </Button>
+      </View>
+      <Toaster id="demo-undo" duration={5000} />
+    </Frame>
+  );
+}
+
+/** The card itself is the progress bar, then it turns into the result. */
+export function Progress({ screen }: DemoProps) {
+  const to = { toaster: 'demo-progress', id: 'video' };
+  const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+  useEffect(() => () => clearInterval(timer.current), []);
+  const send = () => {
+    clearInterval(timer.current);
+    let done = 0;
+    const step = () => {
+      const file = { ...to, description: `${Math.round(done * 48)} of 48 MB`, progress: done };
+      if (done < 1) toast.loading('Sending video', file);
+      else {
+        clearInterval(timer.current);
+        toast.success('Video sent', { ...file, description: 'Delivered to Maya' });
+      }
+      done = Math.min(1, done + 0.09);
+    };
+    step();
+    timer.current = setInterval(step, 260);
+  };
+  return (
+    <Frame screen={screen}>
+      <View style={row}>
+      <Button variant="accent" size="sm" style={{ alignSelf: 'flex-start' }} onPress={send}>
+        Send video
+      </Button>
+      </View>
+      <Toaster id="demo-progress" />
     </Frame>
   );
 }
@@ -101,46 +163,6 @@ export function RichColors({ screen }: DemoProps) {
   );
 }
 
-/** The spinner arc keeps turning while it closes into a circle, then the mark draws in. */
-export function PromiseMorph({ screen }: DemoProps) {
-  const to = { toaster: 'demo-promise' };
-  return (
-    <Frame screen={screen}>
-      <View style={row}>
-        <Button
-          size="sm"
-          variant="accent"
-          onPress={() =>
-            toast.promise(
-              wait(1800),
-              { loading: 'Uploading report.pdf…', success: 'Report uploaded', error: 'Upload failed' },
-              { ...to, description: 'Q3 board pack · 4.2 MB' },
-            )
-          }
-        >
-          Upload (succeeds)
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          onPress={() =>
-            toast
-              .promise(
-                fail(1800),
-                { loading: 'Publishing release…', success: 'Release published', error: 'Publish failed: build timed out' },
-                to,
-              )
-              .catch(() => {})
-          }
-        >
-          Publish (fails)
-        </Button>
-      </View>
-      <Toaster id="demo-promise" />
-    </Frame>
-  );
-}
-
 export function Minimal({ screen }: DemoProps) {
   const to = { toaster: 'demo-minimal' };
   return (
@@ -157,78 +179,6 @@ export function Minimal({ screen }: DemoProps) {
         </Button>
       </View>
       <Toaster id="demo-minimal" variant="minimal" position="top" />
-    </Frame>
-  );
-}
-
-export function WithAction({ screen }: DemoProps) {
-  const to = { toaster: 'demo-action' };
-  return (
-    <Frame screen={screen}>
-      <Button
-        variant="destructive"
-        size="sm"
-        style={{ alignSelf: 'flex-start' }}
-        onPress={() =>
-          toast('Conversation archived', {
-            ...to,
-            description: 'Moved 12 messages to Archive.',
-            action: { label: 'Undo', onPress: () => toast.success('Conversation restored', to) },
-          })
-        }
-      >
-        Archive chat
-      </Button>
-      <Toaster id="demo-action" closeButton duration={6000} />
-    </Frame>
-  );
-}
-
-export function Expanded({ screen }: DemoProps) {
-  const to = { toaster: 'demo-expanded' };
-  const messages = [
-    () => toast.info('Maya joined #design', to),
-    () => toast.success('Build #1824 passed', { ...to, description: 'main · 3m 12s' }),
-    () => toast('Invoice INV-0042 sent', to),
-    () => toast.warning('Disk usage at 85%', to),
-  ];
-  const n = useRef(0);
-  return (
-    <Frame screen={screen} style={{ justifyContent: 'flex-end' }}>
-      <Button size="sm" style={{ alignSelf: 'flex-start' }} onPress={() => messages[n.current++ % messages.length]()}>
-        Send notification
-      </Button>
-      <Toaster id="demo-expanded" position="top" expand visibleToasts={3} gap={8} />
-    </Frame>
-  );
-}
-
-/** Isolated stack via ToastProvider + useToast (no global `toast` / toaster id needed). */
-export function WithProvider({ screen }: DemoProps) {
-  return (
-    <ToastProvider>
-      <ProviderDemo screen={screen} />
-    </ToastProvider>
-  );
-}
-
-function ProviderDemo({ screen }: { screen?: boolean }) {
-  const toast = useToast();
-  return (
-    <Frame screen={screen}>
-      <View style={row}>
-        <Button
-          size="sm"
-          variant="outline"
-          onPress={() => toast.success('Draft saved', { description: 'Only this Toaster sees it.' })}
-        >
-          Save draft
-        </Button>
-        <Button size="sm" variant="outline" onPress={() => toast('Reminder set for 6:00 PM')}>
-          Remind me
-        </Button>
-      </View>
-      <Toaster />
     </Frame>
   );
 }

@@ -203,7 +203,7 @@ export function Skeleton({ width = '100%', height = 14, radius = 'sm', variant =
   const base = color ?? alpha(colors.foreground, dark ? 0.11 : 0.09);
   // Light mode: a whisper of white over a pale block. Dark mode: a touch more lift so it reads.
   const shine = dark ? colors.foreground : '#ffffff';
-  const peak = dark ? (mode === 'wave' ? 0.07 : 0.11) : mode === 'wave' ? 0.5 : 0.62;
+  const peak = dark ? (mode === 'wave' ? 0.07 : 0.06) : mode === 'wave' ? 0.5 : 0.62;
   const borderRadius =
     typeof radius === 'number'
       ? radius

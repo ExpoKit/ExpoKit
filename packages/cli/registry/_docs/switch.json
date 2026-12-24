@@ -25,9 +25,9 @@
     ],
     [
       "variant",
-      "\"ios\" | \"material\" | \"icon\"",
+      "\"ios\" | \"material\" | \"icon\" | \"status\"",
       "\"ios\"",
-      "Look of the track and thumb."
+      "Look of the track and thumb; status is a wide track with words inside."
     ],
     [
       "size",
@@ -72,6 +72,18 @@
       "Dims and blocks presses."
     ],
     [
+      "onLabel / offLabel",
+      "string",
+      "\"On\" / \"Off\"",
+      "Words inside the track (variant=\"status\")."
+    ],
+    [
+      "width",
+      "number",
+      "148",
+      "Track width (variant=\"status\")."
+    ],
+    [
       "style",
       "StyleProp<ViewStyle>",
       "—",
@@ -91,7 +103,7 @@
     ],
     [
       "Motion",
-      "The thumb stretches toward its destination while pressed, springs over with a soft halo, and the track cross-fades."
+      "The thumb stretches toward its destination while pressed, springs over, and the track cross-fades."
     ],
     [
       "Haptics",
@@ -105,29 +117,24 @@
   "usage": "import { useState } from 'react';\nimport { Switch } from '@/components/ui/switch';\n\nconst [wifi, setWifi] = useState(true);\n<Switch label=\"Wi-Fi\" value={wifi} onValueChange={setWifi} />",
   "examples": [
     {
-      "name": "IOS",
-      "title": "IOS",
-      "code": "import { View } from 'react-native';\nimport { Switch } from '@/components/ui/switch';\n\nexport default function IOS() {\n  return (\n    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 }}>\n      <Switch defaultValue />\n      <Switch />\n      <Switch defaultValue accent=\"#22c55e\" />\n      <Switch defaultValue disabled />\n    </View>\n  );\n}\n"
+      "name": "SettingsRows",
+      "title": "Settings Rows",
+      "code": "import { Text, View } from 'react-native';\nimport { Switch } from '@/components/ui/switch';\nimport { useKit } from '@/lib/kit';\n\nexport default function SettingsRows() {\n  const { colors, radius } = useKit();\n  const rows = [\n    { label: 'Push notifications', description: 'Replies, mentions and direct messages.', on: true },\n    { label: 'Weekly digest', description: \"A summary of your team's activity every Monday.\" },\n    { label: 'Share usage data', description: 'Managed by your organisation.', disabled: true },\n  ];\n  return (\n    <View style={{ borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, overflow: 'hidden' }}>\n      {rows.map((r, i) => (\n        <Switch\n          key={r.label}\n          label={r.label}\n          description={r.description}\n          defaultValue={r.on}\n          disabled={r.disabled}\n          style={{ paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderColor: colors.border }}\n        />\n      ))}\n    </View>\n  );\n}\n"
+    },
+    {
+      "name": "Status",
+      "title": "Status",
+      "code": "import React, { useState } from 'react';\nimport { Text, View } from 'react-native';\nimport { Switch } from '@/components/ui/switch';\nimport { useKit } from '@/lib/kit';\n\nexport default function Status() {\n  const { colors } = useKit();\n  const [online, setOnline] = useState(true);\n  return (\n    <View style={{ alignItems: 'center', gap: 14 }}>\n      <Switch variant=\"status\" onLabel=\"Online\" offLabel=\"Offline\" accent={colors.success} value={online} onValueChange={setOnline} accessibilityLabel=\"Taking rides\" style={{ alignSelf: 'center' }} />\n      <Text style={{ fontSize: 14, color: colors.mutedForeground }}>{online ? 'Looking for rides near you' : 'You will not get any rides'}</Text>\n    </View>\n  );\n}\n"
     },
     {
       "name": "Material",
       "title": "Material",
-      "code": "import { View } from 'react-native';\nimport { Switch } from '@/components/ui/switch';\n\nexport default function Material() {\n  return (\n    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 }}>\n      <Switch variant=\"material\" defaultValue />\n      <Switch variant=\"material\" />\n      <Switch variant=\"material\" defaultValue />\n    </View>\n  );\n}\n"
+      "code": "import { Text, View } from 'react-native';\nimport { Switch } from '@/components/ui/switch';\n\nexport default function Material() {\n  return (\n    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 }}>\n      <Switch variant=\"material\" defaultValue />\n      <Switch variant=\"material\" />\n      <Switch variant=\"material\" defaultValue />\n    </View>\n  );\n}\n"
     },
     {
       "name": "Icons",
       "title": "Icons",
-      "code": "import React, { useState } from 'react';\nimport { View } from 'react-native';\nimport { Switch } from '@/components/ui/switch';\n\nexport default function Icons() {\n  const [dark, setDark] = useState(false);\n  return (\n    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>\n      <Switch variant=\"icon\" size=\"lg\" value={dark} onValueChange={setDark} accessibilityLabel=\"Dark mode\" />\n      <Switch variant=\"icon\" icon=\"check\" defaultValue accessibilityLabel=\"Auto-save\" />\n    </View>\n  );\n}\n"
-    },
-    {
-      "name": "SettingsRows",
-      "title": "Settings Rows",
-      "code": "import { View } from 'react-native';\nimport { Switch } from '@/components/ui/switch';\nimport { useKit } from '@/lib/kit';\n\nexport default function SettingsRows() {\n  const { colors, radius } = useKit();\n  const rows = [\n    { label: 'Push notifications', description: 'Replies, mentions and direct messages.', on: true },\n    { label: 'Weekly digest', description: \"A summary of your team's activity every Monday.\" },\n    { label: 'Share usage data', description: 'Managed by your organisation.', disabled: true },\n  ];\n  return (\n    <View style={{ borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, overflow: 'hidden' }}>\n      {rows.map((r, i) => (\n        <Switch\n          key={r.label}\n          label={r.label}\n          description={r.description}\n          defaultValue={r.on}\n          disabled={r.disabled}\n          style={{ paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderColor: colors.border }}\n        />\n      ))}\n    </View>\n  );\n}\n"
-    },
-    {
-      "name": "Sizes",
-      "title": "Sizes",
-      "code": "import { View } from 'react-native';\nimport { Switch } from '@/components/ui/switch';\n\nexport default function Sizes() {\n  return (\n    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 }}>\n      <Switch size=\"sm\" defaultValue />\n      <Switch size=\"md\" defaultValue />\n      <Switch size=\"lg\" defaultValue />\n    </View>\n  );\n}\n"
+      "code": "import React, { useState } from 'react';\nimport { Text, View } from 'react-native';\nimport { Switch } from '@/components/ui/switch';\n\nexport default function Icons() {\n  const [dark, setDark] = useState(false);\n  return (\n    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>\n      <Switch variant=\"icon\" size=\"lg\" value={dark} onValueChange={setDark} accessibilityLabel=\"Dark mode\" />\n      <Switch variant=\"icon\" icon=\"check\" defaultValue accessibilityLabel=\"Auto-save\" />\n    </View>\n  );\n}\n"
     }
   ]
 }

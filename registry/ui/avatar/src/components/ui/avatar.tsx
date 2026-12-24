@@ -615,6 +615,8 @@ export interface AvatarGroupProps {
   animated?: boolean | undefined;
   /** Colour of the separating borders — match what the group sits on (default: theme background). */
   surface?: string | undefined;
+  /** Tap the group to fan the faces out side by side, tap again to stack them. */
+  expandable?: boolean | undefined;
   /** Makes the "+N" chip a button. */
   onPressMore?: (() => void) | undefined;
   style?: StyleProp<ViewStyle> | undefined;
@@ -630,6 +632,7 @@ export function AvatarGroup({
   total,
   animated = true,
   surface,
+  expandable = false,
   onPressMore,
   style,
 }: AvatarGroupProps) {
@@ -667,6 +670,14 @@ export function AvatarGroup({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduceMotion]);
 
+  const [open, setOpen] = useState(false);
+  const [fan] = useState(() => new Animated.Value(0)); // JS: margins
+  const toggle = () => {
+    Haptics.selectionAsync().catch(() => {});
+    setOpen(!open);
+    Animated.spring(fan, { toValue: open ? 0 : 1, useNativeDriver: false, ...motion.snappy, ...(reduceMotion ? { overshootClamping: true, stiffness: 900 } : null) }).start();
+  };
+
   const names = shown.map((c) => c.props.name).filter(Boolean) as string[];
   const label =
     names.length === 0
@@ -681,12 +692,13 @@ export function AvatarGroup({
     return (
       <Animated.View
         key={key}
+        style={{ zIndex: count - i, marginLeft: i === 0 ? 0 : fan.interpolate({ inputRange: [0, 1], outputRange: [-px * overlap, px * 0.12] }) }}
+      >
+      <Animated.View
         style={{
-          marginLeft: i === 0 ? 0 : -px * overlap,
           borderRadius: wrapCorner,
           padding: border,
           backgroundColor: bg,
-          zIndex: count - i,
           opacity: v,
           transform: [
             { translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-8, 0] }) },
@@ -695,6 +707,7 @@ export function AvatarGroup({
         }}
       >
         {child}
+      </Animated.View>
       </Animated.View>
     );
   };
@@ -729,10 +742,14 @@ export function AvatarGroup({
     ) : null;
 
   return (
-    <View
-      accessible={!onPressMore}
-      accessibilityRole={onPressMore ? undefined : 'image'}
-      accessibilityLabel={onPressMore ? undefined : label}
+    <Pressable
+      accessible={expandable || !onPressMore}
+      accessibilityRole={expandable ? 'button' : onPressMore ? undefined : 'image'}
+      accessibilityLabel={!expandable && onPressMore ? undefined : label}
+      accessibilityState={expandable ? { expanded: open } : undefined}
+      disabled={!expandable}
+      focusable={expandable}
+      onPress={toggle}
       style={[styles.group, style]}
     >
       {shown.map((child, i) =>
@@ -751,7 +768,7 @@ export function AvatarGroup({
         ),
       )}
       {more ? wrap(more, shown.length, 'more') : null}
-    </View>
+    </Pressable>
   );
 }
 

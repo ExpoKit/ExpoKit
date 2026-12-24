@@ -115,6 +115,24 @@
       "Handlers for the default buttons (onCancel also fires on scrim, back and Escape)."
     ],
     [
+      "holdToConfirm",
+      "boolean",
+      "false",
+      "The confirm button has to be held until it fills. For one of your own actions, set hold: true on it. A screen reader confirms with a normal double tap."
+    ],
+    [
+      "success",
+      "{ title, description? }",
+      "—",
+      "After confirming, the same card turns into this message with a drawn tick, then closes itself."
+    ],
+    [
+      "from",
+      "RefObject<View>",
+      "—",
+      "The view it was opened from: the card grows out of it and shrinks back."
+    ],
+    [
       "loading",
       "boolean",
       "false",

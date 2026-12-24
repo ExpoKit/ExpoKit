@@ -28,9 +28,12 @@ export type DrawerSide = 'left' | 'right';
 /**
  * `overlay` — the panel slides over the screen, which dims (and gently scales with `scaleContent`).
  * `push` — the screen becomes a rounded card that shrinks to 0.92 and slides aside, revealing the
- * panel underneath (the modern mail-app look). Needs `children`; without them it renders as overlay.
+ * panel underneath (the modern mail-app look).
+ * `tilt` — the screen swings back in 3D like an open door, with two sheets fanned behind it.
+ * `liquid` — the panel's edge bulges toward the finger like water and settles flat.
+ * `push` and `tilt` need `children`; without them they render as overlay.
  */
-export type DrawerVariant = 'overlay' | 'push';
+export type DrawerVariant = 'overlay' | 'push' | 'tilt' | 'liquid';
 
 const INLINE_TOP = Platform.select({ ios: 14, android: 10, default: 8 }) ?? 8;
 const INLINE_BOTTOM = Platform.select({ ios: 18, android: 12, default: 10 }) ?? 10;
@@ -47,6 +50,11 @@ const EXTRA = 48;
 const SHADOW_PAD = 28;
 const PUSH_SCALE = 0.92;
 const PUSH_GAP = 14;
+const TILT_SCALE = 0.78;
+/** Widest the liquid edge bulges, in points. */
+const BULGE = 84;
+/** Looser than the other variants, so the edge has something to settle from. */
+const LIQUID_SPRING = { damping: 25, stiffness: 165, mass: 0.9 };
 /** Kit snappy with a touch more damping: the panel lands with a hint of overshoot, not a wobble. */
 const OPEN_SPRING = motion.snappy;
 /** Closing is clamped, so it ends on the first crossing — exits feel faster than entrances. */
@@ -60,6 +68,8 @@ interface DrawerContextValue {
 }
 
 const DrawerContext = createContext<DrawerContextValue | null>(null);
+/** How open the drawer is, 0 to 1, on the native driver. */
+const ProgressContext = createContext<Animated.Value | null>(null);
 /** The colour behind the panel content, so status-dot rings blend in. */
 const SurfaceContext = createContext<string | null>(null);
 
@@ -87,8 +97,10 @@ export interface DrawerProps {
   side?: DrawerSide;
   /** Points or a percentage of the container width (default '80%', max 360). */
   width?: number | `${number}%`;
-  /** 'overlay' slides over the screen · 'push' shrinks the screen into a card and slides it aside. */
+  /** 'overlay' slides over the screen · 'push' shrinks it into a card · 'tilt' swings it back in 3D · 'liquid' has an edge like water. */
   variant?: DrawerVariant;
+  /** Panel colour, and the backdrop behind a pushed or tilted screen (default: theme). */
+  color?: string;
   /** Swipe in from the screen edge to open (needs `children`, default true). */
   edgeSwipe?: boolean;
   /** Width of the edge-swipe zone (default 24). Taps in it still reach your screen. */
@@ -130,6 +142,7 @@ export function Drawer({
   side = 'left',
   width = '80%',
   variant = 'overlay',
+  color,
   edgeSwipe = true,
   edgeWidth = 24,
   dismissible = true,
@@ -147,7 +160,9 @@ export function Drawer({
   const reduceMotion = useReduceMotion();
   const win = useWindowDimensions();
   const inline = children !== undefined;
-  const push = inline && variant === 'push';
+  const tilt = inline && variant === 'tilt';
+  const push = inline && (variant === 'push' || tilt); // the screen moves, the panel sits under it
+  const liquid = variant === 'liquid';
   const [box, setBox] = useState(inline ? 0 : win.width);
   const containerW = inline ? box : win.width;
   const W = Math.max(
@@ -158,7 +173,7 @@ export function Drawer({
   const top = topInset ?? (inline ? INLINE_TOP : MODAL_TOP);
   const bottom = bottomInset ?? (inline ? INLINE_BOTTOM : MODAL_BOTTOM);
   // The screen moves (push, or the overlay scale) → its corners round in on the JS driver.
-  const movesScreen = inline && (push || (scaleContent && !reduceMotion));
+  const movesScreen = inline && (push || (scaleContent && !reduceMotion && !liquid));
 
   const [inner, setInner] = useState(defaultOpen);
   const isOpen = open ?? inner;
@@ -170,9 +185,13 @@ export function Drawer({
   // Same progress on the JS driver, for the screen's corner radius and edge colour (separate view).
   const [r] = useState(() => new Animated.Value(isOpen ? 1 : 0));
 
-  const live = useRef({ open: isOpen, w: W, box, reduce: reduceMotion, haptics, movesScreen, edgeSwipe, edgeWidth, dismissible });
+  // Where the liquid edge bulges, from the middle of the panel. Follows the finger.
+  const [pull] = useState(() => new Animated.Value(0));
+  const boxH = useRef(win.height);
+
+  const live = useRef({ open: isOpen, w: W, box, reduce: reduceMotion, haptics, movesScreen, edgeSwipe, edgeWidth, dismissible, liquid });
   useLayoutEffect(() => {
-    live.current = { open: isOpen, w: W, box, reduce: reduceMotion, haptics, movesScreen, edgeSwipe, edgeWidth, dismissible };
+    live.current = { open: isOpen, w: W, box, reduce: reduceMotion, haptics, movesScreen, edgeSwipe, edgeWidth, dismissible, liquid };
   });
 
   const setOpen = useCallback(
@@ -205,7 +224,7 @@ export function Drawer({
         if (live.current.movesScreen) Animated.timing(r, { ...cfg, useNativeDriver: false }).start();
         return;
       }
-      const cfg = { toValue: to, velocity, ...(to === 1 ? OPEN_SPRING : CLOSE_SPRING) };
+      const cfg = { toValue: to, velocity, ...(to === 0 ? CLOSE_SPRING : live.current.liquid ? LIQUID_SPRING : OPEN_SPRING) };
       Animated.spring(p, { ...cfg, useNativeDriver: true }).start(done);
       if (live.current.movesScreen) Animated.spring(r, { ...cfg, useNativeDriver: false }).start();
     },
@@ -241,9 +260,11 @@ export function Drawer({
   // Root position on the page, for the edge-swipe zone (gesture coordinates are page-based).
   const rootRef = useRef<ComponentRef<typeof View>>(null);
   const rootX = useRef(0);
+  const rootY = useRef(0);
   const measure = useCallback(() => {
-    rootRef.current?.measure((_x, _y, _w, _h, pageX) => {
+    rootRef.current?.measure((_x, _y, _w, _h, pageX, pageY) => {
       if (typeof pageX === 'number') rootX.current = pageX;
+      if (typeof pageY === 'number') rootY.current = pageY;
     });
   }, []);
 
@@ -266,6 +287,7 @@ export function Drawer({
       if (next > 1) next = 1 + rubber((next - 1) * w, EXTRA) / w;
       if (next < 0) next = 0;
       p.setValue(next);
+      if (live.current.liquid) pull.setValue(g.moveY - rootY.current - boxH.current / 2);
       if (live.current.movesScreen) r.setValue(Math.min(1, next));
     },
     onPanResponderRelease: (_: unknown, g: PanResponderGestureState) => {
@@ -303,17 +325,28 @@ export function Drawer({
     ? p.interpolate({ inputRange: [0, 1], outputRange: [dir * W * 0.28, 0], extrapolate: 'clamp' })
     : p.interpolate({ inputRange: [0, 1, 2], outputRange: [dir * (W + EXTRA + SHADOW_PAD), 0, -dir * W], extrapolate: 'clamp' });
   const panelOpacity = push ? p.interpolate({ inputRange: [0, 0.7, 1], outputRange: [0, 0.9, 1], extrapolate: 'clamp' }) : 1;
-  const scrimOpacity = p.interpolate({ inputRange: [0, 1], outputRange: [0, push ? 0.5 : 1], extrapolate: 'clamp' });
-  const S = reduceMotion ? 1 : PUSH_SCALE;
+  const scrimOpacity = p.interpolate({ inputRange: [0, 1], outputRange: [0, tilt ? 0.02 : push ? 0.5 : 1], extrapolate: 'clamp' }); // tilt: just enough to stay touchable
+  const S = reduceMotion ? 1 : tilt ? TILT_SCALE : PUSH_SCALE;
   const shift = W + PUSH_GAP - ((1 - S) * containerW) / 2;
-  const screenTransform = push
+  // The tilted screen and the sheets behind it share one path; each sheet lags and sits smaller.
+  const tiltTransform = (back: number) => [
+    { perspective: 1000 },
+    { translateX: p.interpolate({ inputRange: [0, 1, 2], outputRange: [0, -dir * (shift - back * 26), -dir * (shift + W)], extrapolate: 'clamp' as const }) },
+    { rotateY: p.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${reduceMotion ? 0 : -dir * 26}deg`], extrapolate: 'clamp' as const }) },
+    { scale: p.interpolate({ inputRange: [0, 1], outputRange: [1, S - back * 0.08], extrapolate: 'clamp' as const }) },
+  ];
+  const screenTransform = tilt
+    ? tiltTransform(0)
+    : push
     ? [
         { translateX: p.interpolate({ inputRange: [0, 1, 2], outputRange: [0, -dir * shift, -dir * (shift + W)], extrapolate: 'clamp' }) },
         { scale: p.interpolate({ inputRange: [0, 1], outputRange: [1, S], extrapolate: 'clamp' }) },
       ]
     : movesScreen
       ? [{ scale: p.interpolate({ inputRange: [0, 1], outputRange: [1, 0.96], extrapolate: 'clamp' }) }]
-      : undefined;
+      : liquid && inline && !reduceMotion
+        ? [{ translateX: p.interpolate({ inputRange: [0, 1], outputRange: [0, -dir * W * 0.22], extrapolate: 'clamp' }) }]
+        : undefined;
   // JS driver, on the inner screen view only.
   const screenRadius = r.interpolate({ inputRange: [0, 1], outputRange: [0, radius.scale(push ? 28 : 20)], extrapolate: 'clamp' });
   const screenEdge = r.interpolate({
@@ -323,10 +356,10 @@ export function Drawer({
   });
 
   /* Panel ---------------------------------------------------------------------------------------- */
-  const surface = dark ? colors.popover : colors.card;
-  const rootBg = push ? (dark ? colors.card : colors.muted) : dark ? colors.background : colors.foreground;
+  const surface = color ?? (dark ? colors.popover : colors.card);
+  const rootBg = push && color ? color : push ? (dark ? colors.card : colors.muted) : dark ? colors.background : colors.foreground;
   const hairline = alpha(colors.foreground, dark ? 0.1 : 0.06);
-  const corner = push ? 0 : radius.scale(24);
+  const corner = push || liquid ? 0 : radius.scale(24);
   const round =
     side === 'left'
       ? { borderTopRightRadius: corner, borderBottomRightRadius: corner }
@@ -338,14 +371,31 @@ export function Drawer({
       accessibilityViewIsModal={isOpen}
       accessibilityLabel={accessibilityLabel}
       importantForAccessibility={isOpen ? 'yes' : 'no-hide-descendants'}
+      accessibilityElementsHidden={!isOpen}
+      aria-hidden={!isOpen}
       pointerEvents={push && !isOpen ? 'none' : 'auto'}
       style={[
         styles.panel,
+        Platform.OS === 'web' && ({ userSelect: 'none' } as ViewStyle), // a drag must not select the labels
         side === 'left' ? { left: -EXTRA } : { right: -EXTRA },
         { width: W + EXTRA, opacity: panelOpacity, transform: [{ translateX: panelX }] },
         panelStyle,
       ]}
     >
+      {liquid && !reduceMotion ? (
+        // Twice as wide as the bulge and centred on the panel's edge, so scaling it leaves the edge in place.
+        <Animated.View
+          pointerEvents="none"
+          style={{
+            position: 'absolute', top: 0, bottom: 0, width: BULGE * 2, [side === 'left' ? 'right' : 'left']: -BULGE,
+            transform: [{ translateY: pull }, { scaleX: p.interpolate({ inputRange: [0, 0.45, 1, 1.12], outputRange: [0, 1, 0, 0.3], extrapolate: 'clamp' }) }],
+          }}
+        >
+          <Svg width="100%" height="100%" viewBox="0 0 200 100" preserveAspectRatio="none">
+            <Path d="M100 0C100 24 200 30 200 50C200 70 100 76 100 100C100 76 0 70 0 50C0 30 100 24 100 0Z" fill={surface} />
+          </Svg>
+        </Animated.View>
+      ) : null}
       <View
         style={[
           styles.flex,
@@ -353,7 +403,7 @@ export function Drawer({
           !push && {
             backgroundColor: surface,
             // Ambient + contact shadow as boxShadow: the same on iOS, Android and web.
-            boxShadow: `${-dir * 8}px 0px 56px rgba(0,0,0,${dark ? 0.45 : 0.12}), ${-dir}px 0px 8px rgba(0,0,0,${dark ? 0.3 : 0.06})`,
+            boxShadow: liquid ? undefined : `${-dir * 8}px 0px 56px rgba(0,0,0,${dark ? 0.45 : 0.12}), ${-dir}px 0px 8px rgba(0,0,0,${dark ? 0.3 : 0.06})`,
           },
         ]}
       >
@@ -362,10 +412,11 @@ export function Drawer({
             styles.flex,
             styles.clip,
             round,
-            !push && { borderColor: hairline },
-            !push && (side === 'left' ? styles.borderRight : styles.borderLeft),
+            !push && !liquid && { borderColor: hairline },
+            !push && !liquid && (side === 'left' ? styles.borderRight : styles.borderLeft),
           ]}
         >
+          <ProgressContext.Provider value={reduceMotion ? null : p}>
           <SurfaceContext.Provider value={push ? rootBg : surface}>
             <View style={[styles.flex, side === 'left' ? { paddingLeft: EXTRA } : { paddingRight: EXTRA }]}>
               <View
@@ -392,6 +443,7 @@ export function Drawer({
               )}
             </View>
           </SurfaceContext.Provider>
+          </ProgressContext.Provider>
         </View>
       </View>
     </Animated.View>
@@ -431,11 +483,21 @@ export function Drawer({
         onTouchStart={measure}
         onLayout={(e: LayoutChangeEvent) => {
           setBox(e.nativeEvent.layout.width);
+          boxH.current = e.nativeEvent.layout.height;
           measure();
         }}
         style={[styles.root, movesScreen && { backgroundColor: rootBg }, style]}
       >
         {push && box ? panel : null}
+        {tilt && !reduceMotion
+          ? [2, 1].map((back) => (
+              <Animated.View
+                key={back}
+                pointerEvents="none"
+                style={[StyleSheet.absoluteFill, { borderRadius: radius.scale(28), backgroundColor: alpha(colors.background, back === 2 ? 0.25 : 0.45), opacity: p.interpolate({ inputRange: [0, 0.2], outputRange: [0, 1], extrapolate: 'clamp' }), transform: tiltTransform(back) }]}
+              />
+            ))
+          : null}
         <Animated.View
           importantForAccessibility={isOpen ? 'no-hide-descendants' : 'auto'}
           style={[
@@ -464,6 +526,19 @@ export function Drawer({
         {!push && box ? panel : null}
       </View>
     </DrawerContext.Provider>
+  );
+}
+
+/** Slides its content in as the drawer opens, later the lower it sits. DrawerItem already does this. */
+export function DrawerReveal({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+  const p = useContext(ProgressContext);
+  const [y, setY] = useState(0);
+  const from = 0.25 + Math.min(0.4, y / 1400);
+  const at = (outputRange: [number, number]) => p?.interpolate({ inputRange: [from, from + 0.35], outputRange, extrapolate: 'clamp' });
+  return (
+    <Animated.View onLayout={(e) => setY(e.nativeEvent.layout.y)} style={[style, p ? { opacity: at([0, 1]), transform: [{ translateX: at([-26, 0])! }] } : null]}>
+      {children}
+    </Animated.View>
   );
 }
 
@@ -866,6 +941,7 @@ export function DrawerItem({
   const spring = (to: number) => Animated.spring(press, { toValue: to, useNativeDriver: true, ...motion.bouncy }).start();
 
   return (
+    <DrawerReveal>
     <Animated.View style={{ transform: [{ scale: press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.98] }) }] }}>
       <Pressable
         onPress={() => {
@@ -929,6 +1005,7 @@ export function DrawerItem({
         {trailing}
       </Pressable>
     </Animated.View>
+    </DrawerReveal>
   );
 }
 

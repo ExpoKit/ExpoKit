@@ -3,8 +3,8 @@
   "title": "Progress",
   "tier": "free",
   "category": "Feedback",
-  "description": "Solid bar in the accent colour with a soft glowing head that rides the fill (or sweeps when indeterminate, or carries animated stripes), an SVG ring with a glowing arc tip whose percentage counts up and morphs into a drawn check, and segments that pop as they fill while the current step pulses. Reaching max plays a short success flash.",
-  "summary": "A bar, ring or segments with a glowing head; finishing flashes and draws a check.",
+  "description": "A solid bar that sweeps when the progress is unknown, ripples like a wave or carries moving stripes; a ring whose percentage counts up and turns into a drawn check; and segments that pop as they fill while the current step pulses. Reaching max plays a short success flash.",
+  "summary": "A bar, a travelling wave, a ring or segments; finishing flashes and draws a check.",
   "aliases": [
     "progress-bar",
     "progress-ring",
@@ -14,7 +14,7 @@
   "behavior": [
     [
       "Motion",
-      "The fill springs to each value with a glow riding its head, and the ring's percentage counts up. Reaching max flashes the fill and morphs the value into a drawn check."
+      "The fill springs to each value, and the ring's percentage counts up. Reaching max flashes the fill and morphs the value into a drawn check."
     ],
     [
       "Reduced motion",
@@ -41,6 +41,12 @@
       "\"linear\" | \"circular\" | \"steps\"",
       "\"linear\"",
       "Horizontal bar, circular ring, or a row of segments."
+    ],
+    [
+      "wavy",
+      "boolean",
+      "false",
+      "The linear fill ripples as it goes. It holds still when finished or with Reduce Motion."
     ],
     [
       "value",

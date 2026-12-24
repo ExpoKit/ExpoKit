@@ -10,18 +10,12 @@ const FONT_CAP = 1.35;
 /** From the Expo Go viewer: `screen` = this IS the phone screen, so no mock frame; `bottomInset` = home indicator. */
 type DemoProps = { screen?: boolean; bottomInset?: number };
 
-/** Demo card that follows the kit theme, so the docs radius / accent picker reshapes it too. */
+/** Plain padding round a demo; in the Expo Go viewer it is the whole screen. */
 function Card({ style, screen, ...rest }: ViewProps & { screen?: boolean }) {
-  const { colors, radius } = useKit();
+  const { colors } = useKit();
   return (
     <View
-      style={[
-        s.card,
-        screen
-          ? { flex: 1, borderWidth: 0, backgroundColor: colors.background }
-          : { borderRadius: radius.xl, borderColor: colors.border, backgroundColor: colors.card },
-        style,
-      ]}
+      style={[s.card, { borderWidth: 0 }, screen && { flex: 1, justifyContent: 'center', backgroundColor: colors.background }, style]}
       {...rest}
     />
   );
@@ -54,6 +48,16 @@ export function Alarm({ screen }: DemoProps) {
         <Ink tone="muted" style={[s.meta, { flexShrink: 1 }]}>{until(time)}</Ink>
       </View>
       <TimePicker value={time} onChange={setTime} hour12 />
+    </Card>
+  );
+}
+
+export function Dials({ screen }: DemoProps) {
+  const [time, setTime] = useState<TimeValue>({ hours: 7, minutes: 30 });
+  return (
+    <Card screen={screen} style={{ paddingHorizontal: 0, gap: 20 }}>
+      <Ink style={[s.title, { textAlign: 'center' }]}>When do you wake up?</Ink>
+      <TimePicker variant="dials" value={time} onChange={setTime} hour12 minuteInterval={5} />
     </Card>
   );
 }
@@ -100,20 +104,6 @@ export function Appointment({ screen }: DemoProps) {
       >
         <Text maxFontSizeMultiplier={FONT_CAP} style={[s.buttonText, { color: colors.accentForeground }]}>{slot ? `Book ${formatTime(slot)} · 30 min` : 'Choose a time'}</Text>
       </Pressable>
-    </Card>
-  );
-}
-
-export function Reminder({ screen }: DemoProps) {
-  const [time, setTime] = useState<TimeValue>({ hours: 21, minutes: 30 });
-  return (
-    <Card screen={screen}>
-      <View style={s.head}>
-        <Ink style={[s.title, { flexShrink: 1 }]}>Daily journal reminder</Ink>
-        <Ink tone="muted" style={s.meta}>{formatTime(time, false)}</Ink>
-      </View>
-      <TimePicker value={time} onChange={setTime} hour12={false} minuteInterval={15} />
-      <Ink tone="muted" style={s.hint}>24-hour clock, 15-minute steps.</Ink>
     </Card>
   );
 }

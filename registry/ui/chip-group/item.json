@@ -19,7 +19,7 @@
     ],
     [
       "Motion",
-      "Selection springs the check, width and colours together, and chips squish while pressed."
+      "Selection springs the check, width and colours together, and chips squish while pressed. In a scroll row the tapped chip moves to the middle, so the next ones come into reach."
     ],
     [
       "Screen readers",
@@ -104,6 +104,12 @@
       "boolean",
       "false",
       "Dims every chip and blocks presses (or set disabled per option)."
+    ],
+    [
+      "selectedFirst",
+      "boolean",
+      "false",
+      "Picked chips glide to the front of the row."
     ],
     [
       "style",

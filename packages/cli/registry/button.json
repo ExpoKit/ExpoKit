@@ -2,7 +2,7 @@
   "name": "button",
   "type": "component",
   "title": "Button",
-  "description": "Spring press feedback, eleven variants — including a two-tone gradient, a coloured glow and an elevated surface — four sizes, icons and a loading state. Pass any colour and every tinted variant follows it.",
+  "description": "A flat, quiet button with spring press feedback, four sizes, icons and a loading state. When the label changes, the new one rises into place. Pass any colour and every tinted variant follows it.",
   "tier": "free",
   "aliases": [],
   "dependencies": [

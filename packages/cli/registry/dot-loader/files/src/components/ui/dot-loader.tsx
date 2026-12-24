@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   Animated,
@@ -1349,6 +1349,143 @@ function Ellipsis({ text, reduce, style }: { text: string; reduce: boolean; styl
   );
 }
 
+interface DotsProps {
+  pattern: DotPattern;
+  px: number;
+  /** One loop, ms. */
+  ms: number;
+  reduce: boolean;
+  dotColor: string;
+  hotColor: string;
+  corner: number;
+}
+
+/** Every dot's frames over one loop (a single still frame with Reduce Motion), highlights last so they draw on top. */
+function sample(pattern: DotPattern, reduce: boolean) {
+  const steps = pattern.steps ?? STEPS;
+  return Array.from({ length: pattern.n }, (_, i) => ({
+    i,
+    hot: pattern.hot?.(i) ?? false,
+    frames: reduce ? [pattern.at(i, pattern.still ?? 0.6)] : Array.from({ length: steps + 1 }, (__, k) => pattern.at(i, k / steps)),
+  })).sort((a, b) => Number(a.hot) - Number(b.hot));
+}
+
+const dotSize = (pattern: DotPattern, px: number) => Math.max(1.5, px * 0.05 * (pattern.dot ?? 1));
+
+/** iOS and Android: one view per dot, all on the native driver. */
+function NativeDots({ pattern, px, ms, reduce, dotColor, hotColor, corner }: DotsProps) {
+  const t = useLoop(ms, !reduce);
+  const R = (px / 2) * 0.9;
+  const d = dotSize(pattern, px);
+  const dots = useMemo(
+    () =>
+      sample(pattern, reduce).map(({ i, hot, frames }) => ({
+        i,
+        hot,
+        x: track(t, frames.map((f) => f[0] * R)),
+        y: track(t, frames.map((f) => f[1] * R)),
+        o: track(t, frames.map((f) => f[2] ?? 1)),
+        s: track(t, frames.map((f) => f[3] ?? 1)),
+      })),
+    [pattern, t, R, reduce],
+  );
+  return (
+    <View style={{ width: px, height: px }}>
+      {dots.map((p) => (
+        <Animated.View
+          key={p.i}
+          style={[
+            styles.dot,
+            {
+              width: d,
+              height: d,
+              borderRadius: corner,
+              left: px / 2 - d / 2,
+              top: px / 2 - d / 2,
+              backgroundColor: p.hot ? hotColor : dotColor,
+              opacity: p.o,
+              transform: [{ translateX: p.x }, { translateY: p.y }, { scale: p.s }],
+            },
+          ]}
+        />
+      ))}
+    </View>
+  );
+}
+
+/** Web has no native driver, so a view per dot would re-render every frame. One canvas draws them all instead. */
+function WebDots({ pattern, px, ms, reduce, dotColor, hotColor, corner }: DotsProps) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const R = (px / 2) * 0.9;
+  const d = dotSize(pattern, px);
+  const dots = useMemo(() => sample(pattern, reduce), [pattern, reduce]);
+  // Some patterns reach past the box: grow the canvas instead of clipping them.
+  const half = useMemo(() => {
+    let reach = px / 2;
+    for (const { frames } of dots) for (const [x, y, , s = 1] of frames) reach = Math.max(reach, Math.max(Math.abs(x), Math.abs(y)) * R + (d * s) / 2);
+    return Math.ceil(reach);
+  }, [dots, px, R, d]);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    // Keeps these tiny canvases on the CPU: a GPU layer for each made a page with dozens scroll at half speed.
+    const ctx = canvas?.getContext('2d', { willReadFrequently: true });
+    if (!canvas || !ctx) return;
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = canvas.height = Math.round(half * 2 * ratio);
+    const draw = (t: number) => {
+      ctx.setTransform(ratio, 0, 0, ratio, half * ratio, half * ratio);
+      ctx.clearRect(-half, -half, half * 2, half * 2);
+      for (const { hot, frames } of dots) {
+        const at = t * (frames.length - 1);
+        const k = Math.floor(at);
+        const f = at - k;
+        const a = frames[k]!;
+        const b = frames[k + 1] ?? a;
+        const mix = (n: number, rest: number) => (a[n] ?? rest) + ((b[n] ?? rest) - (a[n] ?? rest)) * f;
+        const alpha = Math.min(1, mix(2, 1));
+        const w = d * mix(3, 1);
+        if (alpha <= 0.004 || w <= 0) continue;
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = hot ? hotColor : dotColor;
+        ctx.beginPath();
+        if (pattern.square) ctx.roundRect(mix(0, 0) * R - w / 2, mix(1, 0) * R - w / 2, w, w, corner * (w / d));
+        else ctx.arc(mix(0, 0) * R, mix(1, 0) * R, w / 2, 0, TAU);
+        ctx.fill();
+      }
+    };
+    draw(0);
+    if (reduce) return;
+    let id = 0;
+    const tick = (now: number) => {
+      draw((now / ms) % 1);
+      id = requestAnimationFrame(tick);
+    };
+    // Off screen it rests.
+    const seen = new IntersectionObserver((entries) => {
+      cancelAnimationFrame(id);
+      if (entries[entries.length - 1]!.isIntersecting) id = requestAnimationFrame(tick);
+    });
+    seen.observe(canvas);
+    return () => {
+      seen.disconnect();
+      cancelAnimationFrame(id);
+    };
+  }, [dots, half, R, d, ms, reduce, dotColor, hotColor, corner, pattern]);
+
+  return (
+    <View style={{ width: px, height: px }}>
+      {React.createElement('canvas', {
+        ref,
+        'aria-hidden': true,
+        style: { position: 'absolute', left: px / 2 - half, top: px / 2 - half, width: half * 2, height: half * 2, pointerEvents: 'none' },
+      })}
+    </View>
+  );
+}
+
+const Dots = Platform.OS === 'web' ? WebDots : NativeDots;
+
 /**
  * 91 loaders made of tiny dots: 50 AI states (a turning globe for thinking, a lens over a globe for
  * researching, a bug wiggling for debugging…), 20 glowing curve trails (roses, Lissajous, spirograph),
@@ -1379,51 +1516,18 @@ export function DotMatrix({
   const { colors, font, radius } = useKit();
   const reduce = useReduceMotion();
   const px = typeof size === 'number' ? size : SIZES[size];
-  const t = useLoop(pattern.ms / Math.max(0.1, speed), !reduce);
-  const R = (px / 2) * 0.9;
-  const d = Math.max(1.5, px * 0.05 * (pattern.dot ?? 1));
-  const dotColor = color ?? colors.foreground;
-  const hotColor = accent ?? colors.accent;
-
-  const dots = useMemo(
-    () =>
-      Array.from({ length: pattern.n }, (_, i) => {
-        const frames = reduce
-          ? [pattern.at(i, pattern.still ?? 0.6)]
-          : Array.from({ length: (pattern.steps ?? STEPS) + 1 }, (__, k) => pattern.at(i, k / (pattern.steps ?? STEPS)));
-        return {
-          i,
-          hot: pattern.hot?.(i) ?? false,
-          x: track(t, frames.map((f) => f[0] * R)),
-          y: track(t, frames.map((f) => f[1] * R)),
-          o: track(t, frames.map((f) => f[2] ?? 1)),
-          s: track(t, frames.map((f) => f[3] ?? 1)),
-        };
-      }).sort((a, b) => Number(a.hot) - Number(b.hot)), // highlights draw on top
-    [pattern, t, R, reduce],
-  );
+  const d = dotSize(pattern, px);
 
   const body = (
-    <View style={{ width: px, height: px }}>
-      {dots.map((p) => (
-        <Animated.View
-          key={p.i}
-          style={[
-            styles.dot,
-            {
-              width: d,
-              height: d,
-              borderRadius: pattern.square ? radius.scale(d * 0.2) : d / 2,
-              left: px / 2 - d / 2,
-              top: px / 2 - d / 2,
-              backgroundColor: p.hot ? hotColor : dotColor,
-              opacity: p.o,
-              transform: [{ translateX: p.x }, { translateY: p.y }, { scale: p.s }],
-            },
-          ]}
-        />
-      ))}
-    </View>
+    <Dots
+      pattern={pattern}
+      px={px}
+      ms={pattern.ms / Math.max(0.1, speed)}
+      reduce={reduce}
+      dotColor={color ?? colors.foreground}
+      hotColor={accent ?? colors.accent}
+      corner={pattern.square ? radius.scale(d * 0.2) : d / 2}
+    />
   );
 
   const showLabel = labelPosition !== 'none' && !!label;

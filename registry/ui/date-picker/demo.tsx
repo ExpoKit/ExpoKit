@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View, type TextProps, type ViewProps } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native';
 
 import { DatePicker, type DatePickerPresentation, type DateRange } from '@/components/ui/date-picker';
 import { useKit } from '@/lib/kit';
@@ -11,27 +11,15 @@ const FONT_CAP = 1.35;
 /** From the Expo Go viewer: `screen` = this IS the phone screen, so no mock frame; `bottomInset` = home indicator. */
 type DemoProps = { screen?: boolean; bottomInset?: number };
 
-/** Demo card that follows the kit theme, so the docs radius / accent picker reshapes it too. */
+/** Plain padding round a demo; in the Expo Go viewer it is the whole screen. */
 function Card({ screen, style, ...rest }: ViewProps & { screen?: boolean }) {
-  const { colors, radius } = useKit();
+  const { colors } = useKit();
   return (
     <View
-      style={[
-        s.card,
-        screen
-          ? { flex: 1, backgroundColor: colors.background }
-          : [s.cardFrame, { borderRadius: radius.xl, borderColor: colors.border, backgroundColor: colors.card }],
-        style,
-      ]}
+      style={[s.card, { borderWidth: 0 }, screen && { flex: 1, backgroundColor: colors.background }, style]}
       {...rest}
     />
   );
-}
-
-/** Text in the kit's ink: `tone="muted"` for secondary copy. */
-function Ink({ tone, style, ...rest }: TextProps & { tone?: 'muted' }) {
-  const { colors } = useKit();
-  return <Text style={[{ color: tone === 'muted' ? colors.mutedForeground : colors.foreground }, style]} {...rest} />;
 }
 
 const today = embedToday();
@@ -82,12 +70,13 @@ export function Birthday({ screen }: DemoProps) {
       <DatePicker
         key={opens}
         presentation={opens}
+        picker="wheels"
         label="Date of birth"
         value={date}
         onChange={setDate}
         maxDate={today}
         formatOptions={{ day: 'numeric', month: 'long', year: 'numeric' }}
-        helper={age !== null ? `You're ${age}. Tap the month title to jump years.` : 'Used to personalise your plan.'}
+        helper={age !== null ? `You're ${age}.` : 'Used to personalise your plan.'}
       />
     </Card>
   );
@@ -115,56 +104,6 @@ export function TripDates({ screen }: DemoProps) {
         minDate={today}
         success={nights ? `${nights} night${nights > 1 ? 's' : ''} · free cancellation until 48h before` : undefined}
       />
-    </Card>
-  );
-}
-
-export function Deadline({ screen }: DemoProps) {
-  const { colors, radius } = useKit();
-  const [due, setDue] = useState<Date | null>(null);
-  const [submitted, setSubmitted] = useState(false);
-  const [opens, setOpens] = useState<Opens>('popover');
-  return (
-    <Card screen={screen}>
-      <Header title="New task" opens={opens} onOpens={setOpens} />
-      <DatePicker
-        key={opens}
-        presentation={opens}
-        label="Due date"
-        value={due}
-        onChange={setDue}
-        minDate={today}
-        isDateDisabled={(d) => d.getDay() === 0 || d.getDay() === 6}
-        presets={[
-          { label: 'Tomorrow', value: () => new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1) },
-          { label: 'End of month', value: () => new Date(today.getFullYear(), today.getMonth() + 1, 0) },
-        ]}
-        error={submitted && !due ? 'Pick a due date so the team can plan around it' : undefined}
-        helper="Weekdays only."
-      />
-      <Pressable
-        onPress={() => setSubmitted(true)}
-        style={({ pressed }) => [s.button, { backgroundColor: colors.accent, borderRadius: radius.md, opacity: pressed ? 0.85 : 1 }]}
-        accessibilityRole="button"
-      >
-        <Text maxFontSizeMultiplier={FONT_CAP} style={[s.buttonText, { color: colors.accentForeground }]}>Create task</Text>
-      </Pressable>
-    </Card>
-  );
-}
-
-export function Sizes({ screen }: DemoProps) {
-  const d = new Date(today.getFullYear(), today.getMonth(), 24);
-  return (
-    <Card screen={screen}>
-      <Ink tone="muted" style={s.label}>Small</Ink>
-      <DatePicker size="sm" label="Invoice date" defaultValue={d} />
-      <Ink tone="muted" style={s.label}>Medium</Ink>
-      <DatePicker size="md" label="Invoice date" defaultValue={d} />
-      <Ink tone="muted" style={s.label}>Large</Ink>
-      <DatePicker size="lg" label="Invoice date" defaultValue={d} />
-      <Ink tone="muted" style={s.label}>Disabled</Ink>
-      <DatePicker disabled label="Invoice date" defaultValue={d} />
     </Card>
   );
 }

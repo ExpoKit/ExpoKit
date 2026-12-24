@@ -1,39 +1,8 @@
 import React, { useState } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { Switch } from '@/components/ui/switch';
 import { useKit } from '@/lib/kit';
-
-export function IOS() {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 }}>
-      <Switch defaultValue />
-      <Switch />
-      <Switch defaultValue accent="#22c55e" />
-      <Switch defaultValue disabled />
-    </View>
-  );
-}
-
-export function Material() {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 }}>
-      <Switch variant="material" defaultValue />
-      <Switch variant="material" />
-      <Switch variant="material" defaultValue />
-    </View>
-  );
-}
-
-export function Icons() {
-  const [dark, setDark] = useState(false);
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-      <Switch variant="icon" size="lg" value={dark} onValueChange={setDark} accessibilityLabel="Dark mode" />
-      <Switch variant="icon" icon="check" defaultValue accessibilityLabel="Auto-save" />
-    </View>
-  );
-}
 
 export function SettingsRows() {
   const { colors, radius } = useKit();
@@ -58,12 +27,34 @@ export function SettingsRows() {
   );
 }
 
-export function Sizes() {
+/** For the one switch that runs the whole screen: drivers, shops, doctors on call. */
+export function Status() {
+  const { colors } = useKit();
+  const [online, setOnline] = useState(true);
+  return (
+    <View style={{ alignItems: 'center', gap: 14 }}>
+      <Switch variant="status" onLabel="Online" offLabel="Offline" accent={colors.success} value={online} onValueChange={setOnline} accessibilityLabel="Taking rides" style={{ alignSelf: 'center' }} />
+      <Text style={{ fontSize: 14, color: colors.mutedForeground }}>{online ? 'Looking for rides near you' : 'You will not get any rides'}</Text>
+    </View>
+  );
+}
+
+export function Material() {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 }}>
-      <Switch size="sm" defaultValue />
-      <Switch size="md" defaultValue />
-      <Switch size="lg" defaultValue />
+      <Switch variant="material" defaultValue />
+      <Switch variant="material" />
+      <Switch variant="material" defaultValue />
+    </View>
+  );
+}
+
+export function Icons() {
+  const [dark, setDark] = useState(false);
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+      <Switch variant="icon" size="lg" value={dark} onValueChange={setDark} accessibilityLabel="Dark mode" />
+      <Switch variant="icon" icon="check" defaultValue accessibilityLabel="Auto-save" />
     </View>
   );
 }

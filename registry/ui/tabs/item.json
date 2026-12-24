@@ -96,9 +96,9 @@
     ],
     [
       "variant",
+      "\"underline\" | \"title\"",
       "\"underline\"",
-      "\"underline\"",
-      "Deprecated: `pill` and `soft` render as `underline` — use SegmentedControl for a pill switch."
+      "`title` sets the labels as big page titles with no line. Deprecated: `pill` and `soft` render as `underline`, use SegmentedControl for a pill switch."
     ],
     [
       "contentStyle",

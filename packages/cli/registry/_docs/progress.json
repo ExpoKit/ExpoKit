@@ -10,13 +10,19 @@
   "files": [
     "src/components/ui/progress.tsx"
   ],
-  "summary": "A bar, ring or segments with a glowing head; finishing flashes and draws a check.",
+  "summary": "A bar, a travelling wave, a ring or segments; finishing flashes and draws a check.",
   "props": [
     [
       "variant",
       "\"linear\" | \"circular\" | \"steps\"",
       "\"linear\"",
       "Horizontal bar, circular ring, or a row of segments."
+    ],
+    [
+      "wavy",
+      "boolean",
+      "false",
+      "The linear fill ripples as it goes. It holds still when finished or with Reduce Motion."
     ],
     [
       "value",
@@ -106,7 +112,7 @@
   "behavior": [
     [
       "Motion",
-      "The fill springs to each value with a glow riding its head, and the ring's percentage counts up. Reaching max flashes the fill and morphs the value into a drawn check."
+      "The fill springs to each value, and the ring's percentage counts up. Reaching max flashes the fill and morphs the value into a drawn check."
     ],
     [
       "Reduced motion",
@@ -131,7 +137,7 @@
     {
       "name": "Download",
       "title": "Download",
-      "code": "import React, { useEffect, useState } from 'react';\nimport { Text, View } from 'react-native';\nimport { Progress } from '@/components/ui/progress';\nimport { useKit } from '@/lib/kit';\n\nexport default function Download() {\n  const { colors } = useKit();\n  const [mb, setMb] = useState(6);\n  useEffect(() => {\n    const id = setInterval(() => setMb((v) => (v >= 48 ? 0 : Math.min(48, v + 3.4))), 700);\n    return () => clearInterval(id);\n  }, []);\n  return (\n    <View style={{ gap: 6 }}>\n      <Progress\n        value={mb}\n        max={48}\n        label=\"Offline maps · Portugal\"\n        showValue\n        formatValue={(v, max) => `${v.toFixed(1)} of ${max} MB`}\n      />\n      <Text style={{ fontSize: 12, color: colors.mutedForeground }}>\n        {mb >= 48 ? 'Ready to use offline' : `4.8 MB/s · about ${Math.ceil((48 - mb) / 4.8)} s left`}\n      </Text>\n    </View>\n  );\n}\n"
+      "code": "import React, { useEffect, useState } from 'react';\nimport { Text, View } from 'react-native';\nimport { Progress } from '@/components/ui/progress';\nimport { useKit } from '@/lib/kit';\n\nexport default function Download() {\n  const { colors } = useKit();\n  const [mb, setMb] = useState(6);\n  useEffect(() => {\n    const id = setInterval(() => setMb((v) => (v >= 48 ? 0 : Math.min(48, v + 3.4))), 700);\n    return () => clearInterval(id);\n  }, []);\n  return (\n    <View style={{ gap: 6 }}>\n      <Progress\n        value={mb}\n        max={48}\n        wavy\n        label=\"Offline maps · Portugal\"\n        showValue\n        formatValue={(v, max) => `${v.toFixed(1)} of ${max} MB`}\n      />\n      <Text style={{ fontSize: 12, color: colors.mutedForeground }}>\n        {mb >= 48 ? 'Ready to use offline' : `4.8 MB/s · about ${Math.ceil((48 - mb) / 4.8)} s left`}\n      </Text>\n    </View>\n  );\n}\n"
     },
     {
       "name": "Completion",
@@ -142,11 +148,6 @@
       "name": "Indeterminate",
       "title": "Indeterminate",
       "code": "import { Text, View } from 'react-native';\nimport { Progress } from '@/components/ui/progress';\n\nexport default function Indeterminate() {\n  return (\n    <View style={{ gap: 18 }}>\n      <Progress indeterminate label=\"Connecting to Wi‑Fi printer\" />\n      <Progress value={64} striped label=\"Compressing video\" showValue />\n      <Progress indeterminate size=\"sm\" />\n    </View>\n  );\n}\n"
-    },
-    {
-      "name": "Spinning",
-      "title": "Spinning",
-      "code": "import { Text, View } from 'react-native';\nimport { Progress } from '@/components/ui/progress';\n\nexport default function Spinning() {\n  return (\n    <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>\n      <Progress variant=\"circular\" size=\"sm\" indeterminate />\n      <Progress variant=\"circular\" size=\"md\" indeterminate label=\"Restoring backup\" />\n    </View>\n  );\n}\n"
     },
     {
       "name": "Circular",
