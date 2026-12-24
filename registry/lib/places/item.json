@@ -1,0 +1,8 @@
+{
+  "name": "places",
+  "title": "Places",
+  "tier": "free",
+  "description": "Find a place by name, address or postcode, and name the place at a coordinate. Works worldwide or in one country, with no API key to start. Shared by Location Header and Map Search.",
+  "dependencies": [],
+  "registryDependencies": []
+}

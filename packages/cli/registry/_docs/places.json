@@ -1,0 +1,14 @@
+{
+  "name": "places",
+  "category": null,
+  "aliases": [],
+  "exportName": null,
+  "files": [
+    "src/lib/places.ts"
+  ],
+  "summary": null,
+  "props": [],
+  "behavior": [],
+  "usage": null,
+  "examples": []
+}
