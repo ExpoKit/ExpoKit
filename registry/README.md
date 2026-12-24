@@ -31,7 +31,6 @@ Full installation and live previews are on the website — not duplicated here.
 | `flip-calendar` | Flip Calendar | Inputs | [docs](https://expokit.in/docs/components/flip-calendar) |
 | `flip-card` | Flip Card | 3D | [docs](https://expokit.in/docs/components/flip-card) |
 | `floating-input` | Floating Input | Inputs | [docs](https://expokit.in/docs/components/floating-input) |
-| `grain` | Grain Gradient | Display | [docs](https://expokit.in/docs/components/grain) |
 | `list-item` | List Item | Display | [docs](https://expokit.in/docs/components/list-item) |
 | `otp-input` | OTP Input | Inputs | [docs](https://expokit.in/docs/components/otp-input) |
 | `password-input` | Password Input | Inputs | [docs](https://expokit.in/docs/components/password-input) |
