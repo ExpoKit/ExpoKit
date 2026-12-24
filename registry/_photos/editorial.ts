@@ -38,6 +38,8 @@ const EDITORIAL = {
   'blue-bloom': require('./editorial/blue-bloom.webp'),
   'soft-blossoms': require('./editorial/soft-blossoms.webp'),
   'pastel-pop': require('./editorial/pastel-pop.webp'),
+  'pop-mango': require('./editorial/pop-mango.webp'),
+  'pop-berry': require('./editorial/pop-berry.webp'),
   'blossom-sky': require('./editorial/blossom-sky.webp'),
   'pink-villa': require('./editorial/pink-villa.webp'),
 } satisfies Record<string, number>;

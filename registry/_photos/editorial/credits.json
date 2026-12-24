@@ -235,5 +235,21 @@
     "title": "tide print",
     "author": "ExpoKit · generated with OpenAI ImageGen",
     "asset": "tide-print.webp"
+  },
+  "pop-mango": {
+    "author": "Anita Austvika",
+    "image": "https://images.unsplash.com/photo-1683135801080-d276e9028a6a",
+    "unsplash": "https://unsplash.com/photos/salI19Rc_GM",
+    "title": "mango ice pop, cut out",
+    "license": "https://unsplash.com/license",
+    "asset": "pop-mango.webp"
+  },
+  "pop-berry": {
+    "author": "Anita Austvika",
+    "image": "https://images.unsplash.com/photo-1683135801080-d276e9028a6a",
+    "unsplash": "https://unsplash.com/photos/salI19Rc_GM",
+    "title": "berry ice pop, cut out",
+    "license": "https://unsplash.com/license",
+    "asset": "pop-berry.webp"
   }
 }
