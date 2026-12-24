@@ -24,7 +24,7 @@
       "interactive",
       "boolean",
       "false",
-      "iOS 26: the glass shimmers and bounces under touch."
+      "The glass lights up under the finger, swells and leans after it, on every iOS version, Android and web."
     ],
     [
       "radius",
@@ -63,6 +63,12 @@
       "Android real blur: put the content behind the glass in GlassBackdrop, glass UI as its siblings. GlassIsolate opts a subtree (e.g. a Modal) out."
     ],
     [
+      "GlassLens",
+      "{ items, index, onChange, renderItem, height, fill }",
+      "—",
+      "The row of choices with a magnifying lens behind Glass Tab Bar and Glass Segmented Control, for your own controls."
+    ],
+    [
       "liquidGlass / useGlassInk()",
       "boolean / hook",
       "—",
@@ -84,7 +90,7 @@
   "behavior": [
     [
       "Touch",
-      "With interactive, iOS 26 glass shimmers and bounces under the finger. Elsewhere the prop is ignored."
+      "With interactive, the glass lights up under the finger, swells and leans after it. iOS 26 does this natively; older iOS, Android and web get the same response drawn by the component."
     ],
     [
       "Platforms",

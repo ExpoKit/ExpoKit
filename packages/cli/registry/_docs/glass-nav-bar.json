@@ -88,11 +88,11 @@
     ],
     [
       "Touch",
-      "Back and action buttons spring down under the finger on emulated glass; on iOS 26 the interactive glass bounces natively."
+      "Back and action buttons light up and swell under the finger, natively on iOS 26 and drawn by Glass elsewhere."
     ],
     [
       "Reduced motion",
-      "The large title no longer scales on pull-down or collapse, and the button press springs are off."
+      "The large title no longer scales on pull-down or collapse, and the buttons light up without swelling."
     ],
     [
       "Screen readers",

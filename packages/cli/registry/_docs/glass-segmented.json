@@ -6,7 +6,7 @@
   "files": [
     "src/components/ui/glass-segmented.tsx"
   ],
-  "summary": "A glass segmented control whose thumb stretches toward the new segment like a drop.",
+  "summary": "A glass segmented control with a liquid lens that magnifies the labels it passes.",
   "props": [
     [
       "options",
@@ -72,15 +72,15 @@
   "behavior": [
     [
       "Touch",
-      "Tap a segment, or press the thumb and drag it across. It follows your finger and snaps to the nearest segment on release."
+      "Tap a segment, or drag anywhere across the control. The lens follows your finger and settles on the nearest segment on release."
     ],
     [
       "Motion",
-      "The thumb springs to the new segment, stretching in the direction of travel before it settles. It lifts slightly while you drag it."
+      "The lens clears, lifts and magnifies what is under it while it moves, and stretches in the direction of travel."
     ],
     [
       "Reduced motion",
-      "The thumb slides over in a short timing with no stretch, and does not lift when dragged."
+      "The lens jumps to the new segment, and does not lift, stretch or magnify."
     ],
     [
       "Haptics",

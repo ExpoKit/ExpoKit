@@ -10,7 +10,7 @@
   "files": [
     "src/components/ui/glass-button.tsx"
   ],
-  "summary": "Liquid Glass buttons and toolbars that spring down under your finger.",
+  "summary": "Liquid Glass buttons and toolbars that light up and swell under your finger.",
   "props": [
     [
       "label",
@@ -124,11 +124,11 @@
   "behavior": [
     [
       "Motion",
-      "Buttons spring down to 0.94 and toolbar icons to 0.86 while pressed, and an active toolbar item springs in a soft bubble. On iOS 26 a GlassButton lets the native glass bounce instead."
+      "The glass lights up where you touch it, swells and leans after your finger, natively on iOS 26 and drawn by Glass elsewhere. Toolbar icons shrink to 0.86 while pressed, and an active toolbar item springs in a soft bubble."
     ],
     [
       "Reduced motion",
-      "Press springs are skipped and the active bubble appears without a spring."
+      "The glass lights up without swelling, and the active bubble appears without a spring."
     ],
     [
       "Haptics",

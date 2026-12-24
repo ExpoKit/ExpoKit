@@ -2,15 +2,20 @@
   "name": "glass-slider",
   "type": "component",
   "title": "Glass Slider",
-  "description": "A glass slider for volume and brightness with a draggable thumb, a live percentage and tap targets at both ends.",
+  "description": "A glass slider for volume and brightness. Pick up the thumb and it turns into a drop of clear glass that magnifies the line under it and stretches with your speed. Works the same on iOS 26, older iOS, Android and web.",
   "tier": "pro",
   "aliases": [],
   "dependencies": [
     "expo-glass-effect",
     "expo-blur",
-    "react-native-svg"
+    "expo-haptics",
+    "react-native-gesture-handler",
+    "react-native-reanimated",
+    "react-native-svg",
+    "react-native-worklets"
   ],
   "registryDependencies": [
+    "kit",
     "glass",
     "slider"
   ],

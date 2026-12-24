@@ -2,14 +2,17 @@
   "name": "glass-segmented",
   "type": "component",
   "title": "Glass Segmented Control",
-  "description": "A Liquid Glass segmented control: a glass track with a brighter glass thumb that springs to the new segment, stretching in the direction of travel before it settles like a drop. Press the thumb and drag it across the segments — it follows your finger, ticks as it crosses each one and snaps to the nearest on release. Native-driver motion, Reduce Motion aware, monochrome unless you give it an accent.",
+  "description": "A Liquid Glass segmented control: a glass track with a lens over the selected segment. Tap a segment, or drag across the control: the lens lifts off the glass, magnifies the labels it passes, stretches with your speed and settles on the nearest one. Works on every iOS version, Android and web. Runs on the UI thread, Reduce Motion aware, monochrome unless you give it an accent.",
   "tier": "pro",
   "aliases": [],
   "dependencies": [
     "expo-glass-effect",
     "expo-blur",
+    "expo-haptics",
+    "react-native-gesture-handler",
+    "react-native-reanimated",
     "react-native-svg",
-    "expo-haptics"
+    "react-native-worklets"
   ],
   "registryDependencies": [
     "kit",

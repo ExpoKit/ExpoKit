@@ -6,7 +6,7 @@
   "files": [
     "src/components/ui/glass-slider.tsx"
   ],
-  "summary": "A glass slider for volume and brightness with a draggable thumb and a live percentage.",
+  "summary": "A glass slider whose thumb turns into a clear, magnifying drop when you pick it up.",
   "props": [
     [
       "value",
@@ -25,6 +25,10 @@
     [
       "Touch",
       "Drag the slider or tap the track to set a level."
+    ],
+    [
+      "Reduced motion",
+      "The thumb stays solid and moves without stretching."
     ]
   ],
   "usage": null,

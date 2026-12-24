@@ -8,8 +8,11 @@
   "dependencies": [
     "expo-glass-effect",
     "expo-blur",
+    "expo-haptics",
+    "react-native-gesture-handler",
+    "react-native-reanimated",
     "react-native-svg",
-    "expo-haptics"
+    "react-native-worklets"
   ],
   "registryDependencies": [
     "kit",
