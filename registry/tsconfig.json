@@ -79,9 +79,6 @@
       "@/components/ui/floating-input": [
         "./ui/floating-input/src/components/ui/floating-input.tsx"
       ],
-      "@/components/ui/grain": [
-        "./ui/grain/src/components/ui/grain.tsx"
-      ],
       "@/components/ui/list-item": [
         "./ui/list-item/src/components/ui/list-item.tsx"
       ],
@@ -159,6 +156,9 @@
       ],
       "@/lib/kit": [
         "./lib/kit/src/lib/kit.tsx"
+      ],
+      "@/lib/places": [
+        "./lib/places/src/lib/places.ts"
       ],
       "@/lib/ticket-shape": [
         "./lib/ticket-shape/src/lib/ticket-shape.tsx"
