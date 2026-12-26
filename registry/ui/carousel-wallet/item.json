@@ -1,0 +1,95 @@
+{
+  "name": "carousel-wallet",
+  "title": "Carousel Wallet",
+  "tier": "free",
+  "category": "Selection",
+  "description": "Swipe through a stack of reward cards or tap a visible edge to bring a card forward. The stitched pocket keeps a shared estimate visible and hides all amounts with one tap.",
+  "summary": "A swipeable wallet with per-card perks and a shared reward estimate.",
+  "aliases": [
+    "rewards-wallet",
+    "wallet-carousel"
+  ],
+  "usage": "import { CarouselWallet } from '@/components/ui/carousel-wallet';\n\nconst cards = [\n  { id: 'grove', label: 'Grove', last4: '1832', reward: '$12', perkCount: 2, color: '#b6ead6' },\n  { id: 'orbit', label: 'Orbit Plus', last4: '7041', reward: '$25', perkCount: 4, color: '#c9c2ff' },\n  { id: 'dawn', label: 'Dawn', last4: '2529', reward: '$8', perkCount: 1, color: '#ffdbad' },\n];\n\nexport function Rewards() {\n  return <CarouselWallet cards={cards} estimate=\"$37\" pocketColor=\"#122c39\" />;\n}\n",
+  "behavior": [
+    [
+      "Selection",
+      "Defaults to the card with the most perks. Three or more cards wrap in either direction."
+    ],
+    [
+      "Privacy",
+      "The eye hides the displayed amounts and their spoken values. Card labels and suffixes remain visible."
+    ],
+    [
+      "Accessibility",
+      "Use increment and decrement actions to select another card. Reduce Motion switches cards without a spring."
+    ]
+  ],
+  "dependencies": [
+    "react-native-svg"
+  ],
+  "registryDependencies": [
+    "kit"
+  ],
+  "props": [
+    [
+      "cards",
+      "readonly WalletCard[]",
+      "required",
+      "Cards with unique id, label, formatted reward, perkCount and optional last4 and hex color."
+    ],
+    [
+      "estimate",
+      "string",
+      "required",
+      "Formatted estimate across unique offers."
+    ],
+    [
+      "estimateLabel",
+      "string",
+      "Reward estimates",
+      "Caption below the estimate."
+    ],
+    [
+      "value",
+      "string",
+      "—",
+      "Selected card ID in controlled mode."
+    ],
+    [
+      "defaultValue",
+      "string",
+      "most perks",
+      "Initial card ID in uncontrolled mode."
+    ],
+    [
+      "onValueChange",
+      "(id: string) => void",
+      "—",
+      "Called when the user selects a different card."
+    ],
+    [
+      "defaultHidden",
+      "boolean",
+      "false",
+      "Start with all reward amounts hidden."
+    ],
+    [
+      "pocketColor",
+      "string",
+      "colors.primary",
+      "Hex color for the pocket."
+    ],
+    [
+      "style",
+      "StyleProp<ViewStyle>",
+      "—",
+      "Style for the outer container."
+    ],
+    [
+      "className",
+      "string",
+      "—",
+      "Optional NativeWind or Uniwind classes on the root."
+    ]
+  ]
+}

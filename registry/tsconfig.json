@@ -46,6 +46,9 @@
       "@/components/ui/card": [
         "./ui/card/src/components/ui/card.tsx"
       ],
+      "@/components/ui/carousel-wallet": [
+        "./ui/carousel-wallet/src/components/ui/carousel-wallet.tsx"
+      ],
       "@/components/ui/checkbox": [
         "./ui/checkbox/src/components/ui/checkbox.tsx"
       ],
