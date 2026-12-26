@@ -20,6 +20,7 @@ Full installation and live previews are on the website — not duplicated here.
 | `button-3d` | 3D Button | 3D | [docs](https://expokit.in/docs/components/button-3d) |
 | `calendar` | Calendar | Inputs | [docs](https://expokit.in/docs/components/calendar) |
 | `card` | Card | Display | [docs](https://expokit.in/docs/components/card) |
+| `carousel-wallet` | Carousel Wallet | Selection | [docs](https://expokit.in/docs/components/carousel-wallet) |
 | `checkbox` | Checkbox | Selection | [docs](https://expokit.in/docs/components/checkbox) |
 | `chip-group` | Chip Group | Selection | [docs](https://expokit.in/docs/components/chip-group) |
 | `confetti` | Confetti | Coupons | [docs](https://expokit.in/docs/components/confetti) |

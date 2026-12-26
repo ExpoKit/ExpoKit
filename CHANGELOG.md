@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- [Carousel Wallet](https://expokit.in/docs/components/carousel-wallet) by [jeetvani](https://github.com/jeetvani) lets you swipe between cards and compare rewards. Available in `@expokit/cli` 0.8.1.
+
 - `theme-transition`: a dark mode toggle that reveals the new theme in a circle from the button.
 
 ### Changed

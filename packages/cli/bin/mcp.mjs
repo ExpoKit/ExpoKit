@@ -243,6 +243,7 @@ function viewItem(catalog, registryDir, { name, include_source: includeSource = 
   const doc = catalog.docs.get(it.name);
   const out = [`# ${it.title} (${it.name})`, '', ...(doc?.summary ? [doc.summary, ''] : []), it.description, ''];
   out.push(`Type: ${it.type} · Tier: ${it.tier === 'pro' ? 'PRO (needs an ExpoKit Pro plan)' : 'free'}${doc?.category ? ` · Category: ${doc.category}` : ''}`);
+  if (doc?.contributor) out.push(`Added by ${doc.contributor}`);
   if (doc?.aliases?.length) out.push(`Aliases: ${doc.aliases.join(', ')}`);
   out.push('', it.package ? `Install (npm package ${it.package.name}, not copied source): \`${installCommand(it)}\`` : `Add: \`${installCommand(it)}\``);
   if (it.package) out.push(`Docs: ${it.package.docs}`);

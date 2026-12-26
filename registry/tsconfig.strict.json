@@ -45,6 +45,7 @@
     "ui/card-stack/src/**/*",
     "ui/card/src/**/*",
     "ui/carousel/src/**/*",
+    "ui/carousel-wallet/src/**/*",
     "ui/checkbox/src/**/*",
     "ui/chip-group/src/**/*",
     "ui/confetti/src/**/*",

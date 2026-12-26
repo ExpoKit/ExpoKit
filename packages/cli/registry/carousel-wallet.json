@@ -1,0 +1,21 @@
+{
+  "name": "carousel-wallet",
+  "type": "component",
+  "title": "Carousel Wallet",
+  "description": "Swipe through a stack of reward cards or tap a visible edge to bring a card forward. The stitched pocket keeps a shared estimate visible and hides all amounts with one tap.",
+  "tier": "free",
+  "aliases": [
+    "rewards-wallet",
+    "wallet-carousel"
+  ],
+  "dependencies": [
+    "react-native-svg"
+  ],
+  "registryDependencies": [
+    "kit"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx"
+  ],
+  "filesDir": "carousel-wallet/files"
+}

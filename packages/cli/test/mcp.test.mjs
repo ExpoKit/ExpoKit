@@ -47,6 +47,14 @@ test('mcp: handshake, tools/list and a clean exit when stdin closes', async () =
   for (const t of replies[1].result.tools) assert.equal(t.annotations.readOnlyHint, true);
 });
 
+test('mcp: Carousel Wallet resolves by alias with contributor credit and installable source', async () => {
+  const { replies } = await rpc([init, call(2, 'view_item', { name: 'rewards-wallet', include_source: true })]);
+  const wallet = text(replies[1]);
+  assert.match(wallet, /Added by jeetvani/);
+  assert.match(wallet, /export function CarouselWallet/);
+  assert.match(wallet, /Tier: free/);
+});
+
 test('mcp: unknown protocol version gets our newest', async () => {
   const { replies } = await rpc([{ ...init, params: { ...init.params, protocolVersion: '1999-01-01' } }]);
   assert.match(replies[0].result.protocolVersion, /^\d{4}-\d{2}-\d{2}$/);
