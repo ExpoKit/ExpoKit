@@ -75,6 +75,7 @@
     "ui/morphing-button-group/src/**/*",
     "ui/number-ticker/src/**/*",
     "ui/orb-reveal/src/**/*",
+    "ui/sticky-notes/src/**/*",
     "ui/otp-input/src/**/*",
     "ui/parallax-layers/src/**/*",
     "ui/parallax-scroll/src/**/*",
