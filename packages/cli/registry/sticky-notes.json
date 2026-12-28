@@ -1,0 +1,37 @@
+{
+  "name": "sticky-notes",
+  "type": "component",
+  "title": "Sticky Notes",
+  "description": "To-dos as a pile of pinned sticky notes. Swipe the top one left, right or up and the paper curls under your finger, the pin pops out, and the note peels away to show the next. The same notes lay out as a pinned board or a checklist, and new ones are written straight onto the paper, with a wheel sheet for the time.",
+  "tier": "pro",
+  "aliases": [
+    "post-it",
+    "sticky-note",
+    "peel-notes",
+    "note-stack",
+    "todo-notes"
+  ],
+  "dependencies": [
+    "react-native-svg",
+    "expo-haptics",
+    "@shopify/react-native-skia",
+    "react-native-reanimated",
+    "react-native-worklets",
+    "react-native-gesture-handler",
+    "expo-audio",
+    "expo-file-system"
+  ],
+  "registryDependencies": [
+    "kit",
+    "button",
+    "segmented-control",
+    "time-picker"
+  ],
+  "sharedFiles": [
+    "lib/kit.tsx",
+    "components/ui/button.tsx",
+    "components/ui/segmented-control.tsx",
+    "components/ui/time-picker.tsx"
+  ],
+  "filesDir": null
+}

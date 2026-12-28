@@ -1,0 +1,166 @@
+{
+  "name": "sticky-notes",
+  "category": "Display",
+  "aliases": [
+    "post-it",
+    "sticky-note",
+    "peel-notes",
+    "note-stack",
+    "todo-notes"
+  ],
+  "exportName": "StickyNotes",
+  "files": [
+    "src/components/ui/sticky-notes.tsx"
+  ],
+  "summary": "Pinned to-do notes that curl and peel off under your finger, with board and list views.",
+  "props": [
+    [
+      "notes",
+      "StickyNote[]",
+      "—",
+      "Controlled notes still to do, top of the pile first: { id, text, time?, color? }."
+    ],
+    [
+      "defaultNotes",
+      "StickyNote[]",
+      "[]",
+      "Initial notes when uncontrolled."
+    ],
+    [
+      "onNotesChange",
+      "(notes: StickyNote[]) => void",
+      "—",
+      "Called after a note is finished, added, opened to the top or brought back."
+    ],
+    [
+      "onComplete",
+      "(note: StickyNote) => void",
+      "—",
+      "Called when a note is pulled off or ticked."
+    ],
+    [
+      "onAdd",
+      "(note: StickyNote) => void",
+      "—",
+      "Called when a new note is pinned."
+    ],
+    [
+      "view",
+      "'stack' | 'board' | 'list'",
+      "—",
+      "Controlled view."
+    ],
+    [
+      "defaultView",
+      "'stack' | 'board' | 'list'",
+      "'stack'",
+      "Initial view when uncontrolled."
+    ],
+    [
+      "onViewChange",
+      "(view: StickyNotesView) => void",
+      "—",
+      "Called when the view is switched."
+    ],
+    [
+      "title",
+      "string",
+      "'Today'",
+      "Heading."
+    ],
+    [
+      "subtitle",
+      "string",
+      "—",
+      "Line under the title, such as the date."
+    ],
+    [
+      "colors",
+      "string[]",
+      "4 papers",
+      "Papers to choose from for a new note, as light #rrggbb colours."
+    ],
+    [
+      "pinColor",
+      "string",
+      "'#c8402f'",
+      "Colour of the pin head."
+    ],
+    [
+      "sound",
+      "boolean",
+      "true",
+      "Paper, pin and landing sounds."
+    ],
+    [
+      "haptics",
+      "boolean",
+      "true",
+      "Taps when the pin goes in or out."
+    ],
+    [
+      "hour12",
+      "boolean",
+      "from locale",
+      "12-hour times."
+    ],
+    [
+      "minuteInterval",
+      "number",
+      "5",
+      "Minute step of the time picker."
+    ],
+    [
+      "labels",
+      "Partial<StickyNotesLabels>",
+      "English",
+      "Text the component shows or speaks, to translate it."
+    ],
+    [
+      "webFont",
+      "string",
+      "—",
+      "Web only: URL of a .ttf / .otf for the text on the paper."
+    ],
+    [
+      "style",
+      "StyleProp<ViewStyle>",
+      "—",
+      "Style for the root."
+    ],
+    [
+      "className",
+      "string",
+      "—",
+      "Optional NativeWind or Uniwind classes on the root."
+    ]
+  ],
+  "behavior": [
+    [
+      "Touch",
+      "Pull the top note left, right or up from anywhere on it. The pin pops out once it will come off: let go to finish it, or bring it back to pin it again. A quick flick works too. On the board, tap a note to bring it to the top of the pile."
+    ],
+    [
+      "Motion",
+      "A shader bends the paper round a cylinder that follows your finger, and the note below straightens as it is uncovered. Reduce Motion turns the peel off; use Mark done or the round buttons."
+    ],
+    [
+      "Sound and haptics",
+      "Paper rustles with the speed of your drag, the pin knocks and a landing note pats down. Turn them off with `sound={false}` and `haptics={false}`. Sounds play on iOS and Android."
+    ],
+    [
+      "Screen readers",
+      "The top note reads its text and time, and activating it marks it done. Every other note has its own labelled done button. The time field opens an adjustable wheel in a modal sheet."
+    ],
+    [
+      "Layout",
+      "It fills its parent, so give that a height (a screen, or `flex: 1`). Keep it out of a ScrollView: the board and list scroll by themselves."
+    ],
+    [
+      "Platforms",
+      "On web, load CanvasKit first and pass `webFont`; without them the top note is flat and Mark done takes it off."
+    ]
+  ],
+  "usage": null,
+  "examples": []
+}
